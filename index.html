@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hrvatske kartice</title>
+<title>Hrvatski</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -240,6 +240,13 @@ header.start h1{margin:10px 0 2px}header.start .motto{margin:0;font:800 20px var
 .coachtip.below .coacharrow{top:-34px}.coachtip.above .coacharrow{bottom:-36px}
 @keyframes coachbob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
 @media (prefers-reduced-motion:reduce){.coachring,.coacharrow,header.start .logo{animation:none}}
+.langbtn.gear{font-size:22px;line-height:1}
+.pbig{display:flex;align-items:baseline;gap:10px}.pbig b{font:800 44px var(--display);color:var(--sea)}
+.pbar{height:14px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:4px 0 12px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2f9fe8,#35c6a0);border-radius:99px}
+.pweek{display:flex;gap:6px;align-items:flex-end;height:120px;margin:6px 0}.pweek div{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;font-size:12px}
+.pweek i{flex:1;width:100%;display:flex;flex-direction:column-reverse;background:rgba(0,0,0,.06);border-radius:8px;overflow:hidden}.pweek u{display:block;background:#d9893a}.pweek u.n{background:#9aa7b5}
+.pcity{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0;font-size:14px}.pcity i{grid-column:1/3;position:relative;height:10px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden}
+.pcity u{position:absolute;left:0;top:0;bottom:0;background:#8fd0f5}.pcity u.b{background:#2f7fc0}
 .letter{position:relative;background:#fffdf4;color:#3a2c1c;border-radius:6px;padding:22px 20px 18px;box-shadow:0 2px 0 #e6dcc3,0 14px 28px rgba(60,40,20,.28);font:17px/1.5 Georgia,"Times New Roman",serif;transform:rotate(-.7deg);animation:letterin .55s cubic-bezier(.2,1.3,.4,1) both;background-image:repeating-linear-gradient(transparent,transparent 25px,rgba(90,120,160,.13) 26px)}
 .letter p{margin:0 0 10px}.letter .lhi{font-size:22px;font-weight:700;margin-right:96px}.letter .lsig{font-style:italic;font-size:20px;text-align:right;margin:14px 6px 0}
 .letterfig{float:right;width:88px;height:104px;margin:-4px -4px 6px 12px;border:4px solid #fff;border-radius:6px;overflow:hidden;background:linear-gradient(#bfe3f3,#eaf5ee);box-shadow:0 3px 8px rgba(60,40,20,.25);transform:rotate(3deg)}
@@ -1028,7 +1035,7 @@ let meDraft={n:"",mail:""}, signupMe=null;
 function vName(){
   const pre=meDraft.n||S.me||(fbUser&&fbUser.displayName)||"";
   const acc=fbAuth&&!fbUser;
-  $app.innerHTML=`<header class="start"><img class="logo" src="icon-192.png" alt=""><h1>Hrvatske kartice</h1><p class="motto">Hrvatski za godinu dana<br><span>Kroatisch in einem Jahr</span></p></header>
+  $app.innerHTML=`<header class="start"><img class="logo" src="icon-192.png" alt=""><h1>Hrvatski</h1><p class="motto">Hrvatski za godinu dana<br><span>Kroatisch in einem Jahr</span></p></header>
     <section class="panel">
       <label class="eyebrow" for="mename" style="display:block"><span class='tw' data-de='Wie heißt du?'>Kako se zoveš?</span></label>
       <input class="answer" id="mename" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" value="${esc(pre)}" placeholder="Ime">
@@ -1103,7 +1110,7 @@ function coachSteps(){ return [
   [".panel.p2","2 · Wiederholen","Im Quiz oder in den Spielen Blöcke und Läufer wiederholst du deine Wörter. Das bringt das Geld für Szenen und Fahrkarten."],
   [".panel.p3","3 · Hausübung","Baka hat ihre Lieblingslieder aufgeschrieben. Jede Woche lernst du eines. Wer singen kann, zahlt in den Szenen weniger."],
   [".bar0 [data-act=de]","Die Flagge","Sie übersetzt alles ins Deutsche und wieder zurück. Es gibt sie auf jeder Seite."],
-  [".bar0 [data-act=konto]","Dein Konto","Anmelden, Rangliste unter Freunden und der Neustart."],
+  [".bar0 [data-act=postavke]","Einstellungen","Hinter dem Zahnrad: dein Fortschritt mit allen Zahlen, dein Konto, dein Ziel und der Neustart."],
   [".bar0 [data-act=help]","Hilfe","Mit dem Fragezeichen kommen die Spielregeln und diese Tour noch einmal."],
   [".panel.p1 .btn, .panel.p1","Jetzt bist du dran","Tipp hier und lerne deine ersten Wörter. Danach geht es in die Stadt."]].filter(c=>$app.querySelector(c[0])); }
 function coachDraw(){
@@ -1128,7 +1135,7 @@ function vGoal(){
   const cur=goal(), dl=daysLeft(), nL=learned().length;
   const per=g=>Math.max(0,Math.ceil((goalCards(g)-nL)/dl));
   if(cur) vHome();
-  else $app.innerHTML=`<header><p class="eyebrow">Od Iloka do Dubrovnika · 25 postaja</p><h1>Hrvatske kartice</h1></header>
+  else $app.innerHTML=`<header><p class="eyebrow">Od Iloka do Dubrovnika · 25 postaja</p><h1>Hrvatski</h1></header>
     <section class="panel"><p class="muted">Svaki dan nekoliko novih riječi, zatim ponavljanje kroz igru.</p></section>`;
   const gi=goalInfo&&GOALS.find(g=>g.key===goalInfo);
   const box=gi?`
@@ -1156,8 +1163,9 @@ function dueCards(){ const now=Date.now(); return learned().filter(c=>S.cards[c.
 function medal(id){ const p=S.cards[id]; if(!p) return 0; return p.s>=6?4:p.s>=4?3:p.s>=2?2:1; }
 const MEDAL_NAME=["Neu","Gelernt","Bronze","Silber","Gold"];
 
+function hist(k,n){ S.hist=S.hist||{}; const d=today(), h=S.hist[d]=S.hist[d]||{n:0,r:0,ok:0}; h[k]+=n==null?1:n; }
 function grade(id,ok){
-  const p=S.cards[id]; const now=Date.now();
+  const p=S.cards[id]; const now=Date.now(); hist("r"); if(ok) hist("ok");
   if(ok){ p.s=Math.min(7,p.s+1); p.due=now+INTERVAL[p.s]*DAY-6*3600000; }  // etwas früher fällig, damit es am Folgetag sicher dran ist
   else { p.s=Math.max(1,p.s-2); p.due=now; }
   p.last=now; saveLocal();
@@ -1179,6 +1187,7 @@ function mergeIn(remote){
   S.city=Math.min(CITIES.length-1,Math.max(S.city,remote.route===3?(remote.city||0):Math.floor(Object.keys(remote.cards||{}).length/PER_STOP))); S.earned=Math.max(S.earned,remote.earned??remote.money??0); S.spent=Math.max(S.spent,remote.spent||0);
   if(!S.av&&remote.av) S.av=remote.av;
   if(!S.me&&remote.me) S.me=remote.me;
+  if(remote.hist){ S.hist=S.hist||{}; Object.keys(remote.hist).forEach(d=>{ const a=S.hist[d]||{n:0,r:0,ok:0}, b=remote.hist[d]; S.hist[d]={n:Math.max(a.n,b.n||0),r:Math.max(a.r,b.r||0),ok:Math.max(a.ok,b.ok||0)}; }); }
   if(remote.placed&&!S.placed) S.placed=remote.placed;
   if(remote.adapt!=null) S.adapt=Math.max(S.adapt||0,remote.adapt);
   S.fame=Math.max(S.fame||0,remote.fame||0);
@@ -1274,7 +1283,7 @@ function render(){
   else if(goal()&&view==="home"&&placeNeeded()){ T=null; view="place"; }
   else if(goal()&&view==="home"&&S.tour!==2){ view="intro"; introStep=1; }   // wer die Geschichte noch nie gesehen hat, bekommt sie einmal
   if(view==="trip"&&!S.av) view="avatar";   // vor dem Abenteuer sucht man sich seine Figur aus   // ohne Jahresziel geht es nicht los
-  ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,intro:vIntro,book:vBook}[view])();
+  ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
   hrUI();
   langEverywhere();
   fitAll();
@@ -1302,8 +1311,8 @@ function vHome(){
   const cap=n=>Math.min(n,ROUND_MAX), kk=n=>n===1?"Karte":"Karten";
   $app.innerHTML=`
     <div class="bar0">
-      <div class="brand"><i class="sah"></i><span>Kroatisch Karten</span></div>
-      <button class="pill ${fbUser?"in":""}" data-act="konto">${fbUser?esc((fbUser.displayName||"Račun").split(" ")[0]):"Prijava"}</button>
+      <div class="brand"><i class="sah"></i><span>Hrvatski</span></div>
+      <button class="langbtn gear" data-act="postavke" aria-label="Postavke · Einstellungen">⚙</button>
       <button class="langbtn help" data-act="help" aria-label="Wo ist was?">?</button>
       ${infoBtn()}
     </div>
@@ -1371,7 +1380,7 @@ function vHome(){
 /* ---------- Oberfläche auf Kroatisch ----------
    Überschriften, Knöpfe und Beschriftungen stehen auf Kroatisch. Der i-Knopf zeigt sie auf Deutsch. Erklärtexte bleiben vorerst deutsch. */
 function kart(n){ return n%10===1&&n%100!==11?"kartica":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?"kartice":"kartica"; }
-const UI={"Kroatisch Karten":"Hrvatske kartice","Bronze":"Bronca","Silber":"Srebro","Gold":"Zlato","Neu":"Novo","Gelernt":"Naučeno",
+const UI={"Kroatisch Karten":"Hrvatski","Bronze":"Bronca","Silber":"Srebro","Gold":"Zlato","Neu":"Novo","Gelernt":"Naučeno",
  "Dein Abenteuer":"Tvoja pustolovina","In die Stadt gehen":"Idi u grad","1 · Neue Wörter":"1 · Nove riječi","Neue Wörter":"Nove riječi","Überprüfung":"Ponavljanje","2 · Überprüfung":"2 · Ponavljanje",
  "Quiz":"Kviz","Blöcke":"Blokovi","Läufer":"Trkač","in Ruhe":"polako","3 Löcher":"3 rupe","3 Bahnen":"3 staze",
  "Quiz starten":"Pokreni kviz","Blöcke starten":"Pokreni blokove","Läufer starten":"Pokreni trkača","Schreiben":"Pisanje","Frei üben":"Slobodna vježba","Freies Üben":"Slobodna vježba",
@@ -2131,7 +2140,7 @@ function finish(){
   if(R.kind==="learn"){
     const now=Date.now();
     R.cards.forEach(c=>{ S.cards[c.id]={s:1,due:now,last:now}; });
-    S.day.n+=R.cards.length;
+    S.day.n+=R.cards.length; hist("n",R.cards.length);
   }else if(R.game&&!R.practice){ earn(Math.floor(R.points/100)); }   // kleiner Bonus für Serien und Turbo
   saveLocal(); pushRemote();
   view="done"; render();
@@ -2208,7 +2217,7 @@ function endPlace(){
 function vPlace(){
   if(!T){
     $app.innerHTML=`
-      <header><p class="eyebrow">Kroatisch Karten</p></header>
+      <header><p class="eyebrow">Hrvatski</p></header>
       <h1>Kannst du schon etwas Kroatisch?</h1>
       <p class="muted">Ein kurzer Test findet heraus, wo du einsteigst. Er geht Station für Station und hört auf, sobald es zu schwer wird. Was du schon kannst, musst du nicht noch einmal lernen.</p>
       <section class="panel">
@@ -2510,6 +2519,8 @@ function act(a,b){
   else if(a==="konto"){ kNote=""; kMode="in"; view="konto"; render(); window.scrollTo(0,0); if(fbUser) loadRang(); }
   else if(a==="kmode"){ kMode=kMode==="up"?"in":"up"; kNote=""; render(); }
   else if(a==="kin"){ kontoDo("in"); } else if(a==="kup"){ kontoDo("up"); } else if(a==="kreset"){ kontoDo("reset"); } else if(a==="kout"){ kontoDo("out"); }
+  else if(a==="postavke"){ view="postavke"; render(); window.scrollTo(0,0); }
+  else if(a==="tourgo"){ S.coach=0; coachI=null; view="home"; render(); window.scrollTo(0,0); }
   else if(a==="kneu"){ if(confirm("Dieses Gerät abmelden und leeren? Du startest dann ganz von vorne.")) location.href=location.pathname+"?neu"; }
   else if(a==="kwipe1"){ kWipe=true; render(); } else if(a==="kwipe0"){ kWipe=false; render(); }
   else if(a==="kwipe2"){ kWipe=false; const t=Date.now(); S=blank(); S.resetAt=t; R=null; T=null; G=null; avDraft=null; introStep=0; saveLocal(); pushNow(); view="intro"; render(); window.scrollTo(0,0); }
@@ -2639,8 +2650,65 @@ async function kontoDo(what){
   kBusy=false; if(view==="konto") render();
 }
 async function pushNow(){ if(remoteReady&&remoteDoc){ try{ await remoteDoc.set(JSON.parse(JSON.stringify(S))); }catch(e){} } }
+function dayKey(t){ const d=new Date(t); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function vPostavke(){
+  const all=avail(), nL=learned().length, g=goal(), total=goalCards(g), m=[0,0,0,0,0];
+  CARDS.forEach(c=>{ m[medal(c.id)]++; });
+  const H=S.hist||{}, now=Date.now(), td=H[today()]||{n:0,r:0,ok:0};
+  const days=[]; for(let i=6;i>=0;i--){ const t=now-i*DAY, h=H[dayKey(t)]||{n:0,r:0,ok:0}; days.push({l:["Ne","Po","Ut","Sr","Če","Pe","Su"][new Date(t).getDay()],n:h.n,r:h.r}); }
+  const mx=Math.max(1,...days.map(d=>d.n+d.r));
+  let streak=0; for(let i=0;i<400;i++){ const h=H[dayKey(now-i*DAY)]; if(h&&(h.n||h.r)) streak++; else if(i>0) break; }
+  let R_=0,OK=0,act=0; Object.values(H).forEach(h=>{ R_+=h.r; OK+=h.ok; if(h.n||h.r) act++; });
+  const pc=pace(), due=dueCards().length;
+  const row=(a,b)=>`<div class="li"><b>${a}</b><span>${b}</span></div>`;
+  const cities=CITIES.slice(0,S.city+1).map((c,i)=>{ const cc=cityCards(i).length, le=cityCount(i,1), br=cityCount(i,2); return `<div class="pcity"><b>${esc(c.name)}</b><span>${le} / ${cc}</span><i><u style="width:${cc?Math.round(le/cc*100):0}%"></u><u class="b" style="width:${cc?Math.round(br/cc*100):0}%"></u></i></div>`; }).join("");
+  $app.innerHTML=`<div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">${L("Postavke","Einstellungen")}</h2></div>
+    <section class="panel">
+      <p class="eyebrow">${L("Moj napredak","Mein Fortschritt")}</p>
+      <div class="pbig"><b>${nL}</b><span>${L("od "+total+" riječi naučeno","von "+total+" Wörtern gelernt")}</span></div>
+      <div class="pbar"><i style="width:${Math.min(100,Math.round(nL/Math.max(1,total)*100))}%"></i></div>
+      <div class="stats">
+        <div class="stat"><b>${m[1]}</b><span><i class="dot m1"></i>${L("Naučeno","Gelernt")}</span></div>
+        <div class="stat"><b>${m[2]}</b><span><i class="dot m2"></i>${L("Bronca","Bronze")}</span></div>
+        <div class="stat"><b>${m[3]}</b><span><i class="dot m3"></i>${L("Srebro","Silber")}</span></div>
+        <div class="stat"><b>${m[4]}</b><span><i class="dot m4"></i>${L("Zlato","Gold")}</span></div>
+      </div>
+      <div class="list">
+        ${row(L("Danas","Heute"),L(td.n+" novih · "+td.r+" ponovljeno",td.n+" neu · "+td.r+" wiederholt"))}
+        ${row(L("Danas još čeka","Heute noch fällig"),due)}
+        ${row(L("Niz dana","Tage in Folge"),streak)}
+        ${row(L("Dana učenja ukupno","Lerntage gesamt"),act)}
+        ${row(L("Točnih odgovora","Richtige Antworten"),R_?Math.round(OK/R_*100)+" % ("+OK+" / "+R_+")":"–")}
+        ${row(L("Plan","Plan"),pc.diffDays<=-2?L(-pc.diffDays+" dana iza plana",-pc.diffDays+" Tage hinter dem Plan"):pc.diffDays>=2?L(pc.diffDays+" dana ispred plana",pc.diffDays+" Tage vor dem Plan"):L("u planu","im Plan"))}
+        ${row(L("Do cilja","Bis zum Ziel"),L("još "+daysLeft()+" dana","noch "+daysLeft()+" Tage"))}
+      </div>
+      <p class="eyebrow" style="margin-top:14px">${L("Zadnjih 7 dana","Die letzten 7 Tage")}</p>
+      <div class="pweek">${days.map(d=>`<div><span>${d.n+d.r||""}</span><i><u style="height:${Math.round(d.r/mx*100)}%"></u><u class="n" style="height:${Math.round(d.n/mx*100)}%"></u></i><b>${d.l}</b></div>`).join("")}</div>
+      <p class="small muted"><i class="dot m3"></i>${L("nove riječi","neue Wörter")} <i class="dot m2" style="margin-left:8px"></i>${L("ponavljanje","Wiederholungen")}</p>
+      <p class="eyebrow" style="margin-top:14px">${L("Po gradovima","Nach Städten")}</p>
+      ${cities}
+      <p class="small muted">${L("Svijetlo: naučeno. Tamno: već bronca ili bolje.","Hell: gelernt. Dunkel: schon Bronze oder besser.")}</p>
+      <button class="btn" data-act="list">${L("Sve kartice","Alle Karten ansehen")}</button>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">${L("Račun","Konto")}</p>
+      <p class="small muted">${fbUser?esc((fbUser.displayName||"")+" · "+(fbUser.email||"")):L("Nisi prijavljen. Napredak je samo na ovom uređaju.","Du bist nicht angemeldet. Dein Fortschritt liegt nur auf diesem Gerät.")}</p>
+      <button class="btn" data-act="konto">${fbUser?L("Račun i ljestvica","Konto und Rangliste"):L("Prijava · registracija","Anmelden oder Konto anlegen")}</button>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">${L("Igra","Spiel")}</p>
+      <button class="btn" data-act="goal">${L("Promijeni cilj","Ziel ändern")}</button>
+      <button class="btn" data-act="pickav">${L("Promijeni lik","Figur wechseln")}</button>
+      <button class="btn" data-act="tourgo">${L("Pokaži mi sve još jednom","Tour noch einmal zeigen")}</button>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">Test</p>
+      <p class="small muted">${L("Odjavljuje ovaj uređaj i briše sve na njemu. Krećeš kao netko tko prvi put otvara aplikaciju.","Meldet dieses Gerät ab und leert es. Du startest wie jemand, der die App zum ersten Mal öffnet.")}</p>
+      <button class="btn" data-act="kneu" style="background:#b3261e;color:#fff">${L("Test: kreni ispočetka","Test von vorne starten")}</button>
+    </section>`;
+}
 function vKonto(){
-  const top=`<div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">Račun <small class="muted">· Konto</small></h2></div>`;
+  const top=`<div class="top"><button class="x" data-act="${goal()?"postavke":"home"}" aria-label="Zurück">←</button><h2 class="grow">Račun <small class="muted">· Konto</small></h2></div>`;
   if(!fbAuth){ $app.innerHTML=top+`<section class="panel"><p class="muted">Der Server ist gerade nicht erreichbar. Dein Fortschritt bleibt auf diesem Gerät.</p></section>`; return; }
   if(!fbUser){
     const up=kMode==="up";
@@ -2686,7 +2754,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798470738";
+const BUILD="1798471003";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
