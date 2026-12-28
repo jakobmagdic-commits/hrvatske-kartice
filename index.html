@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hrvatski">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#0b4f6c">
+<meta name="theme-color" content="#fdf7ea">
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Eine Lern-App für kroatische Vokabeln auf Deutsch mit 500 Karten der Stufe A1 und einem Abenteuer quer durch Kroatien: Der Avatar reist auf einer Landkarte in 25 Stationen von Ilok im Osten bis Dubrovnik, lernt in jeder Stadt etwas über die Kultur und muss dort ein Gespräch auf Kroatisch führen. Das Geld dafür verdient man mit richtigen Antworten. Am Anfang wählt man ein Jahresziel, und die App rechnet die neuen Karten pro Tag aus. Man lernt täglich ein paar neue Karteikarten in einer ruhigen Runde und überprüft fällige Karten in einem Quiz mit vier Antworten oder in einem bunten Blöcke-Spiel im Stil von Tetris oder in einem Läufer-Spiel mit drei Bahnen, bei dem man durch das Tor mit der richtigen Antwort läuft. Karten steigen von Bronze über Silber zu Gold auf, die Wiederholung läuft mit wachsenden Abständen. Vokabeltrainer, Karteikarten, Sprachlern-Spiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,12 +19,13 @@
 <style>
 /* Layout: eine schmale Spalte wie ein Handy-Spiel; Adria-Blau trägt, Sonnengelb markiert die eine Hauptaktion. */
 :root{
-  --bg:#eef3f4;
+  --bg:#fdf7ea;
   --surface:#ffffff;
-  --ink:#10303a;
-  --muted:#5b7780;
-  --line:#d3dfe2;
-  --sea:#0e6e8c;
+  --ink:#16323d;
+  --muted:#5f7a83;
+  --line:#ece3d0;
+  --sea:#0b86b3;
+  --red:#e2483d;
   --sea-ink:#ffffff;
   --sun:#f2b632;
   --sun-ink:#3a2a00;
@@ -39,7 +40,7 @@
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
+@media not all{
   :root:not([data-theme="light"]){
     --bg:#0b1e25;--surface:#132d37;--ink:#e6f1f3;--muted:#93adb5;--line:#24434e;
     --sea:#3aa7c7;--sea-ink:#04222c;--sun:#f2b632;--sun-ink:#3a2a00;
@@ -57,7 +58,7 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{background:linear-gradient(180deg,#fdf7ea 0,#fdf7ea 240px,#eaf6f8 100%) fixed;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased}
 #app{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px;min-height:100%}
 h1,h2{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
 h1{font-size:30px;font-weight:800;line-height:1.1}
@@ -67,7 +68,7 @@ p{margin:0}
 .small{font-size:14px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:12px 18px;border-radius:14px;font-weight:700;font-size:17px;background:var(--surface);border:2px solid var(--line)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:12px 18px;border-radius:16px;font-weight:700;font-size:17px;background:var(--surface);border:2px solid var(--line)}
 .btn.primary{background:var(--sun);color:var(--sun-ink);border-color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .btn.sea{background:var(--sea);color:var(--sea-ink);border-color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .btn:active{transform:translateY(2px);box-shadow:none}
@@ -84,12 +85,35 @@ textarea.answer{width:100%;min-height:9em;resize:vertical;font:inherit;text-alig
 .report .flag{color:var(--muted,#6b7280);text-decoration:underline;padding:6px 4px}
 .report .chip{border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:transparent;color:var(--ink);font-weight:500;box-shadow:none}
 .report .chip.on{background:var(--sea);border-color:var(--sea);color:#fff;font-weight:700}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border:0;box-shadow:0 2px 0 rgba(22,50,61,.05),0 10px 26px rgba(22,50,61,.07);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .spread{justify-content:space-between}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sea)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stat{background:var(--surface);border:0;border-radius:16px;padding:10px 6px;text-align:center;box-shadow:0 6px 16px rgba(22,50,61,.06)}
+.stat:nth-child(1){background:#dff1f7}.stat:nth-child(2){background:#f6e6d6}.stat:nth-child(3){background:#e9eef2}.stat:nth-child(4){background:#fbefc4}
+/* Startseite: Foto der aktuellen Station als Kopf, bunte Schritte */
+.bar0{display:flex;align-items:center;gap:8px}
+.brand{font-family:var(--display);font-weight:800;font-size:19px;flex:1;display:flex;align-items:center;gap:8px}
+.sah{width:22px;height:22px;border-radius:6px;background:conic-gradient(var(--red) 25%,#fff 0 50%,var(--red) 0 75%,#fff 0) 0 0/11px 11px;box-shadow:0 0 0 1.5px var(--red) inset}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px;border-radius:99px;background:var(--surface);font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(22,50,61,.1)}
+.pill.in{background:var(--sea);color:#fff}
+.hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;width:100%;min-height:270px;padding:18px;border-radius:26px;overflow:hidden;text-align:left;color:#fff;background:#0b86b3 center/cover;box-shadow:0 14px 34px rgba(11,134,179,.28)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,40,56,0) 25%,rgba(6,40,56,.55) 55%,rgba(6,40,56,.88) 100%)}
+.hero>*{position:relative}
+.hero .eyebrow{color:#ffe08a}
+.hero h1{font-size:34px;line-height:1.2;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.hero .task{font-size:15px;line-height:1.35;color:#f3fbfd}
+.hero .go{align-self:flex-start;margin-top:4px;padding:9px 16px;border-radius:99px;background:var(--sun);color:var(--sun-ink);font-weight:800;font-size:15px}
+.hero .chip{position:absolute;top:14px;right:14px}
+.route{display:flex;gap:3px;margin:6px 0 4px}.route i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.3)}.route i.on{background:var(--sun)}
+.step{display:flex;align-items:center;gap:10px}
+.step .n{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#fff;background:var(--sea)}
+.panel.p2 .step .n{background:var(--sun);color:var(--sun-ink)}
+.panel.p1{background:linear-gradient(160deg,#fff 55%,#dff1f7)}
+.panel.p2{background:linear-gradient(160deg,#fff 55%,#fdf0c8)}
+.panel.p3{background:linear-gradient(160deg,#fff 55%,#fde3df)}
+.panel.p3 .eyebrow{color:var(--red)}
 .stat b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
 .stat span{font-size:12px;color:var(--muted);font-weight:600}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:var(--line)}
@@ -931,10 +955,21 @@ function vHome(){
   const game=S.mode!=="quiz";
   const cap=n=>Math.min(n,ROUND_MAX), kk=n=>n===1?"Karte":"Karten";
   $app.innerHTML=`
-    <header>
-      <div class="row spread"><p class="eyebrow">Station ${S.city+1} von ${CITIES.length} · ${esc(city.name)}</p>${infoBtn()}</div>
-      <h1>Kroatisch Karten</h1>
-    </header>
+    <div class="bar0">
+      <div class="brand"><i class="sah"></i><span>Kroatisch Karten</span></div>
+      <button class="pill ${fbUser?"in":""}" data-act="konto">${fbUser?esc((fbUser.displayName||"Račun").split(" ")[0]):"Prijava"}</button>
+      ${infoBtn()}
+    </div>
+    <button class="hero" data-act="trip" style="background-image:url('${(nq||city.quests[city.quests.length-1]).photo}')">
+      <span class="chip">${wallet()} €</span>
+      <p class="eyebrow">Station ${S.city+1} von ${CITIES.length}</p>
+      <h1>${esc(city.name)}</h1>
+      <div class="route">${CITIES.map((c,i)=>`<i class="${i<=S.city?"on":""}"></i>`).join("")}</div>
+      <p class="task">${nq?`Nächste Aufgabe in ${esc(city.name)}: ${esc(tx(nq.title))} (${esc(tx(nq.place))})${nq.price?", kostet "+qPrice(nq)+" €":""}.${missing(nq).length?" Dafür fehlen dir noch "+missing(nq).length+" Wörter.":""}`
+        :next?`Die Aufgabe in ${esc(city.name)} ist geschafft. Für das Ticket nach ${esc(next.name)} brauchst du ${next.price} € und ${need} Karten in Bronze. Du hast ${have}.`
+        :`Du bist am Ziel in Dubrovnik. Als Nächstes kommt: ${COMING.join(", ")}.`}</p>
+      <span class="go">In die Stadt gehen</span>
+    </button>
     <div class="stats">
       <div class="stat"><b>${nL}</b><span>von ${all.length} gelernt</span></div>
       <div class="stat"><b>${m[2]}</b><span><i class="dot m2"></i>Bronze</span></div>
@@ -942,16 +977,8 @@ function vHome(){
       <div class="stat"><b>${m[4]}</b><span><i class="dot m4"></i>Gold</span></div>
     </div>
 
-    <section class="panel">
-      <div class="row spread"><h2>Dein Abenteuer</h2><span class="chip">${wallet()} €</span></div>
-      <p class="muted">${nq?`Nächste Aufgabe in ${esc(city.name)}: ${esc(tx(nq.title))} (${esc(tx(nq.place))})${nq.price?", kostet "+qPrice(nq)+" €":""}.${missing(nq).length?" Dafür fehlen dir noch "+missing(nq).length+" Wörter.":""}`
-        :next?`Die Aufgabe in ${esc(city.name)} ist geschafft. Für das Ticket nach ${esc(next.name)} brauchst du ${next.price} € und ${need} Karten in Bronze. Du hast ${have}.`
-        :`Du bist am Ziel in Dubrovnik. Als Nächstes kommt: ${COMING.join(", ")}.`}</p>
-      <button class="btn" data-act="trip">In die Stadt gehen</button>
-    </section>
-
-    <section class="panel">
-      <h2>1 · Neue Wörter</h2>
+    <section class="panel p1">
+      <div class="step"><span class="n">1</span><h2>Neue Wörter</h2></div>
       ${left===0?`<p class="muted">Du hast alle Karten bis ${esc(city.name)} gelernt.${next?" Neue Wörter gibt es erst in "+esc(next.name)+". Dafür brauchst du das Ticket.":""}</p>`
         :quota>0?`<p class="muted">Für dein Ziel „${g.name}“ ${quota===1?"wartet heute 1 neue Karte":"warten heute "+quota+" neue Karten"} auf dich. Ganz in Ruhe, ohne Zeitdruck.</p>
           <button class="btn sea" data-act="learn" data-n="${quota}">${quota} neue ${kk(quota)} lernen</button>`
@@ -961,8 +988,8 @@ function vHome(){
         :pc.diffDays>=2?`<p class="small muted">Du liegst ${pc.diffDays} Tage vor deinem Plan.</p>`:""}
     </section>
 
-    <section class="panel">
-      <h2>2 · Überprüfung</h2>
+    <section class="panel p2">
+      <div class="step"><span class="n">2</span><h2>Überprüfung</h2></div>
       <p class="muted">${nL===0?"Lerne zuerst ein paar Wörter, dann kannst du sie hier überprüfen."
         :due.length>0?(due.length===1?"1 Karte ist":due.length+" Karten sind")+" heute fällig. Zuerst erkennst du ein Wort, dann übersetzt du es ins Kroatische, ab der dritten Stufe schreibst du es selbst."
         :"Heute ist nichts mehr fällig. Du kannst trotzdem frei üben, das bringt aber kein Geld."}</p>
@@ -987,7 +1014,7 @@ function vHome(){
       </div>
       <p class="small muted">${esc(g.text)}</p>
       <button class="btn" data-act="list">Alle Karten ansehen</button>
-      <button class="btn" data-act="konto">${fbUser?"Račun i ljestvica":"Prijava · Anmelden"}</button>
+      ${fbUser?`<button class="btn" data-act="konto">Račun i ljestvica</button>`:""}
       <p class="small muted">${esc(syncNote)}${canSpeak()?"":" Dieses Gerät hat keine kroatische Stimme, deshalb gibt es hier keinen Ton."}</p>
     </section>`;
 }
@@ -998,7 +1025,7 @@ function vHome(){
    Überschriften, Knöpfe und Beschriftungen stehen auf Kroatisch. Der i-Knopf zeigt sie auf Deutsch. Erklärtexte bleiben vorerst deutsch. */
 function kart(n){ return n%10===1&&n%100!==11?"kartica":(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?"kartice":"kartica"; }
 const UI={"Kroatisch Karten":"Hrvatske kartice","Bronze":"Bronca","Silber":"Srebro","Gold":"Zlato","Neu":"Novo","Gelernt":"Naučeno",
- "Dein Abenteuer":"Tvoja pustolovina","In die Stadt gehen":"Idi u grad","1 · Neue Wörter":"1 · Nove riječi","2 · Überprüfung":"2 · Ponavljanje",
+ "Dein Abenteuer":"Tvoja pustolovina","In die Stadt gehen":"Idi u grad","1 · Neue Wörter":"1 · Nove riječi","Neue Wörter":"Nove riječi","Überprüfung":"Ponavljanje","2 · Überprüfung":"2 · Ponavljanje",
  "Quiz":"Kviz","Blöcke":"Blokovi","Läufer":"Trkač","in Ruhe":"polako","3 Löcher":"3 rupe","3 Bahnen":"3 staze",
  "Quiz starten":"Pokreni kviz","Blöcke starten":"Pokreni blokove","Läufer starten":"Pokreni trkača","Schreiben":"Pisanje","Frei üben":"Slobodna vježba","Freies Üben":"Slobodna vježba",
  "Ziel ändern":"Promijeni cilj","Alle Karten ansehen":"Pogledaj sve kartice","Weiter":"Dalje","Umdrehen":"Okreni","Prüfen":"Provjeri",
@@ -1857,8 +1884,8 @@ function ytLink(h){ return "https://www.youtube.com/results?search_query="+encod
 function hwPanel(){
   const hn=hitNow(); if(!hn) return `<section class="panel"><p class="eyebrow">${L("Domaća zadaća","Hausübung")} · ★ ${fame()}</p><p class="muted">${L("Sve pjesme su gotove.","Alle Lieder sind geschafft.")}</p><button class="btn" data-act="songs">${L("Pjesmarica","Liederbuch")}</button></section>`;
   const sg=hitSong(hn.i), has=sg.lines.length>0;
-  return `<section class="panel">
-    <p class="eyebrow">${L("Domaća zadaća","Hausübung")} · ${L("pjesma","Lied")} ${hn.i+1}/${HITS.length} · ★ ${fame()}</p>
+  return `<section class="panel p3">
+    <p class="eyebrow">♪ ${L("Domaća zadaća","Hausübung")} · ${L("pjesma","Lied")} ${hn.i+1}/${HITS.length} · ★ ${fame()}</p>
     ${hn.wait?`<p class="muted">${L("Sljedeća pjesma stiže za ","Das nächste Lied kommt in ")}${hn.wait} ${L(hn.wait===1?"dan":"dana",hn.wait===1?"Tag":"Tagen")}.</p>`:`
     <h2>${esc(sg.title)}</h2>
     <p class="muted">${esc(sg.artist)}</p>
