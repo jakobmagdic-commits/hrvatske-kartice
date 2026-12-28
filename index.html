@@ -1215,40 +1215,48 @@ function flagSVG(k){ return k==="at"
 function infoBtn(){ return `<button class="langbtn" data-act="de" aria-label="${showDe?"Na hrvatski":"Auf Deutsch umschalten"}" aria-pressed="${showDe}">${flagSVG(showDe?"hr":"at")}</button>`; }
 
 /* ---------- Figuren: eine Zeichnung, viele Aussehen. Der eigene Avatar ist wählbar. ---------- */
-function person(p){
-  const legs=p.legs||"#2b3a55", hs=p.hs||"kurz", brow=hs==="glatze"?"#5a4030":p.hair, N='stroke="none"';
-  const sh=(d,o)=>`<path d="${d}" fill="#000" opacity="${o||.13}" ${N}/>`;
-  const hi=(d,o)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="${o||.32}"/>`;
-  const hairBack=hs==="lang"?`<path d="M17 33 Q14 5 40 5 Q66 5 63 33 L66 64 Q54 71 50 56 H30 Q26 71 14 64Z" fill="${p.hair}"/>${sh("M52 12 Q66 16 63 33 L66 64 Q56 69 52 60Z",.14)}`:"";
-  const hairTop=hs==="glatze"?hi("M28 17 Q34 13 41 14",.4):hs==="locken"?`<g ${N}>`+[[21,22],[29,13],[40,9],[51,13],[59,22],[19,31],[61,31],[34,18],[46,18]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="8.4" fill="${p.hair}"/>`).join("")+`<circle cx="31" cy="11" r="3" fill="#fff" opacity=".25"/><circle cx="44" cy="8" r="2" fill="#fff" opacity=".2"/></g>`
-    :`${hs==="dutt"?`<circle cx="40" cy="5" r="8" fill="${p.hair}"/>`:""}<path d="M18 34 Q14 7 40 7 Q66 7 62 34 Q60 24 52 20 Q44 25 30 21 Q22 24 18 34Z" fill="${p.hair}"/>${hi("M26 14 Q35 9 46 11")}`;
-  const body=p.habit?`<path d="M17 122 L23 62 Q40 52 57 62 L63 122Z" fill="${p.top}"/>${sh("M44 57 Q57 60 57 62 L63 122 H46Z")}<path d="M24 88 Q40 93 56 88" fill="none" stroke="#f1ead8" stroke-width="2.6"/><path d="M47 90v20" stroke="#f1ead8" stroke-width="2.4"/>`
-    :`<rect x="28" y="88" width="10.5" height="32" rx="5" fill="${legs}"/><rect x="41.5" y="88" width="10.5" height="32" rx="5" fill="${legs}"/><rect x="41.5" y="88" width="10.5" height="32" rx="5" fill="#000" opacity=".12" ${N}/>
-      <path d="M23 123 Q23 114 31 114 H39 V123Z" fill="#fff"/><path d="M41 123 V114 H49 Q57 114 57 123Z" fill="#fff"/><path d="M23 123h16M41 123h16" stroke="#e2483d" stroke-width="2.2"/>
-      ${p.skirt?`<path d="M19 110 L25 80h30l6 30Z" fill="${p.skirt}"/>${sh("M44 80h11l6 30H46Z")}`:""}
-      <rect x="22" y="58" width="36" height="40" rx="13" fill="${p.top}"/>
-      ${p.checker?`<path d="M34 59h12v10h-12zM23 69h11v10h-11zM46 69h11v10h-11zM34 79h12v10h-12z" fill="#fff" ${N}/>`:""}
-      ${sh("M46 58 Q58 58 58 70 V86 Q58 98 46 98Z")}${hi("M28 63 Q33 60 39 61",.3)}
-      ${p.apron?`<rect x="29" y="70" width="22" height="38" rx="4" fill="${p.apron}"/>`:""}`;
-  return `<svg viewBox="0 0 80 130" aria-hidden="true"><g stroke="#3b2a22" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-    <ellipse cx="40" cy="124.5" rx="23" ry="4.5" fill="rgba(0,0,0,.28)" ${N}/>
+function person(p){   // weich schattiert, ohne Kontur: jede Fläche bekommt Licht von oben und Schatten nach unten
+  const legs=p.legs||"#2b3a55", hs=p.hs||"kurz", brow=hs==="glatze"?"#5a4030":p.hair;
+  const D=(t,f,g)=>`<${t} fill="${f}"/><${t} fill="url(#${g||"pgv"})"/>`;
+  const sh=(d,o)=>`<path d="${d}" fill="#000" opacity="${o||.13}"/>`;
+  const hi=(d,o,w)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w||2.6}" stroke-linecap="round" opacity="${o||.3}"/>`;
+  const hairBack=hs==="lang"?D(`path d="M17 33 Q14 5 40 5 Q66 5 63 33 L67 66 Q55 73 50 56 H30 Q25 73 13 66Z"`,p.hair)+sh("M52 12 Q66 16 63 33 L67 66 Q57 70 52 60Z",.12):"";
+  const hairTop=hs==="glatze"?hi("M28 17 Q34 13 41 14",.45):hs==="locken"?[[21,22],[29,13],[40,9],[51,13],[59,22],[19,31],[61,31],[34,18],[46,18]].map(c=>D(`circle cx="${c[0]}" cy="${c[1]}" r="8.6"`,p.hair,"pgr")).join("")
+    :`${hs==="dutt"?D(`circle cx="40" cy="5" r="8"`,p.hair,"pgr"):""}${D(`path d="M17.5 35 Q13 6 40 6 Q67 6 62.5 35 Q61 25 53 20 Q44 26 30 21 Q21 25 17.5 35Z"`,p.hair)}${hi("M25 15 Q34 9 47 11",.38,3)}${hi("M50 14 Q55 16 57 21",.18,2)}`;
+  const body=p.habit?D(`path d="M17 122 L23 62 Q40 52 57 62 L63 122Z"`,p.top)+sh("M44 57 Q57 60 57 62 L63 122 H46Z")+`<path d="M24 88 Q40 93 56 88" fill="none" stroke="#f1ead8" stroke-width="2.6"/><path d="M47 90v20" stroke="#f1ead8" stroke-width="2.4"/>`
+    :`${D(`rect x="28" y="88" width="10.5" height="32" rx="5"`,legs)}${D(`rect x="41.5" y="88" width="10.5" height="32" rx="5"`,legs)}<rect x="41.5" y="88" width="10.5" height="32" rx="5" fill="#000" opacity=".1"/>
+      ${D(`path d="M23 123 Q23 113 31 113 H39 V123Z"`,"#ffffff")}${D(`path d="M41 123 V113 H49 Q57 113 57 123Z"`,"#ffffff")}<path d="M24 122.6h15M41 122.6h15" stroke="#e2483d" stroke-width="2.4" stroke-linecap="round"/>
+      ${p.skirt?D(`path d="M19 110 L25 80h30l6 30Z"`,p.skirt)+sh("M44 80h11l6 30H46Z"):""}
+      ${D(`rect x="22" y="58" width="36" height="40" rx="13"`,p.top)}
+      ${p.checker?`<path d="M34 59h12v10h-12zM23 69h11v10h-11zM46 69h11v10h-11zM34 79h12v10h-12z" fill="#fff" opacity=".95"/>`:""}
+      ${sh("M47 58 Q58 58 58 70 V86 Q58 98 47 98Z",.1)}${hi("M28 63 Q33 60 39 61",.35)}
+      <path d="M33 58 Q40 66 47 58 Q40 61 33 58Z" fill="#000" opacity=".15"/>
+      ${p.apron?D(`rect x="29" y="70" width="22" height="38" rx="4"`,p.apron):""}`;
+  return `<svg viewBox="0 0 80 130" aria-hidden="true">
+    <defs><linearGradient id="pgv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>
+    <radialGradient id="pgr" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+    <radialGradient id="pgb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff6f61" stop-opacity=".55"/><stop offset="1" stop-color="#ff6f61" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pge" cx=".5" cy=".65" r=".6"><stop offset="0" stop-color="#b9793f"/><stop offset="1" stop-color="#4a2c18"/></radialGradient></defs>
+    <ellipse cx="40" cy="124.5" rx="23" ry="4.5" fill="rgba(0,0,0,.25)"/>
     ${hairBack}${body}
-    <rect x="11.5" y="60" width="12.5" height="32" rx="6.2" fill="${p.top}"/><rect x="56" y="60" width="12.5" height="32" rx="6.2" fill="${p.top}"/><rect x="56" y="60" width="12.5" height="32" rx="6.2" fill="#000" opacity=".13" ${N}/>
-    <circle cx="17.7" cy="94" r="5.6" fill="${p.skin}"/><circle cx="62.3" cy="94" r="5.6" fill="${p.skin}"/>
-    <path d="M35 50v8 Q40 63 45 58v-8Z" fill="${p.skin}"/>${sh("M35 53 Q40 58 45 53 V58 Q40 63 35 58Z",.16)}
-    <circle cx="19" cy="35" r="4.2" fill="${p.skin}"/><circle cx="61" cy="35" r="4.2" fill="${p.skin}"/>
-    <circle cx="40" cy="33" r="21.5" fill="${p.skin}"/>${sh("M40 54.5 A21.5 21.5 0 0 0 61.5 33 A27 27 0 0 1 40 54.5Z",.1)}
-    <g ${N}><circle cx="26" cy="42.5" r="4.6" fill="#ff7a6a" opacity=".38"/><circle cx="54" cy="42.5" r="4.6" fill="#ff7a6a" opacity=".38"/></g>
+    ${D(`rect x="11.5" y="60" width="12.5" height="32" rx="6.2"`,p.top)}${D(`rect x="56" y="60" width="12.5" height="32" rx="6.2"`,p.top)}<rect x="56" y="60" width="12.5" height="32" rx="6.2" fill="#000" opacity=".1"/>
+    ${D(`circle cx="17.7" cy="94" r="5.6"`,p.skin,"pgr")}${D(`circle cx="62.3" cy="94" r="5.6"`,p.skin,"pgr")}
+    <path d="M35 50v8 Q40 63 45 58v-8Z" fill="${p.skin}"/>${sh("M35 52 Q40 58 45 52 V58 Q40 63 35 58Z",.2)}
+    ${D(`circle cx="19" cy="35.5" r="4.2"`,p.skin,"pgr")}${D(`circle cx="61" cy="35.5" r="4.2"`,p.skin,"pgr")}
+    ${D(`circle cx="40" cy="33" r="21.5"`,p.skin,"pgr")}
+    <circle cx="25.5" cy="43" r="6" fill="url(#pgb)"/><circle cx="54.5" cy="43" r="6" fill="url(#pgb)"/>
     ${hairTop}
-    ${p.scarf?`<path d="M17 36 Q13 4 40 4 Q67 4 63 36 Q57 18 40 17 Q23 18 17 36Z" fill="${p.scarf}"/>${sh("M50 7 Q67 12 63 36 Q59 22 50 18Z",.14)}${hi("M25 14 Q33 8 42 8",.3)}`:""}
-    ${p.hat?`<ellipse cx="40" cy="15" rx="27" ry="5.5" fill="${p.hat}"/><path d="M26 15 Q27 0 40 0 Q53 0 54 15Z" fill="${p.hat}"/><path d="M26.5 12 Q40 16 53.5 12" fill="none" stroke="#8a5c2c" stroke-width="2.4"/>`:""}
-    <path d="M26.5 26 Q31 23 36 25.5M44 25.5 Q49 23 53.5 26" fill="none" stroke="${brow}" stroke-width="2.2"/>
-    <ellipse cx="31.5" cy="35" rx="4.7" ry="5.7" fill="#fff" stroke-width="1.1"/><ellipse cx="48.5" cy="35" rx="4.7" ry="5.7" fill="#fff" stroke-width="1.1"/>
-    <g ${N}><circle cx="32.3" cy="35.8" r="3.5" fill="#6b4226"/><circle cx="49.3" cy="35.8" r="3.5" fill="#6b4226"/><circle cx="32.3" cy="35.8" r="1.9" fill="#1c120c"/><circle cx="49.3" cy="35.8" r="1.9" fill="#1c120c"/><circle cx="33.7" cy="34" r="1.3" fill="#fff"/><circle cx="50.7" cy="34" r="1.3" fill="#fff"/></g>
-    <path d="M39 40.5 Q40.5 42 42 40.5" fill="none" stroke-width="1.1" opacity=".55"/>
-    ${p.beard?`<path d="M21 40 Q40 68 59 40 Q40 50 21 40Z" fill="${p.beard}"/>`:""}
-    <path d="M33.5 44.5 Q40 52 46.5 44.5Z" fill="#8a2f24" stroke-width="1.1"/><path d="M36.8 47.6 Q40 50.6 43.2 47.6 Q40 46.4 36.8 47.6Z" fill="#ff8f85" ${N}/>
-  </g></svg>`;
+    ${p.scarf?D(`path d="M17 36 Q13 4 40 4 Q67 4 63 36 Q57 18 40 17 Q23 18 17 36Z"`,p.scarf)+hi("M25 14 Q33 8 42 8",.3):""}
+    ${p.hat?D(`ellipse cx="40" cy="15" rx="27" ry="5.5"`,p.hat)+D(`path d="M26 15 Q27 0 40 0 Q53 0 54 15Z"`,p.hat)+`<path d="M26.5 12 Q40 16 53.5 12" fill="none" stroke="#8a5c2c" stroke-width="2.4"/>`:""}
+    <path d="M26 27 Q31 23.6 36.2 26M43.8 26 Q49 23.6 54 27" fill="none" stroke="${brow}" stroke-width="2.3" stroke-linecap="round"/>
+    <ellipse cx="31.5" cy="35.2" rx="4.6" ry="5.2" fill="#fff"/><ellipse cx="48.5" cy="35.2" rx="4.6" ry="5.2" fill="#fff"/>
+    <circle cx="32" cy="35.8" r="3.6" fill="url(#pge)"/><circle cx="48" cy="35.8" r="3.6" fill="url(#pge)"/><circle cx="32" cy="35.8" r="1.8" fill="#1c120c"/><circle cx="48" cy="35.8" r="1.8" fill="#1c120c"/>
+    <circle cx="33.4" cy="34.2" r="1.3" fill="#fff"/><circle cx="49.4" cy="34.2" r="1.3" fill="#fff"/><circle cx="30.9" cy="37.3" r=".6" fill="#fff" opacity=".7"/><circle cx="46.9" cy="37.3" r=".6" fill="#fff" opacity=".7"/>
+    <path d="M26.6 33.6 Q31.5 27.8 36.6 33.2M43.4 33.2 Q48.5 27.8 53.4 33.6" fill="none" stroke="#2a1c14" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M38.6 41.6 Q40.4 43.2 42 41.4" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" opacity=".28"/>
+    ${p.beard?D(`path d="M21 40 Q40 68 59 40 Q40 50 21 40Z"`,p.beard):""}
+    <path d="M33.6 45 Q40 51.5 46.4 45 Q40 47.2 33.6 45Z" fill="#b8473d"/><path d="M33.2 44.8 Q40 47.6 46.8 44.8" fill="none" stroke="#7a2a22" stroke-width="1.3" stroke-linecap="round"/>
+  </svg>`;
 }
 const SKINS=["#f6d7bd","#f0c9a0","#dba878","#b97f55","#8a5a3c","#5e3b28"];
 const HAIRS=["#141210","#4a2f1b","#7a3e1d","#e0b548","#b3261e","#9a9a9a"];
@@ -2341,7 +2349,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798449828";
+const BUILD="1798450386";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
