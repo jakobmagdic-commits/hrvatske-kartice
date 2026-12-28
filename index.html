@@ -220,6 +220,12 @@ select{font:inherit;color:inherit;background:var(--surface);border:2px solid var
 .bub.npc{align-self:flex-end;border-bottom-right-radius:4px}
 .bub.me{align-self:flex-start;border-bottom-left-radius:4px;background:#dff3fb}
 .bub.me.want{background:rgba(255,255,255,.88);border:2px dashed #7aa7ba;box-shadow:none}
+.letter{position:relative;background:#fffdf4;color:#3a2c1c;border-radius:6px;padding:22px 20px 18px;box-shadow:0 2px 0 #e6dcc3,0 14px 28px rgba(60,40,20,.28);font:17px/1.5 Georgia,"Times New Roman",serif;transform:rotate(-.7deg);animation:letterin .55s cubic-bezier(.2,1.3,.4,1) both;background-image:repeating-linear-gradient(transparent,transparent 25px,rgba(90,120,160,.13) 26px)}
+.letter p{margin:0 0 10px}.letter .lhi{font-size:22px;font-weight:700;margin-right:96px}.letter .lsig{font-style:italic;font-size:20px;text-align:right;margin:14px 6px 0}
+.letterfig{float:right;width:88px;height:104px;margin:-4px -4px 6px 12px;border:4px solid #fff;border-radius:6px;overflow:hidden;background:linear-gradient(#bfe3f3,#eaf5ee);box-shadow:0 3px 8px rgba(60,40,20,.25);transform:rotate(3deg)}
+.letterfig img{width:100%;height:150%;object-fit:cover;object-position:50% 0}
+@keyframes letterin{from{opacity:0;transform:translateY(40px) scale(.7) rotate(-6deg)}to{opacity:1;transform:rotate(-.7deg)}}
+@media (prefers-reduced-motion:reduce){.letter{animation:none}}
 .bub.cap{align-self:stretch;max-width:none;background:rgba(16,30,38,.82);color:#fff;font-size:14px;box-shadow:none}
 .bub .speak{display:inline-grid;width:26px;height:26px;vertical-align:middle}
 .bub .speak svg{width:13px;height:13px}
@@ -958,14 +964,48 @@ function setGoal(key){
 let introStep=0;   // Einführung für Neue: 0 Avatar, 1-5 Geschichte als Dialog (Bakas Testament), 6 Was du jetzt tust
 const NOTAR="Notar Horvat";
 function story(){ const N=hn(), f=heir().g==="f"; return [
- [["cap",`Dein Handy läutet. Es ist ${N}.`],["me",`Du, ich brauch dich. Meine Baka hat mir ihr Haus am Meer vermacht, in Dubrovnik. Aber der Notar will mich in Ilok treffen, ganz im Osten. Kommst du mit?`],["cap","Natürlich kommst du mit."]],
+ null,   // Schritt 1 ist der Brief
  [["npc","Dobar dan. Vaša baka je ostavila jedan uvjet.",NOTAR,"Guten Tag. Ihre Baka hat eine Bedingung hinterlassen."],["me","Was sagt er? Ich versteh kein Wort."]],
- [["cap","Der Notar liest aus dem Testament vor: „Mein Haus bekommt nur, wer Kroatien kennt und Kroatisch kann. Der Weg beginnt in Ilok und endet in Dubrovnik.“"],["me","Ich kann nur Deutsch. Du bist meine einzige Stütze. Lern mit mir Kroatisch, bitte! Sonst ist das Haus meiner Oma weg."]],
+ [["cap","Der Notar liest aus dem Testament vor: „Mein Haus bekommt nur, wer Kroatien kennt und Kroatisch kann. Der Weg beginnt in Ilok und endet in Dubrovnik.“"],["me",`Siehst du${S.me?", "+S.me:""}? Genau deshalb brauche ich dich. Lern mit mir Kroatisch, bitte! Sonst ist Bakas Haus weg.`]],
  [["npc","Dvadeset pet gradova. U svakom gradu jedan pečat.",NOTAR,"25 Städte. In jeder Stadt ein Stempel."],["cap","Den Stempel gibt es nur, wenn ihr euch dort auf Kroatisch durchschlagt. Kein Übersetzer am Handy, kein Geld von zu Hause: Was ihr braucht, verdient ihr unterwegs. So steht es im Testament."]],
- [["me","Und wenn wir es nicht schaffen?"],["npc","Onda kuća ide općini. Sretno!",NOTAR,"Dann geht das Haus an die Gemeinde. Viel Glück!"],["cap",`Er steigt in sein Auto und fährt ab. Ihr steht allein am Hauptplatz von Ilok. ${N} schaut dich an: „Du redest, ich lerne mit.“`]]]; }
+ [["me","Und wenn wir es nicht schaffen?"],["npc","Onda kuća ide općini. Sretno!",NOTAR,"Dann geht das Haus an die Gemeinde. Viel Glück!"],["cap",`Er steigt in sein Auto und fährt ab. Ihr steht allein am Hauptplatz von Ilok. ${N} schaut dich an: „${S.me?S.me+", du":"Du"} redest, ich lerne mit.“`]]]; }
+let nameEdit=false, meNote="";
+function letter(){ const h=heir(), f=h.g==="f", me=S.me||(fbUser&&fbUser.displayName)||"";
+  return [`Hej${me?" "+me:""}!`,
+   "Keine Sorge, es ist nichts Schlimmes passiert. Aber es gibt große Neuigkeiten, und ich habe sofort an dich gedacht.",
+   "Meine Baka hat mir ihr Haus in Dubrovnik hinterlassen. Ein Haus am Meer, mit blauen Fensterläden! Du weißt, wie es bei mir gerade ausschaut. Ich könnte es wirklich brauchen.",
+   "Nur hat Baka eine Bedingung ins Testament geschrieben: Ich bekomme das Haus erst, wenn ich einmal quer durch Kroatien gereist bin, von Ilok bis Dubrovnik, 25 Städte. Und überall muss ich mich auf Kroatisch durchschlagen. Ein Jahr habe ich dafür Zeit.",
+   "Ich kann kein einziges Wort Kroatisch. Allein schaffe ich das nie. Du bist der einzige Mensch, dem ich das zutraue.",
+   "Kommst du mit? Der Notar erwartet uns in Ilok. Bitte sag ja!",
+   (f?"Deine ":"Dein ")+h.de]; }
+function vName(){
+  const pre=S.me||(fbUser&&fbUser.displayName)||"";
+  $app.innerHTML=`<header><p class="eyebrow">Od Iloka do Dubrovnika · 25 postaja</p><h1>Hrvatske kartice</h1></header>
+    <section class="panel">
+      <label class="eyebrow" for="mename" style="display:block">Kako se zoveš? · Wie heißt du?</label>
+      <p class="small muted">Dein Vorname. So wirst du auf der Reise angesprochen.</p>
+      <input class="answer" id="mename" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" value="${esc(pre)}" placeholder="Vorname">
+      <p class="feedback no" aria-live="polite">${esc(meNote)}</p>
+    </section>
+    <div class="grow"></div>
+    <button class="btn primary" data-act="setme">Weiter</button>
+    ${fbAuth&&!fbUser?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
+}
 function vIntro(){
-  if(introStep===0&&S.av&&S.av.t) introStep=1;
-  if(introStep===0){ view="avatar"; return vAvatar(); }
+  if(introStep===0){
+    if(!nameEdit&&S.av&&S.av.t) introStep=1;
+    else if(!S.me||nameEdit) return vName();
+    else { view="avatar"; return vAvatar(); }
+  }
+  if(introStep===1){
+    const L5=letter();
+    $app.innerHTML=`<div class="top"><h2 class="grow">Pismo · Ein Brief für dich</h2><span class="small muted">1 / 5</span></div>
+      <div class="letter"><div class="letterfig">${myAvatar("t")}</div>
+        <p class="lhi">${esc(L5[0])}</p>${L5.slice(1,-1).map(p=>`<p>${esc(p)}</p>`).join("")}<p class="lsig">${esc(L5[L5.length-1])}</p></div>
+      <div class="grow"></div>
+      <button class="btn primary" data-act="intronext">Ich komme mit</button>`;
+    return;
+  }
   if(introStep<=5){
     const st=story()[introStep-1];
     const bubs=st.map(b=>b[0]==="cap"?`<p class="bub cap">${esc(b[1])}</p>`:b[0]==="npc"?`<p class="bub npc"><i>${esc(b[2])}</i><b>${esc(b[1])}</b>${b[3]?`<span class="de">${esc(b[3])}</span>`:""}</p>`:`<p class="bub me"><i>${esc(hn())}</i>${esc(b[1])}</p>`).join("");
@@ -1043,6 +1083,7 @@ function mergeIn(remote){
   if(remote.goal&&(!S.goal||(remote.goal.set||0)>(S.goal.set||0))) S.goal=remote.goal;
   S.city=Math.min(CITIES.length-1,Math.max(S.city,remote.route===3?(remote.city||0):Math.floor(Object.keys(remote.cards||{}).length/PER_STOP))); S.earned=Math.max(S.earned,remote.earned??remote.money??0); S.spent=Math.max(S.spent,remote.spent||0);
   if(!S.av&&remote.av) S.av=remote.av;
+  if(!S.me&&remote.me) S.me=remote.me;
   if(remote.placed&&!S.placed) S.placed=remote.placed;
   if(remote.adapt!=null) S.adapt=Math.max(S.adapt||0,remote.adapt);
   S.fame=Math.max(S.fame||0,remote.fame||0);
@@ -1386,8 +1427,7 @@ const AVH={sm:["Smeđa","Braun"],cr:["Crna","Schwarz"],pl:["Plava","Blond"],si:[
 const AVX={"0":["Bez brade","Ohne Bart"],"1":["Brada","Bart"],d:["Duga kosa","Lang"],k:["Kratka kosa","Kurz"]};
 function avKeep(){ const el=document.getElementById("avname"); if(el&&avDraft){ const n=avName(el.value); if(n&&n!==AVT[avDraft.t].hr) avDraft.n=n; else delete avDraft.n; } }
 function avName(n){ return String(n||"").replace(/[<>&"'`{}\\]/g,"").replace(/\s+/g," ").trim().slice(0,16); }
-function avFix(a){ a=a&&AVT[a.t]?{t:a.t,n:a.n}:{t:"a"}; const T=AVT[a.t];
-  const n=avName(a.n); if(n&&n!==T.hr) a.n=n; else delete a.n; return a; }   // n = selbst gewählter Name
+function avFix(a){ return a&&AVT[a.t]?{t:a.t}:{t:"a"}; }
 function heir(){ const a=avFix(S.av||avDraft), T=AVT[a.t]; return a.n?Object.assign({},T,{hr:a.n,de:a.n,voc:a.n,poss:""}):T; }   // wem man hilft: Erbin oder Erbe
 function hn(){ return heir().hr; }
 function heirSub(t){ const h=heir(); return t.replace(/\{V\}/g,h.voc||h.hr).replace(/\{N\}/g,h.hr); }   // Sätze, die Erbin oder Erben beim Namen nennen
@@ -1568,20 +1608,17 @@ function tapSpot(){
 }
 function vAvatar(){
   if(!avDraft) avDraft=avFix(S.av);
-  const a=avDraft=avFix(avDraft), T=AVT[a.t], N=a.n||T.hr;
-  const seg=(k,list,names)=>`<div class="segs">${list.map(v=>`<button class="seg ${a[k]===v?"on":""}" data-act="av" data-k="${k}" data-v="${v}">${L(names[v][0],names[v][1])}</button>`).join("")}</div>`;
+  const a=avDraft=avFix(avDraft), T=AVT[a.t], first=!S.av;
+  const D=goal()?L:(h,d)=>d;
   $app.innerHTML=`
-    <div class="top">${S.av?`<button class="x" data-act="trip" aria-label="Zurück">←</button>`:""}<h2 class="grow">${(goal()?L:(h,d)=>d)("Kome pomažeš?","Wem hilfst du?")}</h2></div>
+    <div class="top">${S.av?`<button class="x" data-act="trip" aria-label="Zurück">←</button>`:`<button class="x" data-act="meback" aria-label="Zurück">←</button>`}<h2 class="grow">${first?esc((S.me?S.me+", du":"Du")+" wirst dringend gebraucht!"):D("Kome pomažeš?","Wem hilfst du?")}</h2></div>
+    ${first?`<p class="bub cap" style="margin:0">Vier Briefe sind für dich gekommen. Vier Leute brauchen deine Hilfe. Wem möchtest du helfen?</p>`:""}
     <div class="avbig">${figImg(avSrc(a))}</div>
-    <p class="bub cap" id="avcap" style="margin:0">${(goal()?L:(h,d)=>d)(`${esc(N)} je naslijedi${T.g==="f"?"la":"o"} bakinu kuću u Dubrovniku, ali ne zna hrvatski. Ti si ${T.g==="f"?"njezina":"njegova"} jedina pomoć.`,`${esc(N)} hat Bakas Haus in Dubrovnik geerbt, kann aber nur Deutsch. Du bist ${T.g==="f"?"ihre":"seine"} einzige Stütze.`)}</p>
+    ${first?"":`<p class="bub cap" id="avcap" style="margin:0">${D(`${T.hr} je naslijedi${T.g==="f"?"la":"o"} bakinu kuću u Dubrovniku, ali ne zna hrvatski. Ti si ${T.g==="f"?"njezina":"njegova"} jedina pomoć.`,`${T.de} hat Bakas Haus in Dubrovnik geerbt, kann aber nur Deutsch. Du bist ${T.g==="f"?"ihre":"seine"} einzige Stütze.`)}</p>`}
     <section class="panel">
-      <p class="eyebrow">${L("Lik","Figur")}</p>
-      <div class="avts">${Object.keys(AVT).map(t=>`<button class="avt ${a.t===t?"on":""}" data-act="av" data-k="t" data-v="${t}" aria-label="${AVT[t].de}">${figImg(avSrc({t:t}))}<span>${L(AVT[t].hr,AVT[t].de)}</span></button>`).join("")}</div>
-      <label class="eyebrow" for="avname" style="display:block">${L("Ime","Name")}</label>
-      <input class="answer" id="avname" type="text" maxlength="16" autocomplete="off" value="${esc(N)}" placeholder="${T.hr}">
+      <div class="avts">${Object.keys(AVT).map(t=>`<button class="avt ${a.t===t?"on":""}" data-act="av" data-k="t" data-v="${t}" aria-label="${AVT[t].de}">${figImg(avSrc({t:t}))}<span>${AVT[t].hr}</span></button>`).join("")}</div>
     </section>
-    <button class="btn primary" data-act="setav">${L("Gotovo","Fertig")}</button>
-    ${!goal()&&!S.intro&&fbAuth&&!fbUser?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
+    <button class="btn primary" data-act="setav">${first?"✉ Brief von "+T.de+" öffnen":L("Gotovo","Fertig")}</button>`;
 }
 /* Eine Szene: Bild der Stadt, links du, rechts die andere Person, darüber die Sprechblasen. */
 function sceneHTML(q,bubs,walk){
@@ -2380,6 +2417,8 @@ function act(a,b){
   else if(a==="list"||a==="trip"||a==="goal"||a==="book"){ view=a; goalInfo=null; render(); window.scrollTo(0,0); }
   else if(a==="write"){ startQuiz(false,writeDue()); }
   else if(a==="spot"){ tapSpot(); }
+  else if(a==="setme"){ const el=document.getElementById("mename"), n=avName(el?el.value:""); if(!n){ meNote="Bitte gib deinen Vornamen ein."; render(); } else { S.me=n; meNote=""; nameEdit=false; saveLocal(); pushRemote(); view="intro"; introStep=0; render(); window.scrollTo(0,0); } }
+  else if(a==="meback"){ nameEdit=true; avDraft=null; view="intro"; introStep=0; render(); window.scrollTo(0,0); }
   else if(a==="pickav"){ view="avatar"; render(); window.scrollTo(0,0); }
   else if(a==="av"){ avKeep(); avDraft[b.dataset.k]=b.dataset.v; avDraft=avFix(avDraft); render(); }
   else if(a==="setav"){ avKeep(); S.av=avFix(avDraft); avDraft=null; saveLocal(); pushRemote(); if(!goal()&&!S.intro){ view="intro"; introStep=1; } else view="trip"; render(); window.scrollTo(0,0); }
@@ -2531,7 +2570,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798468955";
+const BUILD="1798469421";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
