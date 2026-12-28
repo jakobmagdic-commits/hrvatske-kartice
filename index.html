@@ -926,11 +926,11 @@ function wordDe(raw){ const w=wClean(raw); if(!w) return null;
 function tapHr(text,sentDe){ return `<span class="tws"${sentDe?` data-sd="${esc(sentDe)}"`:""}>`+String(text).split(/(\s+)/).map(p=>/\S/.test(p)&&wClean(p)?`<span class="tw">${esc(p)}</span>`:esc(p)).join("")+`</span>`; }
 function twShow(el){
   document.querySelectorAll(".twpop").forEach(x=>x.remove()); document.querySelectorAll(".tw.on").forEach(x=>x.classList.remove("on"));
-  const r=wordDe(el.textContent), sd=el.parentElement.dataset.sd||"";
-  const html=r?`<b>${esc(r.sure?wClean(el.textContent):r.hr)}</b> ${r.sure?"=":"≈"} ${esc(r.de)}`:sd?`<i>Im Satz:</i> ${esc(sd)}`:"Dieses Wort steht noch nicht im Wörterbuch.";
+  const own=el.dataset.de, r=own?null:wordDe(el.textContent), sd=el.parentElement.dataset.sd||"";
+  const html=own?esc(own):r?`<b>${esc(r.sure?wClean(el.textContent):r.hr)}</b> ${r.sure?"=":"≈"} ${esc(r.de)}`:sd?`<i>Im Satz:</i> ${esc(sd)}`:"Dieses Wort steht noch nicht im Wörterbuch.";
   const p=document.createElement("div"); p.className="twpop"; p.innerHTML=html; document.body.appendChild(p); el.classList.add("on");
   const b=el.getBoundingClientRect(), w=p.offsetWidth, x=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2));
-  p.style.left=(x+scrollX)+"px"; p.style.top=(b.top+scrollY-p.offsetHeight-8)+"px";
+  p.style.left=(x+scrollX)+"px"; p.style.top=((b.top-p.offsetHeight-8<4?b.bottom+8:b.top-p.offsetHeight-8)+scrollY)+"px";
 }
 function twHide(){ document.querySelectorAll(".twpop").forEach(x=>x.remove()); document.querySelectorAll(".tw.on").forEach(x=>x.classList.remove("on")); }
 
@@ -1030,16 +1030,16 @@ function vName(){
   const acc=fbAuth&&!fbUser;
   $app.innerHTML=`<header class="start"><img class="logo" src="icon-192.png" alt=""><h1>Hrvatske kartice</h1><p class="motto">Hrvatski za godinu dana<br><span>Kroatisch in einem Jahr</span></p></header>
     <section class="panel">
-      <label class="eyebrow" for="mename" style="display:block">Kako se zoveš? · Wie heißt du?</label>
-      <input class="answer" id="mename" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" value="${esc(pre)}" placeholder="Vorname">
-      ${acc?`<p class="eyebrow" style="margin-top:14px">Račun · Konto</p>
+      <label class="eyebrow" for="mename" style="display:block"><span class='tw' data-de='Wie heißt du?'>Kako se zoveš?</span></label>
+      <input class="answer" id="mename" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" value="${esc(pre)}" placeholder="Ime">
+      ${acc?`<p class="eyebrow" style="margin-top:14px"><span class='tw' data-de='Konto'>Račun</span></p>
       <p class="small muted">Mit Konto ist dein Fortschritt gesichert, auf jedem Gerät gleich, und du stehst in der Rangliste. Du kannst es auch später anlegen und die Felder leer lassen.</p>
-      <label class="small muted" for="kmail">E-pošta · E-Mail</label><input class="answer sm" id="kmail" type="email" autocomplete="email" autocapitalize="off" value="${esc(meDraft.mail)}">
-      <label class="small muted" for="kpw">Lozinka · Passwort (mindestens 6 Zeichen)</label><input class="answer sm" id="kpw" type="password" autocomplete="new-password">`:""}
+      <label class="small muted" for="kmail"><span class='tw' data-de='E-Mail'>E-pošta</span></label><input class="answer sm" id="kmail" type="email" autocomplete="email" autocapitalize="off" value="${esc(meDraft.mail)}">
+      <label class="small muted" for="kpw"><span class='tw' data-de='Passwort (mindestens 6 Zeichen)'>Lozinka</span></label><input class="answer sm" id="kpw" type="password" autocomplete="new-password">`:""}
       <p class="feedback no" aria-live="polite">${esc(meNote)}</p>
     </section>
     <div class="grow"></div>
-    <button class="btn primary" data-act="setme">Spremi · Speichern und los</button>
+    <button class="btn primary" data-act="setme">Spremi</button>
     ${acc?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
 }
 async function startDo(){
@@ -1064,11 +1064,11 @@ function vIntro(){
   }
   if(introStep===1){
     const L5=letter();
-    $app.innerHTML=`<div class="top"><h2 class="grow">Pismo · Ein Brief für dich</h2><span class="small muted">1 / 5</span></div>
+    $app.innerHTML=`<div class="top"><h2 class="grow"><span class='tw' data-de='Ein Brief für dich'>Pismo</span></h2><span class="small muted">1 / 5</span></div>
       <div class="letter"><div class="letterfig">${myAvatar("t")}</div>
         <p class="lhi">${esc(L5[0])}</p>${L5.slice(1,-1).map(p=>`<p>${esc(p)}</p>`).join("")}<p class="lsig">${esc(L5[L5.length-1])}</p></div>
       <div class="grow"></div>
-      <button class="btn primary" data-act="intronext">Ich komme mit</button>`;
+      <button class="btn primary" data-act="intronext">Idem s tobom!</button>`;
     return;
   }
   if(introStep<=5){
@@ -1087,7 +1087,7 @@ function vIntro(){
     ["4","Sind alle Szenen einer Stadt geschafft, drückt Notar Horvat einen Stempel in Bakas Büchlein."],
     ["5","Die Fahrkarte in die nächste Stadt kostet Geld. Und genug Wörter müssen schon sitzen (Bronze)."],
     ["6","25 Städte, 25 Stempel, ein Jahr Zeit. Dann gehört "+hn()+" Bakas Haus in Dubrovnik."]];
-  $app.innerHTML=`<div class="top"><button class="x" data-act="introback" aria-label="Zurück">←</button><h2 class="grow">Pravila · Spielregeln</h2></div>
+  $app.innerHTML=`<div class="top"><button class="x" data-act="introback" aria-label="Zurück">←</button><h2 class="grow"><span class='tw' data-de='Spielregeln'>Pravila</span></h2></div>
     <section class="panel"><p class="eyebrow">So läuft die Reise</p>${plan.map(h=>`<div class="step"><span class="n">${h[0]}</span><div><span class="small">${h[1]}</span></div></div>`).join("")}</section>
     <p class="small hint">Gleich zeige ich dir auf der Startseite, wo was ist.</p>
     <div class="grow"></div>
@@ -2473,7 +2473,7 @@ function topBar(){
 
 /* ---------- Bedienung ---------- */
 document.addEventListener("click",e=>{
-  const tw=e.target.closest(".tw"); if(tw){ if(tw.classList.contains("on")) twHide(); else twShow(tw); return; }
+  const tw=e.target.closest(".tw"); if(tw){ e.preventDefault(); if(tw.classList.contains("on")) twHide(); else twShow(tw); return; }
   twHide();
   const trb=e.target.closest("[data-tr]"); if(trb){ const d=trb.parentElement.querySelector(".de"); if(d){ d.hidden=!d.hidden; } return; }
   if(e.target.closest("[data-coach]")){ coachNext(e.target.closest("[data-coach]").dataset.coach==="skip"); return; }
@@ -2645,48 +2645,48 @@ function vKonto(){
   if(!fbUser){
     const up=kMode==="up";
     $app.innerHTML=top+`<section class="panel">
-      <p class="eyebrow">${up?"Registracija · Konto anlegen":"Prijava · Anmelden"}</p>
+      <p class="eyebrow">${up?"<span class='tw' data-de='Konto anlegen'>Registracija</span>":"<span class='tw' data-de='Anmelden'>Prijava</span>"}</p>
       <p class="small muted">Mit Konto ist dein Fortschritt gesichert, auf jedem Gerät gleich, und du stehst in der Rangliste. Was du bisher auf diesem Gerät gelernt hast, wandert ins Konto.</p>
-      ${up?`<label class="small muted" for="kname">Ime · Name für die Rangliste</label><input class="answer" id="kname" type="text" maxlength="24" autocomplete="nickname">`:""}
-      <label class="small muted" for="kmail">E-pošta · E-Mail</label><input class="answer" id="kmail" type="email" autocomplete="email" autocapitalize="off">
-      <label class="small muted" for="kpw">Lozinka · Passwort${up?" (mindestens 6 Zeichen)":""}</label><input class="answer" id="kpw" type="password" autocomplete="${up?"new-password":"current-password"}">
+      ${up?`<label class="small muted" for="kname"><span class='tw' data-de='Name für die Rangliste'>Ime</span></label><input class="answer" id="kname" type="text" maxlength="24" autocomplete="nickname">`:""}
+      <label class="small muted" for="kmail"><span class='tw' data-de='E-Mail'>E-pošta</span></label><input class="answer" id="kmail" type="email" autocomplete="email" autocapitalize="off">
+      <label class="small muted" for="kpw"><span class='tw' data-de='Passwort${up?" (mindestens 6 Zeichen)":""}'>Lozinka</span></label><input class="answer" id="kpw" type="password" autocomplete="${up?"new-password":"current-password"}">
       <p class="feedback no" aria-live="polite">${esc(kNote)}</p>
-      <button class="btn sea" data-act="${up?"kup":"kin"}">${up?"Registriraj se · Konto anlegen":"Prijavi se · Anmelden"}</button>
-      <button class="btn" data-act="kmode">${up?"Već imam račun · Ich habe schon ein Konto":"Novi račun · Neues Konto anlegen"}</button>
-      ${up?"":`<button class="btn" data-act="kreset">Zaboravljena lozinka · Passwort vergessen</button>`}
+      <button class="btn sea" data-act="${up?"kup":"kin"}">${up?"Registriraj se":"Prijavi se"}</button>
+      <button class="btn" data-act="kmode">${up?"Već imam račun":"Novi račun"}</button>
+      ${up?"":`<button class="btn" data-act="kreset">Zaboravljena lozinka</button>`}
     </section><section class="panel">
-      <p class="eyebrow">Novi početak · Neu starten ohne Konto</p>
+      <p class="eyebrow"><span class='tw' data-de='Neu starten ohne Konto'>Novi početak</span></p>
       <p class="small muted">Meldet dieses Gerät ab und leert es. Du startest wie jemand, der die App zum ersten Mal öffnet. Ein Konto wird dabei nicht gelöscht.</p>
-      <button class="btn" data-act="kneu">Kreni bez računa · Ganz neu starten</button>
+      <button class="btn" data-act="kneu">Kreni bez računa</button>
     </section>`;
     return;
   }
   const me=fbUser.uid;
   $app.innerHTML=top+`<section class="panel">
-      <p class="eyebrow">Prijavljen · Angemeldet</p>
+      <p class="eyebrow"><span class='tw' data-de='Angemeldet'>Prijavljen</span></p>
       <p><b>${esc(fbUser.displayName||"")}</b><br><span class="small muted">${esc(fbUser.email||"")}</span></p>
       <p class="small muted">${esc(syncNote)}</p>
       <p class="feedback no" aria-live="polite">${esc(kNote)}</p>
-      <button class="btn" data-act="kout">Odjava · Abmelden</button>
+      <button class="btn" data-act="kout">Odjava</button>
     </section>
     <section class="panel">
-      <p class="eyebrow">Sve ispočetka · Alles von vorne</p>
+      <p class="eyebrow"><span class='tw' data-de='Alles von vorne'>Sve ispočetka</span></p>
       <p class="small muted">Löscht deinen ganzen Fortschritt: Wörter, Städte, Stempel, Figur. Dein Konto und dein Name bleiben. Das lässt sich nicht rückgängig machen.</p>
-      ${kWipe?`<button class="btn" data-act="kwipe2" style="background:#b3261e;color:#fff">Da, obriši sve · Ja, alles löschen</button><button class="btn" data-act="kwipe0">Ne · Abbrechen</button>`:`<button class="btn" data-act="kwipe1">Kreni ispočetka · Von vorne anfangen</button>`}
+      ${kWipe?`<button class="btn" data-act="kwipe2" style="background:#b3261e;color:#fff">Da, obriši sve</button><button class="btn" data-act="kwipe0">Ne</button>`:`<button class="btn" data-act="kwipe1">Kreni ispočetka</button>`}
     </section>
 <section class="panel">
-      <p class="eyebrow">Novi početak · Neu starten ohne Konto</p>
+      <p class="eyebrow"><span class='tw' data-de='Neu starten ohne Konto'>Novi početak</span></p>
       <p class="small muted">Meldet dieses Gerät ab und leert es. Du startest wie jemand, der die App zum ersten Mal öffnet. Ein Konto wird dabei nicht gelöscht.</p>
-      <button class="btn" data-act="kneu">Kreni bez računa · Ganz neu starten</button>
+      <button class="btn" data-act="kneu">Kreni bez računa</button>
     </section>
     <section class="panel">
-      <p class="eyebrow">Ljestvica · Rangliste</p>
-      ${rang===null?`<p class="small muted">Učitavanje …</p>`:rang.length?`<div class="list">${rang.map((r,i)=>`<div class="li"><b>${i+1}. ${esc(r.name)}${r.id===me?" ★":""}</b><span>${r.learned} kartica · ${esc((CITIES[r.city]||CITIES[0]).name)} · ★ ${r.fame}</span></div>`).join("")}</div>`:`<p class="small muted">Još nema nikoga. · Noch niemand da.</p>`}
+      <p class="eyebrow"><span class='tw' data-de='Rangliste'>Ljestvica</span></p>
+      ${rang===null?`<p class="small muted">Učitavanje …</p>`:rang.length?`<div class="list">${rang.map((r,i)=>`<div class="li"><b>${i+1}. ${esc(r.name)}${r.id===me?" ★":""}</b><span>${r.learned} kartica · ${esc((CITIES[r.city]||CITIES[0]).name)} · ★ ${r.fame}</span></div>`).join("")}</div>`:`<p class="small muted"><span class='tw' data-de='Noch niemand da.'>Još nema nikoga.</span></p>`}
       <p class="small muted">Gelernte Karten · Station · Fame. Die Rangliste sehen alle, die ein Konto haben.</p>
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798470644";
+const BUILD="1798470738";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
