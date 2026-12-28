@@ -349,6 +349,31 @@ h2{font-weight:600;font-size:20px}
 .rword{color:#d2452f;text-shadow:0 2px 0 rgba(0,0,0,.08)}.rword.note{color:#3b2a22}
 .track{background:#4b5b66}
 .score b{color:var(--ink)}
+
+/* ===== Näher an der Vorlage: sattes Gartenbild als Hintergrund, Holzrahmen, weiße Schrift mit brauner Kontur ===== */
+body{background:
+  radial-gradient(22% 12% at 8% 96%,#ff8fb8 0,rgba(255,143,184,0) 70%),radial-gradient(18% 10% at 92% 90%,#ff5d4d 0,rgba(255,93,77,0) 70%),radial-gradient(16% 9% at 70% 98%,#ffd84a 0,rgba(255,216,74,0) 70%),
+  radial-gradient(70% 34% at 0% 100%,#3f9a3a 0,rgba(63,154,58,0) 72%),radial-gradient(70% 36% at 100% 100%,#2f8d3f 0,rgba(47,141,63,0) 72%),
+  radial-gradient(46% 26% at 0% 0%,#2f8d3f 0,rgba(47,141,63,0) 72%),radial-gradient(40% 22% at 100% 0%,#3f9a3a 0,rgba(63,154,58,0) 72%),
+  radial-gradient(40% 16% at 62% 14%,#ffffff 0,rgba(255,255,255,0) 70%),
+  linear-gradient(180deg,#63b6f2 0,#a8dcff 38%,#c9efb0 72%,#8fd16a 100%);background-attachment:fixed}
+.panel,.card,.dlg{border:5px solid #e6c48f!important;background:linear-gradient(#fffaf0,#fdf1d8);box-shadow:inset 0 0 0 2px #fff7e0,0 0 0 2px #b98a4e,0 8px 0 2px #a87a40,0 20px 26px rgba(40,25,10,.3)!important}
+.top h2,.brand,#app>h1,#app>h2{color:#fff;-webkit-text-stroke:5px #7a4a1e;paint-order:stroke fill;text-shadow:0 3px 0 #7a4a1e;letter-spacing:.01em}
+.top h2{font-size:23px}.brand{font-size:23px}
+.panel h2,.dlg h2{color:#a8401f;font-weight:700}
+.eyebrow{color:#a8401f}
+#app>.eyebrow,#app>.row .eyebrow,#app>p.muted,#app>.feedback,.score{background:rgba(255,250,240,.88);border-radius:12px;padding:4px 10px;align-self:flex-start}
+.btn,.opt,.mode,.pill,.x{border-color:#b98a4e;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),0 5px 0 #8f6632,0 10px 14px rgba(40,25,10,.25)}
+.btn.primary{box-shadow:inset 0 4px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(194,111,0,.35),0 5px 0 #c26f00,0 10px 16px rgba(120,70,0,.35)}
+.btn.sea{box-shadow:inset 0 4px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.15),0 5px 0 #0b5c94,0 10px 16px rgba(11,92,148,.35)}
+.stat{border-radius:18px;box-shadow:inset 0 5px 0 rgba(255,255,255,.5),inset 0 -7px 0 rgba(0,0,0,.18),0 6px 10px rgba(40,25,10,.3)}
+.stat:nth-child(1){background:#1f9cf0}.stat:nth-child(2){background:#ff8a2a}.stat:nth-child(3){background:#ff5fa8}.stat:nth-child(4){background:#ffc21f}
+.stat b{font-size:28px;-webkit-text-stroke:3px rgba(0,0,0,.25);paint-order:stroke fill}
+.hero,.map,.scene{border:5px solid #f3dcae;box-shadow:inset 0 0 0 2px #fff7e0,0 0 0 2px #b98a4e,0 8px 0 2px #a87a40,0 20px 28px rgba(40,25,10,.35)}
+.chip{font-family:var(--display);border:3px solid #e08a00;background:linear-gradient(#ffe37a,#ffb92e);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 3px 0 #c26f00;padding:3px 12px}
+#app>.feedback:empty{background:none;padding:0}
+.brand{font-size:20px;white-space:nowrap}.brand,.top h2{-webkit-text-stroke-width:4px}
+.hero .eyebrow{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
@@ -1215,47 +1240,50 @@ function flagSVG(k){ return k==="at"
 function infoBtn(){ return `<button class="langbtn" data-act="de" aria-label="${showDe?"Na hrvatski":"Auf Deutsch umschalten"}" aria-pressed="${showDe}">${flagSVG(showDe?"hr":"at")}</button>`; }
 
 /* ---------- Figuren: eine Zeichnung, viele Aussehen. Der eigene Avatar ist wählbar. ---------- */
-function person(p){   // weich schattiert, ohne Kontur: jede Fläche bekommt Licht von oben und Schatten nach unten
+function person(p){   // gemalter Look: echte Proportionen, Gesicht mit Kinn, weiches Licht von oben, keine Kontur
   const legs=p.legs||"#2b3a55", hs=p.hs||"kurz", brow=hs==="glatze"?"#5a4030":p.hair;
   const D=(t,f,g)=>`<${t} fill="${f}"/><${t} fill="url(#${g||"pgv"})"/>`;
   const sh=(d,o)=>`<path d="${d}" fill="#000" opacity="${o||.13}"/>`;
-  const hi=(d,o,w)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w||2.6}" stroke-linecap="round" opacity="${o||.3}"/>`;
-  const hairBack=hs==="lang"?D(`path d="M17 33 Q14 5 40 5 Q66 5 63 33 L67 66 Q55 73 50 56 H30 Q25 73 13 66Z"`,p.hair)+sh("M52 12 Q66 16 63 33 L67 66 Q57 70 52 60Z",.12):"";
-  const hairTop=hs==="glatze"?hi("M28 17 Q34 13 41 14",.45):hs==="locken"?[[21,22],[29,13],[40,9],[51,13],[59,22],[19,31],[61,31],[34,18],[46,18]].map(c=>D(`circle cx="${c[0]}" cy="${c[1]}" r="8.6"`,p.hair,"pgr")).join("")
-    :`${hs==="dutt"?D(`circle cx="40" cy="5" r="8"`,p.hair,"pgr"):""}${D(`path d="M17.5 35 Q13 6 40 6 Q67 6 62.5 35 Q61 25 53 20 Q44 26 30 21 Q21 25 17.5 35Z"`,p.hair)}${hi("M25 15 Q34 9 47 11",.38,3)}${hi("M50 14 Q55 16 57 21",.18,2)}`;
-  const body=p.habit?D(`path d="M17 122 L23 62 Q40 52 57 62 L63 122Z"`,p.top)+sh("M44 57 Q57 60 57 62 L63 122 H46Z")+`<path d="M24 88 Q40 93 56 88" fill="none" stroke="#f1ead8" stroke-width="2.6"/><path d="M47 90v20" stroke="#f1ead8" stroke-width="2.4"/>`
-    :`${D(`rect x="28" y="88" width="10.5" height="32" rx="5"`,legs)}${D(`rect x="41.5" y="88" width="10.5" height="32" rx="5"`,legs)}<rect x="41.5" y="88" width="10.5" height="32" rx="5" fill="#000" opacity=".1"/>
-      ${D(`path d="M23 123 Q23 113 31 113 H39 V123Z"`,"#ffffff")}${D(`path d="M41 123 V113 H49 Q57 113 57 123Z"`,"#ffffff")}<path d="M24 122.6h15M41 122.6h15" stroke="#e2483d" stroke-width="2.4" stroke-linecap="round"/>
-      ${p.skirt?D(`path d="M19 110 L25 80h30l6 30Z"`,p.skirt)+sh("M44 80h11l6 30H46Z"):""}
-      ${D(`rect x="22" y="58" width="36" height="40" rx="13"`,p.top)}
-      ${p.checker?`<path d="M34 59h12v10h-12zM23 69h11v10h-11zM46 69h11v10h-11zM34 79h12v10h-12z" fill="#fff" opacity=".95"/>`:""}
-      ${sh("M47 58 Q58 58 58 70 V86 Q58 98 47 98Z",.1)}${hi("M28 63 Q33 60 39 61",.35)}
-      <path d="M33 58 Q40 66 47 58 Q40 61 33 58Z" fill="#000" opacity=".15"/>
-      ${p.apron?D(`rect x="29" y="70" width="22" height="38" rx="4"`,p.apron):""}`;
+  const hi=(d,o,w)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w||2}" stroke-linecap="round" opacity="${o||.3}"/>`;
+  const TORSO="M23.5 51 Q23.5 45.5 31 44.6 L36 44 Q40 47.5 44 44 L49 44.6 Q56.5 45.5 56.5 51 L54.5 79 Q40 83.5 25.5 79Z";
+  const cap=`${D(`path d="M25 26.5 Q21.5 4.5 40 4.5 Q58.5 4.5 55 26.5 Q54.5 18 48.5 13.6 Q41 18 31.5 14.6 Q26.5 18 25 26.5Z"`,p.hair)}${hi("M30 9.5 Q36 6.4 45 7.6",.4,2.2)}${hi("M49 9.6 Q52.6 12 53.6 16",.2,1.6)}`;
+  const hairBack=hs==="lang"?D(`path d="M25 22 Q21.5 4 40 4 Q58.5 4 55 22 L59 55 Q53 60 49.5 52 L48.5 30 H31.5 L30.5 52 Q27 60 21 55Z"`,p.hair)+sh("M48.5 30 L49.5 52 Q53 60 59 55 L55 22Z",.12):"";
+  const hairTop=hs==="glatze"?hi("M32 13.5 Q36 10.8 41 11.2",.5,2.2):hs==="locken"?[[27.5,15],[33,9],[40,6.8],[47,9],[52.5,15],[25.5,22],[54.5,22],[36.5,12.5],[44,12.5]].map(c=>D(`circle cx="${c[0]}" cy="${c[1]}" r="6.2"`,p.hair,"pgr")).join("")
+    :`${hs==="dutt"?D(`circle cx="40" cy="3.6" r="5.6"`,p.hair,"pgr"):""}${cap}`;
+  const lower=p.habit?"":`${D(`path d="M26.5 76 H40.6 L39 118 H29.6Z"`,legs)}${D(`path d="M39.4 76 H53.5 L50.4 118 H41Z"`,legs)}${sh("M39.4 76 H53.5 L50.4 118 H41Z",.1)}
+      ${D(`path d="M26.4 123.4 Q25.6 115.6 32 115.6 H39.4 V123.4Z"`,"#ffffff")}${D(`path d="M40.6 123.4 V115.6 H48 Q54.4 115.6 53.6 123.4Z"`,"#ffffff")}<path d="M27 123h12M41 123h12" stroke="#e2483d" stroke-width="2" stroke-linecap="round"/>
+      ${p.skirt?D(`path d="M25 74 H55 L60.5 103 Q40 108.5 19.5 103Z"`,p.skirt)+sh("M44 74 H55 L60.5 103 Q52 106 46 106.6Z",.12):""}`;
+  const upper=p.habit?`${D(`path d="M23.5 51 Q23.5 45.5 31 44.6 L36 44 Q40 47.5 44 44 L49 44.6 Q56.5 45.5 56.5 51 L62 122 H18Z"`,p.top)}${sh("M45 46 L49 44.6 Q56.5 45.5 56.5 51 L62 122 H47Z",.12)}<path d="M25.4 79 Q40 84 54.6 79" fill="none" stroke="#f1ead8" stroke-width="2.2"/><path d="M46 81v20" stroke="#f1ead8" stroke-width="2" stroke-linecap="round"/>`
+    :`${D(`path d="${TORSO}"`,p.top)}
+      ${p.checker?`<g clip-path="url(#ptc)" fill="#fff" opacity=".96"><path d="M32 44h8v9h-8zM48 44h9v9h-9zM23 53h9v9h-9zM40 53h8v9h-8zM32 62h8v9h-8zM48 62h9v9h-9zM23 71h9v12h-9zM40 71h8v12h-8z"/></g><path d="${TORSO}" fill="url(#pgv)"/>`:""}
+      ${sh("M46 44.2 L49 44.6 Q56.5 45.5 56.5 51 L54.5 79 Q50 80.6 46 81.4Z",.1)}${hi("M28.5 49.5 Q31.5 47.6 35 47.6",.35)}
+      ${p.apron?D(`path d="M31 56 H49 V98 Q40 101 31 98Z"`,p.apron)+`<path d="M33 56 L36.5 45M47 56 L43.5 45" stroke="${p.apron}" stroke-width="1.8"/>`:""}`;
   return `<svg viewBox="0 0 80 130" aria-hidden="true">
-    <defs><linearGradient id="pgv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>
-    <radialGradient id="pgr" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
-    <radialGradient id="pgb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff6f61" stop-opacity=".55"/><stop offset="1" stop-color="#ff6f61" stop-opacity="0"/></radialGradient>
-    <radialGradient id="pge" cx=".5" cy=".65" r=".6"><stop offset="0" stop-color="#b9793f"/><stop offset="1" stop-color="#4a2c18"/></radialGradient></defs>
-    <ellipse cx="40" cy="124.5" rx="23" ry="4.5" fill="rgba(0,0,0,.25)"/>
-    ${hairBack}${body}
-    ${D(`rect x="11.5" y="60" width="12.5" height="32" rx="6.2"`,p.top)}${D(`rect x="56" y="60" width="12.5" height="32" rx="6.2"`,p.top)}<rect x="56" y="60" width="12.5" height="32" rx="6.2" fill="#000" opacity=".1"/>
-    ${D(`circle cx="17.7" cy="94" r="5.6"`,p.skin,"pgr")}${D(`circle cx="62.3" cy="94" r="5.6"`,p.skin,"pgr")}
-    <path d="M35 50v8 Q40 63 45 58v-8Z" fill="${p.skin}"/>${sh("M35 52 Q40 58 45 52 V58 Q40 63 35 58Z",.2)}
-    ${D(`circle cx="19" cy="35.5" r="4.2"`,p.skin,"pgr")}${D(`circle cx="61" cy="35.5" r="4.2"`,p.skin,"pgr")}
-    ${D(`circle cx="40" cy="33" r="21.5"`,p.skin,"pgr")}
-    <circle cx="25.5" cy="43" r="6" fill="url(#pgb)"/><circle cx="54.5" cy="43" r="6" fill="url(#pgb)"/>
+    <defs><linearGradient id="pgv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${p.habit?.12:.28}"/></linearGradient>
+    <radialGradient id="pgr" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${p.habit?.2:.21}"/></radialGradient>
+    <radialGradient id="pgb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff6f61" stop-opacity=".5"/><stop offset="1" stop-color="#ff6f61" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pge" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#c08445"/><stop offset="1" stop-color="#4a2c18"/></radialGradient>
+    <clipPath id="ptc"><path d="${TORSO}"/></clipPath></defs>
+    <ellipse cx="40" cy="124.6" rx="21" ry="4" fill="rgba(0,0,0,.25)"/>
+    ${hairBack}${lower}
+    ${D(`path d="M24.6 46.2 Q17.6 47.4 17.2 54.6 L15.6 76.4 Q15.6 80.2 19.6 80.2 Q23.4 80.2 23.6 76.4 L25.4 57Z"`,p.top)}${D(`path d="M55.4 46.2 Q62.4 47.4 62.8 54.6 L64.4 76.4 Q64.4 80.2 60.4 80.2 Q56.6 80.2 56.4 76.4 L54.6 57Z"`,p.top)}${sh("M55.4 46.2 Q62.4 47.4 62.8 54.6 L64.4 76.4 Q64.4 80.2 60.4 80.2 Q56.6 80.2 56.4 76.4 L54.6 57Z",.1)}
+    ${D(`ellipse cx="19.6" cy="82.6" rx="4" ry="4.4"`,p.skin,"pgr")}${D(`ellipse cx="60.4" cy="82.6" rx="4" ry="4.4"`,p.skin,"pgr")}
+    <path d="M35.6 34 V44.4 Q40 49.6 44.4 44.4 V34Z" fill="${p.skin}"/>${sh("M35.6 37.6 Q40 43.6 44.4 37.6 V44.4 Q40 49.6 35.6 44.4Z",.22)}
+    ${upper}
+    ${D(`ellipse cx="26.6" cy="25.6" rx="2.6" ry="3.4"`,p.skin,"pgr")}${D(`ellipse cx="53.4" cy="25.6" rx="2.6" ry="3.4"`,p.skin,"pgr")}
+    ${D(`path d="M26.6 22 Q26.6 8 40 8 Q53.4 8 53.4 22 Q53.4 33.4 46.4 38.6 Q40 42.6 33.6 38.6 Q26.6 33.4 26.6 22Z"`,p.skin,"pgr")}
+    <circle cx="31.6" cy="30.6" r="4.4" fill="url(#pgb)"/><circle cx="48.4" cy="30.6" r="4.4" fill="url(#pgb)"/>
+    ${p.beard?D(`path d="M27.4 26 Q27 41.6 40 43.6 Q53 41.6 52.6 26 Q51 31.6 46 31.4 Q40 29.6 34 31.4 Q29 31.6 27.4 26Z"`,p.beard):""}
     ${hairTop}
-    ${p.scarf?D(`path d="M17 36 Q13 4 40 4 Q67 4 63 36 Q57 18 40 17 Q23 18 17 36Z"`,p.scarf)+hi("M25 14 Q33 8 42 8",.3):""}
-    ${p.hat?D(`ellipse cx="40" cy="15" rx="27" ry="5.5"`,p.hat)+D(`path d="M26 15 Q27 0 40 0 Q53 0 54 15Z"`,p.hat)+`<path d="M26.5 12 Q40 16 53.5 12" fill="none" stroke="#8a5c2c" stroke-width="2.4"/>`:""}
-    <path d="M26 27 Q31 23.6 36.2 26M43.8 26 Q49 23.6 54 27" fill="none" stroke="${brow}" stroke-width="2.3" stroke-linecap="round"/>
-    <ellipse cx="31.5" cy="35.2" rx="4.6" ry="5.2" fill="#fff"/><ellipse cx="48.5" cy="35.2" rx="4.6" ry="5.2" fill="#fff"/>
-    <circle cx="32" cy="35.8" r="3.6" fill="url(#pge)"/><circle cx="48" cy="35.8" r="3.6" fill="url(#pge)"/><circle cx="32" cy="35.8" r="1.8" fill="#1c120c"/><circle cx="48" cy="35.8" r="1.8" fill="#1c120c"/>
-    <circle cx="33.4" cy="34.2" r="1.3" fill="#fff"/><circle cx="49.4" cy="34.2" r="1.3" fill="#fff"/><circle cx="30.9" cy="37.3" r=".6" fill="#fff" opacity=".7"/><circle cx="46.9" cy="37.3" r=".6" fill="#fff" opacity=".7"/>
-    <path d="M26.6 33.6 Q31.5 27.8 36.6 33.2M43.4 33.2 Q48.5 27.8 53.4 33.6" fill="none" stroke="#2a1c14" stroke-width="1.7" stroke-linecap="round"/>
-    <path d="M38.6 41.6 Q40.4 43.2 42 41.4" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" opacity=".28"/>
-    ${p.beard?D(`path d="M21 40 Q40 68 59 40 Q40 50 21 40Z"`,p.beard):""}
-    <path d="M33.6 45 Q40 51.5 46.4 45 Q40 47.2 33.6 45Z" fill="#b8473d"/><path d="M33.2 44.8 Q40 47.6 46.8 44.8" fill="none" stroke="#7a2a22" stroke-width="1.3" stroke-linecap="round"/>
+    ${p.scarf?D(`path d="M24.4 27 Q21 3 40 3 Q59 3 55.6 27 Q52 13.4 40 13 Q28 13.4 24.4 27Z"`,p.scarf)+hi("M30 9 Q35 5.6 42 5.6",.3):""}
+    ${p.hat?D(`ellipse cx="40" cy="10.6" rx="21" ry="4.2"`,p.hat)+D(`path d="M30 10.6 Q30.6 .6 40 .6 Q49.4 .6 50 10.6Z"`,p.hat)+`<path d="M30.4 8.4 Q40 11.6 49.6 8.4" fill="none" stroke="#8a5c2c" stroke-width="2"/>`:""}
+    <path d="M30.6 19.4 Q34.4 17 38 18.8M42 18.8 Q45.6 17 49.4 19.4" fill="none" stroke="${brow}" stroke-width="1.7" stroke-linecap="round"/>
+    <ellipse cx="34.4" cy="24.6" rx="3.3" ry="3.7" fill="#fff"/><ellipse cx="45.6" cy="24.6" rx="3.3" ry="3.7" fill="#fff"/>
+    <circle cx="34.7" cy="25" r="2.7" fill="url(#pge)"/><circle cx="45.3" cy="25" r="2.7" fill="url(#pge)"/><circle cx="34.7" cy="25" r="1.35" fill="#1c120c"/><circle cx="45.3" cy="25" r="1.35" fill="#1c120c"/>
+    <circle cx="35.7" cy="23.8" r=".95" fill="#fff"/><circle cx="46.3" cy="23.8" r=".95" fill="#fff"/>
+    <path d="M30.8 23.6 Q34.4 19.6 38 23.2M42 23.2 Q45.6 19.6 49.2 23.6" fill="none" stroke="#2a1c14" stroke-width="1.35" stroke-linecap="round"/>
+    <path d="M38.8 29.6 Q40.1 31 41.4 29.5" fill="none" stroke="#000" stroke-width="1" stroke-linecap="round" opacity=".28"/>
+    <path d="M35.8 33.6 Q40 37.8 44.2 33.6 Q40 35 35.8 33.6Z" fill="#c2524a"/><path d="M35.4 33.4 Q40 35.6 44.6 33.4" fill="none" stroke="#7a2a22" stroke-width="1" stroke-linecap="round"/>
   </svg>`;
 }
 const SKINS=["#f6d7bd","#f0c9a0","#dba878","#b97f55","#8a5a3c","#5e3b28"];
@@ -2349,7 +2377,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798450386";
+const BUILD="1798450587";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
