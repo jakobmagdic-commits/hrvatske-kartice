@@ -1154,9 +1154,9 @@ function vHome(){
       <p class="eyebrow">Station ${S.city+1} von ${CITIES.length}</p>
       <h1>${esc(city.name)}</h1>
       <div class="route">${CITIES.map((c,i)=>`<i class="${i<=S.city?"on":""}"></i>`).join("")}</div>
-      <p class="task">${nq?`Nächste Aufgabe in ${esc(city.name)}: ${esc(tx(nq.title))} (${esc(tx(nq.place))})${nq.price?", kostet "+qPrice(nq)+" €":""}.${missing(nq).length?" Dafür fehlen dir noch "+missing(nq).length+" Wörter.":""}`
-        :next?`Die Aufgabe in ${esc(city.name)} ist geschafft. Für das Ticket nach ${esc(next.name)} brauchst du ${next.price} € und ${need} Karten in Bronze. Du hast ${have}.`
-        :`Du bist in Dubrovnik, alle Stempel sind da: Bakas Haus gehört dir. Als Nächstes kommt: ${COMING.join(", ")}.`}</p>
+      <p class="task">${nq?L(`Sljedeći zadatak (${esc(city.name)}): ${esc(tx(nq.title))} (${esc(tx(nq.place))})${nq.price?", stoji "+qPrice(nq)+" €":""}.${missing(nq).length?" Za to ti još nedostaje riječi: "+missing(nq).length+".":""}`,`Nächste Aufgabe in ${esc(city.name)}: ${esc(nq.title)} (${esc(nq.place)})${nq.price?", kostet "+qPrice(nq)+" €":""}.${missing(nq).length?" Dafür fehlen dir noch "+missing(nq).length+" Wörter.":""}`)
+        :next?L(`Sve scene (${esc(city.name)}) su gotove, pečat je u knjižici. Za kartu (${esc(next.name)}) trebaš ${next.price} € i ${need} ${kart(need)} u bronci. Imaš ${have}.`,`Alle Szenen in ${esc(city.name)} sind geschafft, der Stempel ist im Büchlein. Für das Ticket nach ${esc(next.name)} brauchst du ${next.price} € und ${need} Karten in Bronze. Du hast ${have}.`)
+        :L("U Dubrovniku si, svi pečati su tu: bakina kuća je tvoja.","Du bist in Dubrovnik, alle Stempel sind da: Bakas Haus gehört dir.")}</p>
       <span class="go">In die Stadt gehen</span>
     </button>
     <div class="stats">
@@ -2490,7 +2490,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798454958";
+const BUILD="1798455220";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
