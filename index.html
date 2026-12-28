@@ -959,7 +959,9 @@ function pace(){
 function setGoal(key){
   const now=midnight(), keepEnd=S.goal&&S.goal.end>now+DAY;
   S.goal={key,start:now,end:keepEnd?S.goal.end:now+365*DAY,base:learned().length-S.day.n,set:Date.now()};
-  saveLocal(); pushRemote(); view="home"; render(); window.scrollTo(0,0);
+  saveLocal(); pushRemote();
+  if(!S.intro&&S.av){ view="intro"; introStep=2; } else view="home";   // Neue: nach der Zielfrage kommen Notar und Spielregeln
+  render(); window.scrollTo(0,0);
 }
 let introStep=0;   // Einführung für Neue: 0 Avatar, 1-5 Geschichte als Dialog (Bakas Testament), 6 Was du jetzt tust
 const NOTAR="Notar Horvat";
@@ -1021,10 +1023,15 @@ function vIntro(){
     ["2","Ponavljanje","Du wiederholst die Wörter im „Kviz“ oder in den Spielen „Blokovi“ und „Trkač“. Damit verdienst du dein Geld."],
     ["3","Domaća zadaća","Baka hat ihre Lieblingslieder aufgeschrieben. Jede Woche lernst du eines. Wer singen kann, ist beliebt und zahlt in den Szenen weniger."],
     ["↓","Ganz unten","Dein Ziel, alle Karten zum Nachschauen und dein Konto."]];
-  const plan=[["a","Wörter lernen und wiederholen: Das bringt Geld."],["b","In die Stadt gehen und die Szenen auf Kroatisch schaffen: Das bringt den Stempel."],["c","Fahrkarte kaufen und weiter in die nächste Stadt. 25 Stempel, dann gehört "+hn()+" Bakas Haus in Dubrovnik."]];
-  $app.innerHTML=`<div class="top"><button class="x" data-act="introback" aria-label="Zurück">←</button><h2 class="grow">Wo ist was?</h2></div>
-    <section class="panel"><p class="eyebrow">So läuft dein Weg</p>${plan.map(h=>`<div class="step"><span class="n">${h[0]}</span><div><span class="small">${h[1]}</span></div></div>`).join("")}</section>
-    <section class="panel"><p class="eyebrow">Die Startseite von oben nach unten</p>${how.map(h=>`<div class="step"><span class="n">${h[0]}</span><div><b>${h[1]}</b><br><span class="small muted">${h[2]}</span></div></div>`).join("")}</section>
+  const plan=[["1","Jeden Tag lernst du ein paar neue Wörter. Wie viele, hängt von deinem Ziel ab."],
+    ["2","Du wiederholst deine Wörter im Kviz oder in den Spielen. Nur damit verdienst du Geld. Geld von zu Hause ist verboten."],
+    ["3","In jeder Stadt warten Szenen auf Kroatisch. Dafür musst du die Wörter der Stadt gelernt haben. Manche Szenen kosten Geld, bei manchen verdienst du welches."],
+    ["4","Sind alle Szenen einer Stadt geschafft, drückt Notar Horvat einen Stempel in Bakas Büchlein."],
+    ["5","Die Fahrkarte in die nächste Stadt kostet Geld. Und genug Wörter müssen schon sitzen (Bronze)."],
+    ["6","25 Städte, 25 Stempel, ein Jahr Zeit. Dann gehört "+hn()+" Bakas Haus in Dubrovnik."]];
+  $app.innerHTML=`<div class="top"><button class="x" data-act="introback" aria-label="Zurück">←</button><h2 class="grow">Pravila · Spielregeln</h2></div>
+    <section class="panel"><p class="eyebrow">So läuft die Reise</p>${plan.map(h=>`<div class="step"><span class="n">${h[0]}</span><div><span class="small">${h[1]}</span></div></div>`).join("")}</section>
+    <section class="panel"><p class="eyebrow">Wo ist was? Die Startseite von oben nach unten</p>${how.map(h=>`<div class="step"><span class="n">${h[0]}</span><div><b>${h[1]}</b><br><span class="small muted">${h[2]}</span></div></div>`).join("")}</section>
     <div class="grow"></div>
     <button class="btn primary" data-act="intronext">${goal()?"Los geht's":"Ziel wählen"}</button>`;
 }
@@ -1046,7 +1053,7 @@ function vGoal(){
       <p class="say"><i>Jemand fragt</i>${WANT[1][0]}</p><p class="say me"><i>Du sagst (auf Kroatisch)</i>${esc(gi.a2)}</p>
       <p class="say cant"><i>Das geht noch nicht</i>${esc(gi.not)} <em>${esc(gi.notWhy)}</em></p>
       <button class="btn sea" data-act="setgoal" data-goal="${gi.key}">${gi.name} wählen</button>`:`
-      <div class="top"><h2 class="grow">${cur?L("Promijeni cilj","Ziel ändern"):"Was willst du in einem Jahr können?"}</h2>${cur?`<button class="x" data-act="home" aria-label="Schließen">×</button>`:""}</div>
+      <div class="top"><h2 class="grow">${cur?L("Promijeni cilj","Ziel ändern"):"Wie gut willst du es in einem Jahr können?"}</h2>${cur?`<button class="x" data-act="home" aria-label="Schließen">×</button>`:""}</div>
       ${GOALS.map(g=>{ const on=cur&&cur.key===g.key; return `<div class="gopt ${on?"on":""}">
         <button class="gpick" data-act="setgoal" data-goal="${g.key}"><b>${cur?L(UI[g.name]||g.name,g.name):g.name}${on?" ✓":""}</b><span>${cur?L(per(g)+" "+kart(per(g))+" na dan",per(g)+" Karten pro Tag"):per(g)+(per(g)===1?" Karte":" Karten")+" pro Tag"}</span></button>
         <button class="link" data-act="ginfo" data-goal="${g.key}">${cur?L("Više","Mehr Infos"):"Mehr Infos"}</button></div>`; }).join("")}
@@ -2422,6 +2429,7 @@ function act(a,b){
   else if(a==="pickav"){ view="avatar"; render(); window.scrollTo(0,0); }
   else if(a==="av"){ avKeep(); avDraft[b.dataset.k]=b.dataset.v; avDraft=avFix(avDraft); render(); }
   else if(a==="setav"){ avKeep(); S.av=avFix(avDraft); avDraft=null; saveLocal(); pushRemote(); if(!goal()&&!S.intro){ view="intro"; introStep=1; } else view="trip"; render(); window.scrollTo(0,0); }
+  else if(a==="intronext"&&introStep===1&&!goal()){ view="goal"; goalInfo=null; render(); window.scrollTo(0,0); }
   else if(a==="intronext"){ introStep++; if(introStep>6){ S.intro=1; S.tour=2; saveLocal(); pushRemote(); view=goal()?"home":"goal"; goalInfo=null; } render(); window.scrollTo(0,0); }
   else if(a==="introback"){ introStep=Math.max(1,introStep-1); render(); }
   else if(a==="de"){ showDe=!showDe; try{ localStorage.setItem("hk_de",showDe?"1":"0"); }catch(e){} render(); }
@@ -2570,7 +2578,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798469421";
+const BUILD="1798469623";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
