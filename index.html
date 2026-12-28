@@ -1384,11 +1384,14 @@ const AVT={
  d:{hr:"Lana",de:"Lana",g:"f",poss:"Lanina",hair:["sm","cr","pl"],x:["d","k"]}};
 const AVH={sm:["Smeđa","Braun"],cr:["Crna","Schwarz"],pl:["Plava","Blond"],si:["Sijeda","Grau"],ce:["Ćelav","Glatze"]};
 const AVX={"0":["Bez brade","Ohne Bart"],"1":["Brada","Bart"],d:["Duga kosa","Lang"],k:["Kratka kosa","Kurz"]};
-function avFix(a){ a=a&&AVT[a.t]?{t:a.t,h:a.h,x:a.x}:{t:"a"}; const T=AVT[a.t]; if(!T.hair.includes(a.h)) a.h=T.hair[0]; if(!T.x.includes(a.x)) a.x=T.x[0]; return a; }
-function heir(){ return AVT[avFix(S.av||avDraft).t]; }   // wem man hilft: Erbin oder Erbe
+function avKeep(){ const el=document.getElementById("avname"); if(el&&avDraft){ const n=avName(el.value); if(n&&n!==AVT[avDraft.t].hr) avDraft.n=n; else delete avDraft.n; } }
+function avName(n){ return String(n||"").replace(/[<>&"'`{}\\]/g,"").replace(/\s+/g," ").trim().slice(0,16); }
+function avFix(a){ a=a&&AVT[a.t]?{t:a.t,h:a.h,x:a.x,n:a.n}:{t:"a"}; const T=AVT[a.t]; if(!T.hair.includes(a.h)) a.h=T.hair[0]; if(!T.x.includes(a.x)) a.x=T.x[0];
+  const n=avName(a.n); if(n&&n!==T.hr) a.n=n; else delete a.n; return a; }   // n = selbst gewählter Name
+function heir(){ const a=avFix(S.av||avDraft), T=AVT[a.t]; return a.n?Object.assign({},T,{hr:a.n,de:a.n,voc:a.n,poss:""}):T; }   // wem man hilft: Erbin oder Erbe
 function hn(){ return heir().hr; }
 function heirSub(t){ const h=heir(); return t.replace(/\{V\}/g,h.voc||h.hr).replace(/\{N\}/g,h.hr); }   // Sätze, die Erbin oder Erben beim Namen nennen
-function heirTxt(t){ const h=heir(); return t.replace("Ovdje se rodila tvoja baka",`Ovdje se rodila ${h.poss} baka`).replace("a ti ne znaš ni riječ hrvatskog",`a ${h.hr} ne zna ni riječ hrvatskog`)
+function heirTxt(t){ const h=heir(); return t.replace("Ovdje se rodila tvoja baka",h.poss?`Ovdje se rodila ${h.poss} baka`:"Ovdje se rodila baka").replace("a ti ne znaš ni riječ hrvatskog",`a ${h.hr} ne zna ni riječ hrvatskog`)
   .replace("Hier ist deine Baka geboren",`Hier ist die Baka von ${h.hr} geboren`).replace("und du kannst kein Wort Kroatisch",`und ${h.hr} kann kein Wort Kroatisch`); }
 function avSrc(a){ a=avFix(a); return `fig/av_${a.t}_${a.h}_${a.x}.webp?v=3`; }
 function figImg(src){ return `<img src="${src}" alt="" draggable="false">`; }
@@ -1560,15 +1563,17 @@ function tapSpot(){
 }
 function vAvatar(){
   if(!avDraft) avDraft=avFix(S.av);
-  const a=avDraft=avFix(avDraft), T=AVT[a.t];
+  const a=avDraft=avFix(avDraft), T=AVT[a.t], N=a.n||T.hr;
   const seg=(k,list,names)=>`<div class="segs">${list.map(v=>`<button class="seg ${a[k]===v?"on":""}" data-act="av" data-k="${k}" data-v="${v}">${L(names[v][0],names[v][1])}</button>`).join("")}</div>`;
   $app.innerHTML=`
     <div class="top">${S.av?`<button class="x" data-act="trip" aria-label="Zurück">←</button>`:""}<h2 class="grow">${(goal()?L:(h,d)=>d)("Kome pomažeš?","Wem hilfst du?")}</h2></div>
     <div class="avbig">${figImg(avSrc(a))}</div>
-    <p class="bub cap" style="margin:0">${(goal()?L:(h,d)=>d)(`${T.hr} je naslijedi${T.g==="f"?"la":"o"} bakinu kuću u Dubrovniku, ali ne zna hrvatski. Ti si ${T.g==="f"?"njezina":"njegova"} jedina pomoć.`,`${T.de} hat Bakas Haus in Dubrovnik geerbt, kann aber nur Deutsch. Du bist ${T.g==="f"?"ihre":"seine"} einzige Stütze.`)}</p>
+    <p class="bub cap" id="avcap" style="margin:0">${(goal()?L:(h,d)=>d)(`${esc(N)} je naslijedi${T.g==="f"?"la":"o"} bakinu kuću u Dubrovniku, ali ne zna hrvatski. Ti si ${T.g==="f"?"njezina":"njegova"} jedina pomoć.`,`${esc(N)} hat Bakas Haus in Dubrovnik geerbt, kann aber nur Deutsch. Du bist ${T.g==="f"?"ihre":"seine"} einzige Stütze.`)}</p>
     <section class="panel">
       <p class="eyebrow">${L("Lik","Figur")}</p>
       <div class="avts">${Object.keys(AVT).map(t=>`<button class="avt ${a.t===t?"on":""}" data-act="av" data-k="t" data-v="${t}" aria-label="${AVT[t].de}">${figImg(avSrc({t:t}))}<span>${L(AVT[t].hr,AVT[t].de)}</span></button>`).join("")}</div>
+      <label class="eyebrow" for="avname" style="display:block">${L("Ime","Name")}</label>
+      <input class="answer" id="avname" type="text" maxlength="16" autocomplete="off" value="${esc(N)}" placeholder="${T.hr}">
       <p class="eyebrow">${L("Kosa","Haare")}</p>${seg("h",T.hair,AVH)}
       <p class="eyebrow">${T.g==="m"?L("Brada","Bart"):L("Frizura","Frisur")}</p>${seg("x",T.x,T.xl||AVX)}
     </section>
@@ -2373,8 +2378,8 @@ function act(a,b){
   else if(a==="write"){ startQuiz(false,writeDue()); }
   else if(a==="spot"){ tapSpot(); }
   else if(a==="pickav"){ view="avatar"; render(); window.scrollTo(0,0); }
-  else if(a==="av"){ avDraft[b.dataset.k]=b.dataset.v; avDraft=avFix(avDraft); render(); }
-  else if(a==="setav"){ S.av=avFix(avDraft); avDraft=null; saveLocal(); pushRemote(); if(!goal()&&!S.intro){ view="intro"; introStep=1; } else view="trip"; render(); window.scrollTo(0,0); }
+  else if(a==="av"){ avKeep(); avDraft[b.dataset.k]=b.dataset.v; avDraft=avFix(avDraft); render(); }
+  else if(a==="setav"){ avKeep(); S.av=avFix(avDraft); avDraft=null; saveLocal(); pushRemote(); if(!goal()&&!S.intro){ view="intro"; introStep=1; } else view="trip"; render(); window.scrollTo(0,0); }
   else if(a==="intronext"){ introStep++; if(introStep>6){ S.intro=1; S.tour=2; saveLocal(); pushRemote(); view=goal()?"home":"goal"; goalInfo=null; } render(); window.scrollTo(0,0); }
   else if(a==="introback"){ introStep=Math.max(1,introStep-1); render(); }
   else if(a==="de"){ showDe=!showDe; try{ localStorage.setItem("hk_de",showDe?"1":"0"); }catch(e){} render(); }
@@ -2523,7 +2528,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798467683";
+const BUILD="1798467800";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
