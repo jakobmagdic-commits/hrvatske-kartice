@@ -1387,7 +1387,7 @@ function hn(){ return heir().hr; }
 function heirSub(t){ const h=heir(); return t.replace(/\{V\}/g,h.voc||h.hr).replace(/\{N\}/g,h.hr); }   // Sätze, die Erbin oder Erben beim Namen nennen
 function heirTxt(t){ const h=heir(); return t.replace("Ovdje se rodila tvoja baka",`Ovdje se rodila ${h.poss} baka`).replace("a ti ne znaš ni riječ hrvatskog",`a ${h.hr} ne zna ni riječ hrvatskog`)
   .replace("Hier ist deine Baka geboren",`Hier ist die Baka von ${h.hr} geboren`).replace("und du kannst kein Wort Kroatisch",`und ${h.hr} kann kein Wort Kroatisch`); }
-function avSrc(a){ a=avFix(a); return `fig/av_${a.t}_${a.h}_${a.x}.webp`; }
+function avSrc(a){ a=avFix(a); return `fig/av_${a.t}_${a.h}_${a.x}.webp?v=3`; }
 function figImg(src){ return `<img src="${src}" alt="" draggable="false">`; }
 function myAvatar(){ return figImg(avSrc(S.av)); }
 const WHOFIG={"Marko":"m2","Kellnerin":"kellnerin","Pfarrer":"pfarrer","Ana":"f2","Frau am Platz":"frau","Winzer Mato":"winzer","Kata":"kata","Bruder Ivan":"moench","Wärter":"waerter","Tänzerin":"taenzerin","Kellner Ivan":"kellner","Stallmeister Josip":"bauer","Vorleserin":"f4","Gastgeberin":"wirtin","Museumsführerin":"f4","Käsehändler":"kaese","Händlerin":"marktfrau","Marktfrau":"marktfrau","Wirtin":"wirtin","Rangerin":"rangerin","Glöckner":"zvoncar","Gast":"mann","Wärterin":"rangerin","Verleiher":"m4","Spitzenklöpplerin":"cipkarica","Spaziergängerin":"dame","Stadtführer":"mann","Bäuerin":"baeuerin","Führerin":"fuehrerin","Fischer":"fischer","Museumswärterin":"f4","Schaffner":"schaffner","Mesner":"mesner","Studentin Ana":"f2","Luka":"luka","Führer":"foerster","Fährmann":"kapetan","Alter Herr":"kiosk","Förster":"foerster","Baka Ruža":"bakaruza","Händler":"kaese","Stadtführerin":"fuehrerin","Bauer":"bauer","Burgwächter":"waerter","Gärtner":"vrtlar","Laternenanzünder":"lampas","Kontrolleur":"schaffner","Kioskbesitzer":"kiosk","Wanderer":"m4","Bootsführerin":"rangerin","Pilgerin":"pilgerin","Hafenarbeiter":"hafen","Mesnerin":"dame","Fischer Bepo":"fischer","Straßenmusiker":"musiker","Kellner":"kellner","Winzerin":"vinarka","Salzarbeiter":"salz","Hirtin":"hirtin","Archäologin":"f5","Kartenverkäufer":"kiosk","Busfahrer":"busfahrer","Bühnenbauer":"hafen","Römischer Wächter":"rimljanin","Kioskbesitzerin":"marktfrau","Schauspielerin":"glumica","Festungswächter":"waerter","Tänzer der Moreška":"moreska","Alte Dame":"gospoda"};
@@ -2513,7 +2513,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798467134";
+const BUILD="1798467470";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
