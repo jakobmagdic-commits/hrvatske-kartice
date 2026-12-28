@@ -11,11 +11,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hrvatski">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#fdf7ea">
+<meta name="theme-color" content="#bfe6fb">
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Eine Lern-App für kroatische Vokabeln auf Deutsch mit 500 Karten der Stufe A1 und einem Abenteuer quer durch Kroatien: Der Avatar reist auf einer Landkarte in 25 Stationen von Ilok im Osten bis Dubrovnik, lernt in jeder Stadt etwas über die Kultur und muss dort ein Gespräch auf Kroatisch führen. Das Geld dafür verdient man mit richtigen Antworten. Am Anfang wählt man ein Jahresziel, und die App rechnet die neuen Karten pro Tag aus. Man lernt täglich ein paar neue Karteikarten in einer ruhigen Runde und überprüft fällige Karten in einem Quiz mit vier Antworten oder in einem bunten Blöcke-Spiel im Stil von Tetris oder in einem Läufer-Spiel mit drei Bahnen, bei dem man durch das Tor mit der richtigen Antwort läuft. Karten steigen von Bronze über Silber zu Gold auf, die Wiederholung läuft mit wachsenden Abständen. Vokabeltrainer, Karteikarten, Sprachlern-Spiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: eine schmale Spalte wie ein Handy-Spiel; Adria-Blau trägt, Sonnengelb markiert die eine Hauptaktion. */
 :root{
@@ -36,7 +36,7 @@
   --bronze:#b0703a;
   --silver:#8795a1;
   --gold:#d9a514;
-  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --display:"Fredoka","Figtree",system-ui,sans-serif;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
@@ -273,6 +273,82 @@ a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box
 .big{font-family:var(--display);font-size:56px;font-weight:800;line-height:1}
 .grow{flex:1}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* ===== Spiel-Look: knallige Farben, dicke Ränder, glänzende Kacheln, Holz- und Papierflächen ===== */
+:root{--bg:#d8f1ff;--surface:#fffaf0;--line:#ecd9b4;--wood:#d9b47c;--wood2:#b98a4e;--ink:#3b2a22;--muted:#7b6a5b;--sea:#1b9be0;--sun:#ffc93c;--sun-ink:#5a3400;--red:#f0503f}
+body{background:
+  radial-gradient(60% 34% at 0% 100%,#8fd16a 0,rgba(143,209,106,0) 70%),
+  radial-gradient(60% 34% at 100% 100%,#6fc56b 0,rgba(111,197,107,0) 70%),
+  radial-gradient(40% 18% at 85% 6%,#ffffff 0,rgba(255,255,255,0) 70%),
+  radial-gradient(34% 14% at 12% 12%,#ffffff 0,rgba(255,255,255,0) 70%),
+  linear-gradient(180deg,#9fd8fb 0,#d6f1ff 45%,#e9f8d8 100%) fixed;background-attachment:fixed}
+h1,h2,.brand,.btn,.opt,.mode,.eyebrow,.pill,.stat b,.word,.face,.rword{font-family:var(--display)}
+h2{font-weight:600;font-size:20px}
+.panel{background:var(--surface);border:3px solid var(--wood);border-radius:24px;box-shadow:0 6px 0 var(--wood2),0 14px 22px rgba(60,40,20,.16)}
+.panel.p1{background:linear-gradient(160deg,#fffaf0 50%,#cfeeff)}.panel.p2{background:linear-gradient(160deg,#fffaf0 50%,#ffe9a8)}.panel.p3{background:linear-gradient(160deg,#fffaf0 50%,#ffd3cc)}
+.btn{min-height:58px;border-radius:18px;font-weight:700;font-size:19px;letter-spacing:.01em;border:3px solid var(--wood);background:linear-gradient(#fffdf6,#f6e7c6);box-shadow:0 5px 0 var(--wood2),0 9px 14px rgba(60,40,20,.16);color:var(--ink);transition:transform .06s}
+.btn.primary{border-color:#e08a00;background:linear-gradient(#ffe37a,#ffb92e);color:#5a3400;box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 5px 0 #c26f00,0 10px 16px rgba(194,111,0,.3);text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.btn.sea{border-color:#0d6fb0;background:linear-gradient(#5cc4ff,#1b93e0);color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 5px 0 #0b5c94,0 10px 16px rgba(11,92,148,.3);text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--wood2)}
+.opt{border:3px solid var(--wood);border-radius:18px;background:linear-gradient(#fffdf6,#f8ecd0);box-shadow:0 4px 0 var(--wood2);font-weight:600;min-height:60px}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wood2)}
+.opt kbd{border:0;background:#1b9be0;color:#fff;border-radius:8px;padding:2px 8px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.opt.right{border-color:#1e9a4e;background:linear-gradient(#d6f8c9,#9fe58c);box-shadow:0 4px 0 #1e7a40}
+.opt.wrong{border-color:#c93a2c;background:linear-gradient(#ffd9d2,#ffaa9c);box-shadow:0 4px 0 #a22d22}
+.card{border:3px solid var(--wood);border-radius:26px;background:linear-gradient(#fffdf6,#fff3d8);box-shadow:0 8px 0 var(--wood2),0 18px 26px rgba(60,40,20,.18)}
+.word{color:#2a1d17}.trans{color:#1b7fc0}
+.mode{border:3px solid var(--wood);border-radius:16px;background:linear-gradient(#fffdf6,#f6e7c6);box-shadow:0 4px 0 var(--wood2)}
+.mode.on{border-color:#0d6fb0;background:linear-gradient(#bfe6ff,#7ccaff);box-shadow:0 4px 0 #0b5c94}
+.stat{border-radius:16px;box-shadow:inset 0 4px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.14),0 5px 10px rgba(60,40,20,.14);color:#fff}
+.stat:nth-child(1){background:#2f9fe8}.stat:nth-child(2){background:#f2863a}.stat:nth-child(3){background:#ef5fa0}.stat:nth-child(4){background:#f5b81c}
+.stat b{text-shadow:0 2px 0 rgba(0,0,0,.18)}.stat span{color:#fff;opacity:.95}
+.step .n{width:38px;height:38px;border-radius:12px;background:#2f9fe8;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(0,0,0,.18);font-size:19px;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.panel.p2 .step .n{background:#ffc22e}.panel.p3 .step .n{background:#f0503f}
+.eyebrow{font-weight:700;font-size:14px;letter-spacing:.06em;color:#1b7fc0}
+.pill{border:3px solid var(--wood);background:linear-gradient(#fffdf6,#f6e7c6);box-shadow:0 4px 0 var(--wood2);font-size:15px}
+.pill.in{border-color:#0d6fb0;background:linear-gradient(#5cc4ff,#1b93e0);box-shadow:0 4px 0 #0b5c94}
+.sah{width:26px;height:26px;border-radius:8px;background-size:13px 13px;box-shadow:0 0 0 2px var(--red) inset,0 3px 0 rgba(0,0,0,.15)}
+.brand{font-size:22px;font-weight:700}
+.x{background:linear-gradient(#fffdf6,#f6e7c6);border:3px solid var(--wood);box-shadow:0 3px 0 var(--wood2);color:var(--ink);width:44px;height:44px;font-weight:700}
+.bar{height:16px;background:#fff;border:3px solid var(--wood);box-shadow:inset 0 2px 3px rgba(0,0,0,.12)}
+.bar i{background:linear-gradient(#8ee36b,#3fbf4f);box-shadow:inset 0 3px 0 rgba(255,255,255,.45)}
+.hero{border:4px solid #fff;border-radius:28px;box-shadow:0 7px 0 var(--wood2),0 18px 30px rgba(60,40,20,.25)}
+.hero h1{font-size:38px;font-weight:700;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.hero .go{padding:10px 20px;font-family:var(--display);font-size:17px;font-weight:700;border:3px solid #e08a00;background:linear-gradient(#ffe37a,#ffb92e);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 4px 0 #c26f00}
+.route i{height:8px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}.route i.on{background:linear-gradient(#ffe37a,#ffb92e)}
+.dlg{border:4px solid var(--wood)!important;box-shadow:0 8px 0 var(--wood2),0 24px 50px rgba(0,0,0,.35)!important}
+.li{border-bottom:2px dashed var(--line)}
+/* Landkarte */
+.map{height:380px;border:4px solid #fff;border-radius:26px;box-shadow:0 7px 0 var(--wood2),0 18px 28px rgba(60,40,20,.22);background:
+  radial-gradient(30% 20% at 20% 80%,rgba(255,255,255,.25) 0,rgba(255,255,255,0) 70%),radial-gradient(26% 16% at 60% 92%,rgba(255,255,255,.2) 0,rgba(255,255,255,0) 70%),linear-gradient(160deg,#5fd0f5,#1e9be0)}
+.map polygon{fill:#8fd66a;stroke:#fff2c2;stroke-width:5;stroke-linejoin:round}
+.map polygon.lsh{fill:#0d6ea8;stroke:#0d6ea8;stroke-width:7;opacity:.45;transform:translate(0,2.2px)}
+.map polyline{stroke:#fffdf2;stroke-width:6;stroke-dasharray:.1 12;stroke-linecap:round;stroke-linejoin:round}
+.map polyline.edge{stroke:#7a5a2e;stroke-width:10;opacity:.75}
+.map polyline.gone{stroke:#ffc22e}
+.stop{width:15px;height:15px;background:radial-gradient(circle at 35% 30%,#fff,#d8dfe2 70%);border:2.5px solid #5a4630;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.stop.done{background:radial-gradient(circle at 35% 30%,#d7ffc4,#46c45a 70%)}
+.stop.here{width:28px;height:28px;background:radial-gradient(circle at 35% 30%,#fff6b8,#ffb92e 70%);border:3.5px solid #fff;box-shadow:0 0 0 3px #c26f00,0 4px 0 rgba(0,0,0,.3);animation:pulse 1.2s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 3px #c26f00,0 0 0 10px rgba(255,201,60,.35),0 4px 0 rgba(0,0,0,.3)}}
+.stop span{font-family:var(--display);font-size:14px;font-weight:700;color:#3b2a22;background:#fffaf0;border:2px solid var(--wood);border-radius:10px;padding:1px 8px;text-shadow:none;box-shadow:0 2px 0 var(--wood2);margin-top:7px}
+.stop.up span{margin:0 0 7px}
+.stop.rt span{left:auto;right:-8px;transform:none}.stop.lt span{left:-8px;transform:none}
+.avatar{width:44px;height:71px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.scene{border:4px solid #fff;border-radius:26px;box-shadow:0 7px 0 var(--wood2),0 16px 26px rgba(60,40,20,.2)}
+/* Spiele: helles Brett im Holzrahmen */
+.tetris,.runner{border:5px solid var(--wood);border-radius:24px;box-shadow:0 7px 0 var(--wood2),0 18px 28px rgba(60,40,20,.2)}
+.tetris{background:#f6e2b8}
+.field{background:
+  linear-gradient(90deg,transparent calc(33.333% - 1px),rgba(120,80,30,.18) calc(33.333% - 1px),rgba(120,80,30,.18) 33.333%,transparent 33.333%,transparent calc(66.666% - 1px),rgba(120,80,30,.18) calc(66.666% - 1px),rgba(120,80,30,.18) 66.666%,transparent 66.666%),
+  linear-gradient(#fdf3da,#f3dcae)}
+.sblock,.face,.gpanel{border-radius:13px;color:#2a1d17;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),inset 0 4px 0 rgba(255,255,255,.5),0 2px 3px rgba(0,0,0,.18);filter:saturate(1.25)}
+.bins{background:#e9cf9c}
+.bin{color:#3b2a22;background:linear-gradient(rgba(120,80,30,.25),transparent 14px);font-family:var(--display);font-size:15px;border-top-width:6px}
+.bin+.bin{border-left:2px solid rgba(120,80,30,.2)}
+.prompt{background:linear-gradient(#fffdf6,#f6e7c6);border-bottom:4px solid var(--wood)}
+.rword{color:#d2452f;text-shadow:0 2px 0 rgba(0,0,0,.08)}.rword.note{color:#3b2a22}
+.track{background:#4b5b66}
+.score b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1140,37 +1216,39 @@ function infoBtn(){ return `<button class="langbtn" data-act="de" aria-label="${
 
 /* ---------- Figuren: eine Zeichnung, viele Aussehen. Der eigene Avatar ist wählbar. ---------- */
 function person(p){
-  const legs=p.legs||"#2b3a55", hs=p.hs||"kurz", brow=hs==="glatze"?"#5a4030":p.hair;
-  const sh=(d,o)=>`<path d="${d}" fill="#000" opacity="${o||.13}"/>`;
-  const hairBack=hs==="lang"?`<path d="M17 33 Q14 5 40 5 Q66 5 63 33 L65 64 Q54 70 50 56 H30 Q26 70 15 64Z" fill="${p.hair}"/>${sh("M52 12 Q66 16 63 33 L65 64 Q56 69 52 60Z",.14)}`:"";
-  const hairTop=hs==="glatze"?"":hs==="locken"?[[21,22],[29,13],[40,9],[51,13],[59,22],[19,31],[61,31],[34,18],[46,18]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="8" fill="${p.hair}"/>`).join("")+`<circle cx="33" cy="12" r="3" fill="#fff" opacity=".18"/>`
-    :`<path d="M18.5 33 Q15 8 40 8 Q65 8 61.5 33 Q57 19 40 18 Q23 19 18.5 33Z" fill="${p.hair}"/>${hs==="dutt"?`<circle cx="40" cy="5" r="8" fill="${p.hair}"/>`:""}<path d="M27 14 Q36 10 46 12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".22"/>`;
+  const legs=p.legs||"#2b3a55", hs=p.hs||"kurz", brow=hs==="glatze"?"#5a4030":p.hair, N='stroke="none"';
+  const sh=(d,o)=>`<path d="${d}" fill="#000" opacity="${o||.13}" ${N}/>`;
+  const hi=(d,o)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="${o||.32}"/>`;
+  const hairBack=hs==="lang"?`<path d="M17 33 Q14 5 40 5 Q66 5 63 33 L66 64 Q54 71 50 56 H30 Q26 71 14 64Z" fill="${p.hair}"/>${sh("M52 12 Q66 16 63 33 L66 64 Q56 69 52 60Z",.14)}`:"";
+  const hairTop=hs==="glatze"?hi("M28 17 Q34 13 41 14",.4):hs==="locken"?`<g ${N}>`+[[21,22],[29,13],[40,9],[51,13],[59,22],[19,31],[61,31],[34,18],[46,18]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="8.4" fill="${p.hair}"/>`).join("")+`<circle cx="31" cy="11" r="3" fill="#fff" opacity=".25"/><circle cx="44" cy="8" r="2" fill="#fff" opacity=".2"/></g>`
+    :`${hs==="dutt"?`<circle cx="40" cy="5" r="8" fill="${p.hair}"/>`:""}<path d="M18 34 Q14 7 40 7 Q66 7 62 34 Q60 24 52 20 Q44 25 30 21 Q22 24 18 34Z" fill="${p.hair}"/>${hi("M26 14 Q35 9 46 11")}`;
   const body=p.habit?`<path d="M17 122 L23 62 Q40 52 57 62 L63 122Z" fill="${p.top}"/>${sh("M44 57 Q57 60 57 62 L63 122 H46Z")}<path d="M24 88 Q40 93 56 88" fill="none" stroke="#f1ead8" stroke-width="2.6"/><path d="M47 90v20" stroke="#f1ead8" stroke-width="2.4"/>`
-    :`<rect x="28" y="88" width="10" height="32" rx="5" fill="${legs}"/><rect x="42" y="88" width="10" height="32" rx="5" fill="${legs}"/><rect x="42" y="88" width="10" height="32" rx="5" fill="#000" opacity=".12"/>
-      <rect x="25" y="115" width="15" height="8" rx="4" fill="#23262b"/><rect x="40" y="115" width="15" height="8" rx="4" fill="#23262b"/>
+    :`<rect x="28" y="88" width="10.5" height="32" rx="5" fill="${legs}"/><rect x="41.5" y="88" width="10.5" height="32" rx="5" fill="${legs}"/><rect x="41.5" y="88" width="10.5" height="32" rx="5" fill="#000" opacity=".12" ${N}/>
+      <path d="M23 123 Q23 114 31 114 H39 V123Z" fill="#fff"/><path d="M41 123 V114 H49 Q57 114 57 123Z" fill="#fff"/><path d="M23 123h16M41 123h16" stroke="#e2483d" stroke-width="2.2"/>
       ${p.skirt?`<path d="M19 110 L25 80h30l6 30Z" fill="${p.skirt}"/>${sh("M44 80h11l6 30H46Z")}`:""}
-      <rect x="22" y="58" width="36" height="40" rx="12" fill="${p.top}"/>
-      ${p.checker?`<path d="M34 59h12v10h-12zM23 69h11v10h-11zM46 69h11v10h-11zM34 79h12v10h-12z" fill="#fff"/>`:""}
-      ${sh("M46 58 Q58 58 58 70 V86 Q58 98 46 98Z")}<path d="M28 62 Q34 59 40 60" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".2"/>
+      <rect x="22" y="58" width="36" height="40" rx="13" fill="${p.top}"/>
+      ${p.checker?`<path d="M34 59h12v10h-12zM23 69h11v10h-11zM46 69h11v10h-11zM34 79h12v10h-12z" fill="#fff" ${N}/>`:""}
+      ${sh("M46 58 Q58 58 58 70 V86 Q58 98 46 98Z")}${hi("M28 63 Q33 60 39 61",.3)}
       ${p.apron?`<rect x="29" y="70" width="22" height="38" rx="4" fill="${p.apron}"/>`:""}`;
-  return `<svg viewBox="0 0 80 130" aria-hidden="true">
-    <ellipse cx="40" cy="124" rx="22" ry="4" fill="rgba(0,0,0,.3)"/>
+  return `<svg viewBox="0 0 80 130" aria-hidden="true"><g stroke="#3b2a22" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="40" cy="124.5" rx="23" ry="4.5" fill="rgba(0,0,0,.28)" ${N}/>
     ${hairBack}${body}
-    <rect x="12" y="60" width="12" height="32" rx="6" fill="${p.top}"/><rect x="56" y="60" width="12" height="32" rx="6" fill="${p.top}"/><rect x="56" y="60" width="12" height="32" rx="6" fill="#000" opacity=".13"/>
-    <circle cx="18" cy="94" r="5.2" fill="${p.skin}"/><circle cx="62" cy="94" r="5.2" fill="${p.skin}"/>
-    <rect x="35" y="48" width="10" height="12" fill="${p.skin}"/>${sh("M35 53 Q40 58 45 53 V60 H35Z",.16)}
-    <circle cx="19.5" cy="35" r="4" fill="${p.skin}"/><circle cx="60.5" cy="35" r="4" fill="${p.skin}"/>
-    <circle cx="40" cy="33" r="21" fill="${p.skin}"/>${sh("M40 54 A21 21 0 0 0 61 33 A27 27 0 0 1 40 54Z",.1)}
-    <circle cx="27" cy="41" r="4" fill="#e8695a" opacity=".3"/><circle cx="53" cy="41" r="4" fill="#e8695a" opacity=".3"/>
+    <rect x="11.5" y="60" width="12.5" height="32" rx="6.2" fill="${p.top}"/><rect x="56" y="60" width="12.5" height="32" rx="6.2" fill="${p.top}"/><rect x="56" y="60" width="12.5" height="32" rx="6.2" fill="#000" opacity=".13" ${N}/>
+    <circle cx="17.7" cy="94" r="5.6" fill="${p.skin}"/><circle cx="62.3" cy="94" r="5.6" fill="${p.skin}"/>
+    <path d="M35 50v8 Q40 63 45 58v-8Z" fill="${p.skin}"/>${sh("M35 53 Q40 58 45 53 V58 Q40 63 35 58Z",.16)}
+    <circle cx="19" cy="35" r="4.2" fill="${p.skin}"/><circle cx="61" cy="35" r="4.2" fill="${p.skin}"/>
+    <circle cx="40" cy="33" r="21.5" fill="${p.skin}"/>${sh("M40 54.5 A21.5 21.5 0 0 0 61.5 33 A27 27 0 0 1 40 54.5Z",.1)}
+    <g ${N}><circle cx="26" cy="42.5" r="4.6" fill="#ff7a6a" opacity=".38"/><circle cx="54" cy="42.5" r="4.6" fill="#ff7a6a" opacity=".38"/></g>
     ${hairTop}
-    ${p.scarf?`<path d="M17 36 Q13 4 40 4 Q67 4 63 36 Q57 18 40 17 Q23 18 17 36Z" fill="${p.scarf}"/>${sh("M50 7 Q67 12 63 36 Q59 22 50 18Z",.14)}`:""}
+    ${p.scarf?`<path d="M17 36 Q13 4 40 4 Q67 4 63 36 Q57 18 40 17 Q23 18 17 36Z" fill="${p.scarf}"/>${sh("M50 7 Q67 12 63 36 Q59 22 50 18Z",.14)}${hi("M25 14 Q33 8 42 8",.3)}`:""}
     ${p.hat?`<ellipse cx="40" cy="15" rx="27" ry="5.5" fill="${p.hat}"/><path d="M26 15 Q27 0 40 0 Q53 0 54 15Z" fill="${p.hat}"/><path d="M26.5 12 Q40 16 53.5 12" fill="none" stroke="#8a5c2c" stroke-width="2.4"/>`:""}
-    <path d="M28 27.5 Q32 25.5 36 27.5M44 27.5 Q48 25.5 52 27.5" fill="none" stroke="${brow}" stroke-width="1.8" stroke-linecap="round"/>
-    <ellipse cx="32" cy="34" rx="3.3" ry="4" fill="#fff"/><circle cx="32.6" cy="34.6" r="2.3" fill="#2a1c14"/><circle cx="33.4" cy="33.6" r=".8" fill="#fff"/>
-    <ellipse cx="48" cy="34" rx="3.3" ry="4" fill="#fff"/><circle cx="48.6" cy="34.6" r="2.3" fill="#2a1c14"/><circle cx="49.4" cy="33.6" r=".8" fill="#fff"/>
+    <path d="M26.5 26 Q31 23 36 25.5M44 25.5 Q49 23 53.5 26" fill="none" stroke="${brow}" stroke-width="2.2"/>
+    <ellipse cx="31.5" cy="35" rx="4.7" ry="5.7" fill="#fff" stroke-width="1.1"/><ellipse cx="48.5" cy="35" rx="4.7" ry="5.7" fill="#fff" stroke-width="1.1"/>
+    <g ${N}><circle cx="32.3" cy="35.8" r="3.5" fill="#6b4226"/><circle cx="49.3" cy="35.8" r="3.5" fill="#6b4226"/><circle cx="32.3" cy="35.8" r="1.9" fill="#1c120c"/><circle cx="49.3" cy="35.8" r="1.9" fill="#1c120c"/><circle cx="33.7" cy="34" r="1.3" fill="#fff"/><circle cx="50.7" cy="34" r="1.3" fill="#fff"/></g>
+    <path d="M39 40.5 Q40.5 42 42 40.5" fill="none" stroke-width="1.1" opacity=".55"/>
     ${p.beard?`<path d="M21 40 Q40 68 59 40 Q40 50 21 40Z" fill="${p.beard}"/>`:""}
-    <path d="M34 43.5 Q40 48.5 46 43.5" fill="none" stroke="#8a3324" stroke-width="2" stroke-linecap="round"/>
-  </svg>`;
+    <path d="M33.5 44.5 Q40 52 46.5 44.5Z" fill="#8a2f24" stroke-width="1.1"/><path d="M36.8 47.6 Q40 50.6 43.2 47.6 Q40 46.4 36.8 47.6Z" fill="#ff8f85" ${N}/>
+  </g></svg>`;
 }
 const SKINS=["#f6d7bd","#f0c9a0","#dba878","#b97f55","#8a5a3c","#5e3b28"];
 const HAIRS=["#141210","#4a2f1b","#7a3e1d","#e0b548","#b3261e","#9a9a9a"];
@@ -1254,8 +1332,8 @@ function vTrip(){
   $app.innerHTML=`
     <div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">${esc(city.name)}</h2><span class="chip">${wallet()} €</span></div>
     <div class="map" id="map">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${LAND}"/><polyline points="${CITIES.map(c=>c.xy.join(",")).join(" ")}"/></svg>
-      ${CITIES.map((c,i)=>`<${i===ci?'button data-act="spot"':"div"} class="stop ${i<ci?"done":i===ci?"here":""} ${c.xy[1]>85?"up":""}" style="left:${c.xy[0]}%;top:${c.xy[1]}%">${i===ci||i===ci+1?`<span>${esc(c.name)}</span>`:""}</${i===ci?"button":"div"}>`).join("")}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="lsh" points="${LAND}"/><polygon points="${LAND}"/><polyline class="edge" points="${CITIES.map(c=>c.xy.join(",")).join(" ")}"/><polyline points="${CITIES.map(c=>c.xy.join(",")).join(" ")}"/><polyline class="gone" points="${CITIES.slice(0,ci+1).map(c=>c.xy.join(",")).join(" ")}"/></svg>
+      ${CITIES.map((c,i)=>`<${i===ci?'button data-act="spot"':"div"} class="stop ${i<ci?"done":i===ci?"here":""} ${c.xy[1]>85?"up":""} ${c.xy[0]>78?"rt":c.xy[0]<22?"lt":""}" style="left:${c.xy[0]}%;top:${c.xy[1]}%">${i===ci+1?`<span>→ ${esc(c.name)}</span>`:""}</${i===ci?"button":"div"}>`).join("")}
       <div class="avatar" id="avatar" style="left:${pos[0]}%;top:${pos[1]}%">${myAvatar()}</div>
     </div>
     <p class="feedback" aria-live="polite">${esc(tripNote)}</p>
@@ -2263,7 +2341,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798448901";
+const BUILD="1798449828";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
