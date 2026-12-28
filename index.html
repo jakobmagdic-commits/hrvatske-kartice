@@ -1375,10 +1375,10 @@ const LOOKS={
 };
 /* Gemalte Figuren: 4 Vorlagen für den eigenen Avatar, jede mit Filtern (Haarfarbe, Bart oder Frisur). */
 const AVT={
- a:{hr:"Mladić",de:"Junger Mann",hair:["sm","cr","pl","ce"],x:["0","1"]},
- b:{hr:"Gospodin",de:"Herr",hair:["si","sm","cr","pl","ce"],x:["0","1"]},
+ a:{hr:"Mladić",de:"Junger Mann",hair:["sm","cr","pl","ce"],x:["0","1"],xl:{"0":["Bez brade","Ohne Bart"],"1":["Kratka brada","Kurzer Bart"]}},
+ b:{hr:"Momak",de:"Bursche",hair:["sm","cr","pl","ce"],x:["0","1"],xl:{"0":["Bez brade","Ohne Bart"],"1":["Gusta brada","Voller Bart"]}},
  c:{hr:"Djevojka",de:"Junge Frau",hair:["pl","sm","cr"],x:["d","k"]},
- d:{hr:"Gospođa",de:"Dame",hair:["si","sm","cr"],x:["d","k"]}};
+ d:{hr:"Cura",de:"Mädel",hair:["sm","cr","pl"],x:["d","k"]}};
 const AVH={sm:["Smeđa","Braun"],cr:["Crna","Schwarz"],pl:["Plava","Blond"],si:["Sijeda","Grau"],ce:["Ćelav","Glatze"]};
 const AVX={"0":["Bez brade","Ohne Bart"],"1":["Brada","Bart"],d:["Duga kosa","Lang"],k:["Kratka kosa","Kurz"]};
 function avFix(a){ a=a&&AVT[a.t]?{t:a.t,h:a.h,x:a.x}:{t:"a"}; const T=AVT[a.t]; if(!T.hair.includes(a.h)) a.h=T.hair[0]; if(!T.x.includes(a.x)) a.x=T.x[0]; return a; }
@@ -1561,7 +1561,7 @@ function vAvatar(){
       <p class="eyebrow">${L("Lik","Figur")}</p>
       <div class="avts">${Object.keys(AVT).map(t=>`<button class="avt ${a.t===t?"on":""}" data-act="av" data-k="t" data-v="${t}" aria-label="${AVT[t].de}">${figImg(avSrc({t:t}))}<span>${L(AVT[t].hr,AVT[t].de)}</span></button>`).join("")}</div>
       <p class="eyebrow">${L("Kosa","Haare")}</p>${seg("h",T.hair,AVH)}
-      <p class="eyebrow">${a.t==="a"||a.t==="b"?L("Brada","Bart"):L("Frizura","Frisur")}</p>${seg("x",T.x,AVX)}
+      <p class="eyebrow">${a.t==="a"||a.t==="b"?L("Brada","Bart"):L("Frizura","Frisur")}</p>${seg("x",T.x,T.xl||AVX)}
     </section>
     <button class="btn primary" data-act="setav">${L("Gotovo","Fertig")}</button>
     ${!goal()&&!S.intro&&fbAuth&&!fbUser?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
@@ -2507,7 +2507,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798466192";
+const BUILD="1798466648";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
