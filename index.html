@@ -796,40 +796,30 @@ function setGoal(key){
   S.goal={key,start:now,end:keepEnd?S.goal.end:now+365*DAY,base:learned().length-S.day.n,set:Date.now()};
   saveLocal(); pushRemote(); view="home"; render(); window.scrollTo(0,0);
 }
-let introStep=0;   // Einführung für Neue: 0 Begrüßung, 1 Avatar, 2-5 Geschichte als Dialog, 6 So funktioniert es
+let introStep=0;   // Einführung für Neue: 0 Avatar, 1-5 Geschichte als Dialog (1950), 6 Was du jetzt tust
 const STORY=[
- [["cap","Du steigst in Ilok aus dem Bus, ganz im Osten Kroatiens, hoch über der Donau. Dein Gepäck ist weg, die Geldbörse leer."]],
- [["npc","Dobar dan! Mogu li vam pomoći?","Frau am Platz"],["me","Äh … Entschuldigung, ich verstehe kein Wort."]],
- [["cap","Niemand hier spricht Deutsch oder Englisch. Und du willst nach Dubrovnik, ans andere Ende des Landes: 25 Stationen."],["me","Wie soll ich das schaffen, ohne ein Wort Kroatisch?"]],
- [["npc","Polako. Riječ po riječ.","Frau am Platz","Langsam. Wort für Wort."],["me","Riječ po riječ … das merke ich mir."],["cap","Jedes Wort, das du lernst, bringt dich ein Stück weiter."]]];
+ [["cap","Du wachst auf. Eine Holzbank, ein fremder Platz, Kirchenglocken."],["me","Wo bin ich? Und wo sind meine Sachen?"]],
+ [["npc","Dobro jutro! Jeste li dobro?","Frau am Platz"],["me","Was? Ich verstehe kein Wort."]],
+ [["cap","An der Wand hängt ein Kalender: 1950. Der Ort heißt Ilok, ganz im Osten Kroatiens. Kein Auto weit und breit, kein Telefon. Niemand spricht Deutsch."],["me","1950?! Wie komme ich hier wieder weg?"]],
+ [["npc","Dubrovnik. Daleko. Vrlo daleko.","Frau am Platz","Weit. Sehr weit."],["cap","Nur von Dubrovnik kommst du wieder nach Hause. Bis dorthin sind es 25 Stationen: zu Fuß, mit dem Fuhrwerk, mit Zug und Schiff."]],
+ [["me","Ohne Geld, ohne Sprache. Wie soll das gehen?"],["npc","Polako. Riječ po riječ.","Frau am Platz","Langsam. Wort für Wort."]]];
 function vIntro(){
-  if(introStep===1){ view="avatar"; return vAvatar(); }
-  if(introStep===0){
-    $app.innerHTML=`<div class="bar0"><div class="brand"><i class="sah"></i><span>Hrvatske kartice</span></div></div>
-      <div class="hero" style="background-image:url('${CITIES[0].quests[0].photo}');min-height:300px">
-        <p class="eyebrow">Od Iloka do Dubrovnika</p><h1>Dobro došli!</h1>
-        <p class="task">Willkommen. Hier lernst du Kroatisch als Reise: 25 Stationen quer durch Kroatien, Wort für Wort.</p></div>
-      <section class="panel"><p class="muted">Zuerst suchst du dir deine Figur aus. Dann beginnt deine Geschichte.</p></section>
-      <div class="grow"></div>
-      <button class="btn primary" data-act="intronext">Los geht's</button>
-      ${fbAuth&&!fbUser?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
-    return;
-  }
+  if(introStep===0&&S.av) introStep=1;
+  if(introStep===0){ view="avatar"; return vAvatar(); }
   if(introStep<=5){
-    const st=STORY[introStep-2];
+    const st=STORY[introStep-1];
     const bubs=st.map(b=>b[0]==="cap"?`<p class="bub cap">${esc(b[1])}</p>`:b[0]==="npc"?`<p class="bub npc"><i>${esc(b[2])}</i><b>${esc(b[1])}</b>${b[3]?`<span class="de">${esc(b[3])}</span>`:""}</p>`:`<p class="bub me"><i>Du</i>${esc(b[1])}</p>`).join("");
-    $app.innerHTML=`<div class="top">${introStep>2?`<button class="x" data-act="introback" aria-label="Zurück">←</button>`:""}<h2 class="grow">Deine Geschichte</h2><span class="small muted">${introStep-1} / 4</span></div>
-      <p class="eyebrow">Ilok · Glavni trg</p>
-      ${sceneHTML(CITIES[0].quests[0],bubs,introStep===2)}
+    $app.innerHTML=`<div class="top">${introStep>1?`<button class="x" data-act="introback" aria-label="Zurück">←</button>`:""}<h2 class="grow">Ilok, 1950</h2><span class="small muted">${introStep} / 5</span></div>
+      ${sceneHTML(CITIES[0].quests[0],bubs,false)}
       <div class="grow"></div>
       <button class="btn primary" data-act="intronext">Weiter</button>`;
     return;
   }
-  const how=[["1","Nove riječi","Jeden Tag ein paar neue Wörter, ganz in Ruhe und ohne Zeitdruck."],
-    ["2","Ponavljanje","Du wiederholst sie im Quiz oder im Spiel. Dafür verdienst du Euro."],
-    ["3","Grad","In jeder Stadt löst du Aufgaben mit deinen Wörtern: essen, schlafen, Arbeit finden. Mit den Euro kaufst du das Ticket zur nächsten Station."],
-    ["♪","Pjesme","Jede Woche ein bekanntes kroatisches Lied als Hausübung. Dafür gibt es Fame, und mit Fame wird alles billiger."]];
-  $app.innerHTML=`<div class="top"><button class="x" data-act="introback" aria-label="Zurück">←</button><h2 class="grow">So funktioniert es</h2></div>
+  const how=[["1","Nove riječi","Jeden Tag lernst du ein paar neue Wörter. Ganz in Ruhe."],
+    ["2","Ponavljanje","Du wiederholst sie im Quiz oder im Spiel. Damit verdienst du dein Geld."],
+    ["3","Grad","In jeder Stadt brauchst du Essen, ein Bett und Arbeit. Das bekommst du nur, wenn du die Wörter kannst. Mit dem Geld kaufst du die Fahrkarte zur nächsten Station."],
+    ["♪","Pjesme","Jede Woche lernst du ein kroatisches Lied. Wer singen kann, ist beliebt und zahlt weniger."]];
+  $app.innerHTML=`<div class="top"><button class="x" data-act="introback" aria-label="Zurück">←</button><h2 class="grow">Dein Weg nach Dubrovnik</h2></div>
     <section class="panel">${how.map(h=>`<div class="step"><span class="n">${h[0]}</span><div><b>${h[1]}</b><br><span class="small muted">${h[2]}</span></div></div>`).join("")}</section>
     <section class="panel"><div class="step">${flagSVG("at")}<div><span class="small muted">Die App spricht Kroatisch mit dir. Mit der Flagge oben rechts schaltest du jederzeit auf Deutsch um und wieder zurück.</span></div></div></section>
     <div class="grow"></div>
@@ -1125,7 +1115,7 @@ const UISENT=[
  [/^Du hast (\d+) Fame\. (?:Jede Szene kostet dich (\d+) € weniger\.|Ab 10 Fame kosten dich die Szenen weniger\.) ?(?:Noch (\d+) bis „(.+?)“\.)?$/,(m,f,o,n,r)=>"Imaš "+f+" bodova slave. "+(o?"Svaka scena te stoji "+o+" € manje.":"Od 10 bodova scene te stoje manje.")+(n?" Još "+n+" do „"+(UI[r]||r)+"“.":"")]];
 function uiPart(t){ if(UI[t]) return UI[t]; for(const [rx,f] of UIRX){ if(rx.test(t)) return t.replace(rx,f); } return t; }
 function hrUI(){
-  if(showDe||view==="quest"||view==="song"||view==="konto"||view==="intro"||(view==="place"&&!T)) return;   // Zielwahl und Test-Einstieg bleiben deutsch: da kann man noch kein Kroatisch
+  if(showDe||view==="quest"||view==="song"||view==="konto"||view==="intro"||(view==="avatar"&&!goal())||(view==="place"&&!T)) return;   // Zielwahl und Test-Einstieg bleiben deutsch: da kann man noch kein Kroatisch
   const w=document.createTreeWalker($app,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n=>{ const raw=n.nodeValue, t=raw.trim(); if(!t||t.length>400) return;
     if(n.parentElement.closest(".word,.trans,.opt,.li,.list,.say,input,.bub,.sline,.ov")) return;   // Karteninhalte nie anfassen
@@ -1330,7 +1320,8 @@ function vAvatar(){
       <div class="segs"><button class="seg ${a.checker?"on":""}" data-act="av" data-k="checker" data-v="${a.checker?"":"1"}">Karo-Muster</button></div>
       <p class="eyebrow">Hose</p>${sw("legs",LEGS)}
     </section>
-    <button class="btn primary" data-act="setav">Fertig</button>`;
+    <button class="btn primary" data-act="setav">Fertig</button>
+    ${!goal()&&!S.intro&&fbAuth&&!fbUser?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
 }
 /* Eine Szene: Bild der Stadt, links du, rechts die andere Person, darüber die Sprechblasen. */
 function sceneHTML(q,bubs,walk){
@@ -2128,9 +2119,9 @@ function act(a,b){
   else if(a==="spot"){ tapSpot(); }
   else if(a==="pickav"){ view="avatar"; render(); window.scrollTo(0,0); }
   else if(a==="av"){ avDraft[b.dataset.k]=b.dataset.k==="checker"?(b.dataset.v?1:0):b.dataset.v; render(); }
-  else if(a==="setav"){ S.av=avDraft; avDraft=null; saveLocal(); pushRemote(); if(!goal()&&!S.intro){ view="intro"; introStep=2; } else view="trip"; render(); window.scrollTo(0,0); }
-  else if(a==="intronext"){ introStep++; if(introStep===1){ view="avatar"; } else if(introStep>6){ S.intro=1; saveLocal(); view="goal"; goalInfo=null; } render(); window.scrollTo(0,0); }
-  else if(a==="introback"){ introStep=Math.max(2,introStep-1); render(); }
+  else if(a==="setav"){ S.av=avDraft; avDraft=null; saveLocal(); pushRemote(); if(!goal()&&!S.intro){ view="intro"; introStep=1; } else view="trip"; render(); window.scrollTo(0,0); }
+  else if(a==="intronext"){ introStep++; if(introStep>6){ S.intro=1; saveLocal(); view="goal"; goalInfo=null; } render(); window.scrollTo(0,0); }
+  else if(a==="introback"){ introStep=Math.max(1,introStep-1); render(); }
   else if(a==="de"){ showDe=!showDe; render(); }
   else if(a==="qstart"){ Q.started=true; Q.mistakes=0; Q.coins=0; questTurn(); }
   else if(a==="qturn"){ questNext(); }
@@ -2197,7 +2188,7 @@ function fbInit(){
   try{
     if(!window.firebase||(window.claude&&window.claude.use)) return;
     firebase.initializeApp(FB_CFG); fbAuth=firebase.auth(); fbDb=firebase.firestore();
-    if(view==="goal"||(view==="intro"&&introStep===0)) render();
+    if(view==="goal"||view==="avatar") render();
     fbAuth.onAuthStateChanged(u=>{ fbUser=u; if(u) fbStart(); else { remoteDoc=null; remoteReady=false; rang=null; syncNote="Fortschritt wird nur auf diesem Gerät gespeichert. Melde dich an, damit er gesichert ist."; if(view==="home"||view==="konto") render(); } });
   }catch(e){}
 }
@@ -2271,7 +2262,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798446888";
+const BUILD="1798447114";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
