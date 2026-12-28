@@ -892,7 +892,7 @@ const INTERVAL = {2:1,3:3,4:7,5:16,6:35,7:90};   // Tage bis zur nächsten Abfra
 const ROUND_MAX = 20;
 let S = load();          // {cards:{id:{s,due,last}}, perDay, day:{date,n}}
 let syncNote = "Fortschritt wird auf diesem Gerät gespeichert.";
-let fbAuth=null, fbDb=null, fbUser=null, kNote="", kBusy=false, kMode="in", rang=null;
+let fbAuth=null, fbDb=null, fbUser=null, kNote="", kBusy=false, kMode="in", rang=null, kWipe=false;
 
 function blank(){ return {cards:{},perDay:5,mode:"quiz",city:0,earned:0,spent:0,quests:{},route:3,av:null,day:{date:today(),n:0}}; }
 function today(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -1032,6 +1032,9 @@ function grade(id,ok){
 let remoteDoc=null, remoteReady=false, writing=false, writeAgain=false;
 function mergeIn(remote){
   if(!remote||!remote.cards) return;
+  { const rr=remote.resetAt||0, lr=S.resetAt||0;   // Neustart: der jüngere Neustart gewinnt, ältere Stände werden nicht wieder eingemischt
+    if(rr>lr){ S=blank(); R=null; T=null; G=null; }
+    else if(lr>rr) return; }
   for(const id in remote.cards){
     const r=remote.cards[id], l=S.cards[id];
     if(BY_ID[id] && (!l || (r.last||0)>(l.last||0))) S.cards[id]={s:r.s,due:r.due,last:r.last};
@@ -2360,6 +2363,8 @@ function act(a,b){
   else if(a==="konto"){ kNote=""; kMode="in"; view="konto"; render(); window.scrollTo(0,0); if(fbUser) loadRang(); }
   else if(a==="kmode"){ kMode=kMode==="up"?"in":"up"; kNote=""; render(); }
   else if(a==="kin"){ kontoDo("in"); } else if(a==="kup"){ kontoDo("up"); } else if(a==="kreset"){ kontoDo("reset"); } else if(a==="kout"){ kontoDo("out"); }
+  else if(a==="kwipe1"){ kWipe=true; render(); } else if(a==="kwipe0"){ kWipe=false; render(); }
+  else if(a==="kwipe2"){ kWipe=false; const t=Date.now(); S=blank(); S.resetAt=t; R=null; T=null; G=null; avDraft=null; introStep=0; saveLocal(); pushNow(); view="intro"; render(); window.scrollTo(0,0); }
   else if(a==="songdel"){ S.songs[b.dataset.id]={t:Date.now(),gone:true}; saveLocal(); pushRemote(); render(); }
   else if(a==="report"){ setReport(b.dataset.id,{}); }
   else if(a==="rnote"){ setReport(b.dataset.id,{note:b.dataset.v}); }
@@ -2507,13 +2512,18 @@ function vKonto(){
       <button class="btn" data-act="kout">Odjava · Abmelden</button>
     </section>
     <section class="panel">
+      <p class="eyebrow">Sve ispočetka · Alles von vorne</p>
+      <p class="small muted">Löscht deinen ganzen Fortschritt: Wörter, Städte, Stempel, Figur. Dein Konto und dein Name bleiben. Das lässt sich nicht rückgängig machen.</p>
+      ${kWipe?`<button class="btn" data-act="kwipe2" style="background:#b3261e;color:#fff">Da, obriši sve · Ja, alles löschen</button><button class="btn" data-act="kwipe0">Ne · Abbrechen</button>`:`<button class="btn" data-act="kwipe1">Kreni ispočetka · Von vorne anfangen</button>`}
+    </section>
+    <section class="panel">
       <p class="eyebrow">Ljestvica · Rangliste</p>
       ${rang===null?`<p class="small muted">Učitavanje …</p>`:rang.length?`<div class="list">${rang.map((r,i)=>`<div class="li"><b>${i+1}. ${esc(r.name)}${r.id===me?" ★":""}</b><span>${r.learned} kartica · ${esc((CITIES[r.city]||CITIES[0]).name)} · ★ ${r.fame}</span></div>`).join("")}</div>`:`<p class="small muted">Još nema nikoga. · Noch niemand da.</p>`}
       <p class="small muted">Gelernte Karten · Station · Fame. Die Rangliste sehen alle, die ein Konto haben.</p>
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798467470";
+const BUILD="1798467683";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
