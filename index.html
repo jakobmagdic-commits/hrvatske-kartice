@@ -2510,6 +2510,7 @@ function act(a,b){
   else if(a==="konto"){ kNote=""; kMode="in"; view="konto"; render(); window.scrollTo(0,0); if(fbUser) loadRang(); }
   else if(a==="kmode"){ kMode=kMode==="up"?"in":"up"; kNote=""; render(); }
   else if(a==="kin"){ kontoDo("in"); } else if(a==="kup"){ kontoDo("up"); } else if(a==="kreset"){ kontoDo("reset"); } else if(a==="kout"){ kontoDo("out"); }
+  else if(a==="kneu"){ if(confirm("Dieses Gerät abmelden und leeren? Du startest dann ganz von vorne.")) location.href=location.pathname+"?neu"; }
   else if(a==="kwipe1"){ kWipe=true; render(); } else if(a==="kwipe0"){ kWipe=false; render(); }
   else if(a==="kwipe2"){ kWipe=false; const t=Date.now(); S=blank(); S.resetAt=t; R=null; T=null; G=null; avDraft=null; introStep=0; saveLocal(); pushNow(); view="intro"; render(); window.scrollTo(0,0); }
   else if(a==="songdel"){ S.songs[b.dataset.id]={t:Date.now(),gone:true}; saveLocal(); pushRemote(); render(); }
@@ -2653,6 +2654,10 @@ function vKonto(){
       <button class="btn sea" data-act="${up?"kup":"kin"}">${up?"Registriraj se · Konto anlegen":"Prijavi se · Anmelden"}</button>
       <button class="btn" data-act="kmode">${up?"Već imam račun · Ich habe schon ein Konto":"Novi račun · Neues Konto anlegen"}</button>
       ${up?"":`<button class="btn" data-act="kreset">Zaboravljena lozinka · Passwort vergessen</button>`}
+    </section><section class="panel">
+      <p class="eyebrow">Novi početak · Neu starten ohne Konto</p>
+      <p class="small muted">Meldet dieses Gerät ab und leert es. Du startest wie jemand, der die App zum ersten Mal öffnet. Ein Konto wird dabei nicht gelöscht.</p>
+      <button class="btn" data-act="kneu">Kreni bez računa · Ganz neu starten</button>
     </section>`;
     return;
   }
@@ -2669,6 +2674,11 @@ function vKonto(){
       <p class="small muted">Löscht deinen ganzen Fortschritt: Wörter, Städte, Stempel, Figur. Dein Konto und dein Name bleiben. Das lässt sich nicht rückgängig machen.</p>
       ${kWipe?`<button class="btn" data-act="kwipe2" style="background:#b3261e;color:#fff">Da, obriši sve · Ja, alles löschen</button><button class="btn" data-act="kwipe0">Ne · Abbrechen</button>`:`<button class="btn" data-act="kwipe1">Kreni ispočetka · Von vorne anfangen</button>`}
     </section>
+<section class="panel">
+      <p class="eyebrow">Novi početak · Neu starten ohne Konto</p>
+      <p class="small muted">Meldet dieses Gerät ab und leert es. Du startest wie jemand, der die App zum ersten Mal öffnet. Ein Konto wird dabei nicht gelöscht.</p>
+      <button class="btn" data-act="kneu">Kreni bez računa · Ganz neu starten</button>
+    </section>
     <section class="panel">
       <p class="eyebrow">Ljestvica · Rangliste</p>
       ${rang===null?`<p class="small muted">Učitavanje …</p>`:rang.length?`<div class="list">${rang.map((r,i)=>`<div class="li"><b>${i+1}. ${esc(r.name)}${r.id===me?" ★":""}</b><span>${r.learned} kartica · ${esc((CITIES[r.city]||CITIES[0]).name)} · ★ ${r.fame}</span></div>`).join("")}</div>`:`<p class="small muted">Još nema nikoga. · Noch niemand da.</p>`}
@@ -2676,7 +2686,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798470508";
+const BUILD="1798470644";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
