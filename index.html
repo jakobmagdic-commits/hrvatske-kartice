@@ -374,6 +374,25 @@ body{background:
 #app>.feedback:empty{background:none;padding:0}
 .brand{font-size:20px;white-space:nowrap}.brand,.top h2{-webkit-text-stroke-width:4px}
 .hero .eyebrow{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.5)}
+
+/* Gemalte Figuren */
+.fig{width:128px;height:170px;bottom:0}
+.scene.small .fig{width:84px;height:112px}
+.fig img,.avatar img,.avbig img,.player img,.avt img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;-webkit-user-drag:none;user-select:none}
+.fig img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
+.fig.me{left:1%}.fig.npc{right:1%}
+.scene{height:400px}.scene.small{height:170px}
+@keyframes walkin{from{left:-40%}to{left:1%}}
+.avatar{width:46px;height:61px;transform:translate(-50%,-100%)}
+.avbig{height:270px;background:url(fig/bg.jpg) center 35%/cover;border:4px solid #fff;border-radius:26px;box-shadow:0 7px 0 var(--wood2),0 16px 26px rgba(60,40,20,.2);overflow:hidden;align-items:end}
+.avbig img{width:auto;height:255px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.3))}
+.avts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.avt{padding:4px 2px 6px;border-radius:16px;border:3px solid var(--line);background:linear-gradient(#cfeaf6,#f3f8ea);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:12px}
+.avt img{height:84px}
+.avt.on{border-color:var(--sea);box-shadow:0 4px 0 var(--sea)}
+.player img{width:auto;height:64px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+.player{height:64px}
+body{background:#cfe9f2 url(fig/bg.jpg) center top/cover fixed}
 </style>
 </head>
 <body>
@@ -906,13 +925,13 @@ const STORY=[
  [["npc","Dvadeset pet gradova. U svakom gradu jedan pečat.",NOTAR,"25 Städte. In jeder Stadt ein Stempel."],["cap","Den Stempel bekommst du nur, wenn du dich dort auf Kroatisch durchschlägst. Kein Übersetzer am Handy, kein Geld von zu Hause: Was du brauchst, verdienst du dir unterwegs. So steht es im Testament."]],
  [["me","Und wenn ich es nicht schaffe?"],["npc","Onda kuća ide općini. Sretno!",NOTAR,"Dann geht das Haus an die Gemeinde. Viel Glück!"],["cap","Er steigt in sein Auto und fährt ab. Du stehst allein am Hauptplatz von Ilok."]]];
 function vIntro(){
-  if(introStep===0&&S.av) introStep=1;
+  if(introStep===0&&S.av&&S.av.t) introStep=1;
   if(introStep===0){ view="avatar"; return vAvatar(); }
   if(introStep<=5){
     const st=STORY[introStep-1];
     const bubs=st.map(b=>b[0]==="cap"?`<p class="bub cap">${esc(b[1])}</p>`:b[0]==="npc"?`<p class="bub npc"><i>${esc(b[2])}</i><b>${esc(b[1])}</b>${b[3]?`<span class="de">${esc(b[3])}</span>`:""}</p>`:`<p class="bub me"><i>Du</i>${esc(b[1])}</p>`).join("");
     $app.innerHTML=`<div class="top">${introStep>1?`<button class="x" data-act="introback" aria-label="Zurück">←</button>`:""}<h2 class="grow">Bakina oporuka</h2><span class="small muted">${introStep} / 5</span></div>
-      ${sceneHTML(Object.assign({},CITIES[0].quests[0],{look:"mann"}),bubs,false)}
+      ${sceneHTML(Object.assign({},CITIES[0].quests[0],{fig:"notar"}),bubs,false)}
       <div class="grow"></div>
       <button class="btn primary" data-act="intronext">Weiter</button>`;
     return;
@@ -1301,8 +1320,20 @@ const LOOKS={
  mann:{skin:"#e2b48a",hair:"#3a2a1e",top:"#3f6f9c"},
  dame:{skin:"#f0c9a0",hair:"#2a1c14",top:"#2f8f7a",skirt:"#1f5c50",hs:"lang"}
 };
-function myAvatar(){ return person(S.av||AV_DEFAULT); }
-function npcLook(q){ if(q.look) return LOOKS[q.look]; return /in$|frau|Ana|Kata|Baka/i.test(q.who.split(" ")[0])?LOOKS.dame:LOOKS.mann; }
+/* Gemalte Figuren: 4 Vorlagen für den eigenen Avatar, jede mit Filtern (Haarfarbe, Bart oder Frisur). */
+const AVT={
+ a:{hr:"Mladić",de:"Junger Mann",hair:["sm","cr","pl","ce"],x:["0","1"]},
+ b:{hr:"Gospodin",de:"Herr",hair:["si","sm","cr","pl","ce"],x:["0","1"]},
+ c:{hr:"Djevojka",de:"Junge Frau",hair:["pl","sm","cr"],x:["d","k"]},
+ d:{hr:"Gospođa",de:"Dame",hair:["si","sm","cr"],x:["d","k"]}};
+const AVH={sm:["Smeđa","Braun"],cr:["Crna","Schwarz"],pl:["Plava","Blond"],si:["Sijeda","Grau"],ce:["Ćelav","Glatze"]};
+const AVX={"0":["Bez brade","Ohne Bart"],"1":["Brada","Bart"],d:["Duga kosa","Lang"],k:["Kratka kosa","Kurz"]};
+function avFix(a){ a=a&&AVT[a.t]?{t:a.t,h:a.h,x:a.x}:{t:"a"}; const T=AVT[a.t]; if(!T.hair.includes(a.h)) a.h=T.hair[0]; if(!T.x.includes(a.x)) a.x=T.x[0]; return a; }
+function avSrc(a){ a=avFix(a); return `fig/av_${a.t}_${a.h}_${a.x}.webp`; }
+function figImg(src){ return `<img src="${src}" alt="" draggable="false">`; }
+function myAvatar(){ return figImg(avSrc(S.av)); }
+const WHOFIG={"Marko":"m2","Kellnerin":"kellnerin","Pfarrer":"pfarrer","Ana":"f2","Frau am Platz":"frau","Winzer Mato":"winzer","Kata":"kata","Bruder Ivan":"moench","Wärter":"schaffner","Tänzerin":"taenzerin","Kellner Ivan":"kellner","Stallmeister Josip":"bauer","Vorleserin":"f4","Gastgeberin":"wirtin","Museumsführerin":"f4","Käsehändler":"kaese","Händlerin":"marktfrau","Marktfrau":"marktfrau","Wirtin":"wirtin","Rangerin":"rangerin","Glöckner":"mesner","Gast":"mann","Wärterin":"rangerin","Verleiher":"m4","Spitzenklöpplerin":"frau","Spaziergängerin":"dame","Stadtführer":"mann","Bäuerin":"baeuerin","Führerin":"fuehrerin","Fischer":"fischer","Museumswärterin":"f4","Schaffner":"schaffner","Mesner":"mesner","Studentin Ana":"f2","Luka":"m4","Führer":"foerster","Fährmann":"kapetan","Alter Herr":"kiosk","Förster":"foerster","Baka Ruža":"wirtin","Händler":"kaese","Stadtführerin":"fuehrerin","Bauer":"bauer","Burgwächter":"schaffner","Gärtner":"salz","Laternenanzünder":"mesner","Kontrolleur":"schaffner","Kioskbesitzer":"kiosk","Wanderer":"m4","Bootsführerin":"rangerin","Pilgerin":"pilgerin","Hafenarbeiter":"hafen","Mesnerin":"dame","Fischer Bepo":"fischer","Straßenmusiker":"musiker","Kellner":"kellner","Winzerin":"kata","Salzarbeiter":"salz","Hirtin":"hirtin","Archäologin":"f5","Kartenverkäufer":"kiosk","Busfahrer":"busfahrer","Bühnenbauer":"hafen","Römischer Wächter":"m4","Kioskbesitzerin":"marktfrau","Schauspielerin":"f5","Festungswächter":"schaffner","Tänzer der Moreška":"musiker","Alte Dame":"frau"};
+function npcFig(q){ const f=q.fig||WHOFIG[q.who]||(/in$|frau|Ana|Kata|Baka|Dame/i.test(q.who)?"dame":"mann"); return figImg("fig/"+f+".webp"); }
 
 /* ---------- Hintergrundbilder: jede Szene hat ihr eigenes Bild. Ohne eigenes Bild gibt es eine einfache Stadtansicht. ---------- */
 const BG={
@@ -1381,7 +1412,7 @@ function vTrip(){
     </section>
     <section class="panel">
       <div class="row spread"><p class="eyebrow">${L("Što se događa","Das passiert")} · ${qs.length>1?`${L("Scena","Szene")} ${qn}/${qs.length} · `:""}${esc(tx(q.need))}</p>${infoBtn()}</div>
-      ${done?"":`<div class="scene small">${bgSVG(q)}<div class="fig me">${myAvatar()}</div><div class="fig npc">${person(npcLook(q))}</div></div>`}
+      ${done?"":`<div class="scene small">${bgSVG(q)}<div class="fig me">${myAvatar()}</div><div class="fig npc">${npcFig(q)}</div></div>`}
       <h2>${done?"✓ ":""}${esc(done&&qs.length>1?L("Sve scene su gotove","Alle Szenen geschafft"):tx(q.title))}</h2>
       <p class="muted">${done?(qs.length>1?L("Ovdje je sve gotovo.","Du hast hier alles erlebt."):q.pay?L("Gotovo. Zarada: ","Erledigt. Verdient: ")+q.pay+" €.":L("Gotovo. U ruksaku: ","Erledigt. Im Rucksack: ")+esc(tx(q.item))+"."):esc(ti(q))}</p>
       ${done?"":`<button class="btn primary" data-act="spot">${esc(tx(q.place))} · ${q.pay?L("donosi ","bringt ")+q.pay+" €":q.price?L("stoji ","kostet ")+qPrice(q)+" €":L("besplatno","kostet nichts")}</button>`}
@@ -1420,28 +1451,25 @@ function tapSpot(){
   showDe=false; Q={q,started:false,turn:0,opts:[],tried:[],ok:false,finished:false}; view="quest"; render(); window.scrollTo(0,0);
 }
 function vAvatar(){
-  if(!avDraft) avDraft=Object.assign({},S.av||AV_DEFAULT);
-  const a=avDraft;
-  const sw=(k,list)=>`<div class="sws">${list.map(c=>`<button class="sw ${a[k]===c?"on":""}" style="background:${c}" data-act="av" data-k="${k}" data-v="${c}" aria-label="Farbe ${c}"></button>`).join("")}</div>`;
+  if(!avDraft) avDraft=avFix(S.av);
+  const a=avDraft=avFix(avDraft), T=AVT[a.t];
+  const seg=(k,list,names)=>`<div class="segs">${list.map(v=>`<button class="seg ${a[k]===v?"on":""}" data-act="av" data-k="${k}" data-v="${v}">${L(names[v][0],names[v][1])}</button>`).join("")}</div>`;
   $app.innerHTML=`
-    <div class="top">${S.av?`<button class="x" data-act="trip" aria-label="Zurück">←</button>`:""}<h2 class="grow">Wer bist du?</h2></div>
-    <div class="avbig">${person(a)}</div>
+    <div class="top">${S.av?`<button class="x" data-act="trip" aria-label="Zurück">←</button>`:""}<h2 class="grow">${L("Tko si ti?","Wer bist du?")}</h2></div>
+    <div class="avbig">${figImg(avSrc(a))}</div>
     <section class="panel">
-      <p class="eyebrow">Haut</p>${sw("skin",SKINS)}
-      <p class="eyebrow">Frisur</p>
-      <div class="segs">${STYLES.map(st=>`<button class="seg ${a.hs===st[0]?"on":""}" data-act="av" data-k="hs" data-v="${st[0]}">${st[1]}</button>`).join("")}</div>
-      <p class="eyebrow">Haarfarbe</p>${sw("hair",HAIRS)}
-      <p class="eyebrow">Oberteil</p>${sw("top",TOPS)}
-      <div class="segs"><button class="seg ${a.checker?"on":""}" data-act="av" data-k="checker" data-v="${a.checker?"":"1"}">Karo-Muster</button></div>
-      <p class="eyebrow">Hose</p>${sw("legs",LEGS)}
+      <p class="eyebrow">${L("Lik","Figur")}</p>
+      <div class="avts">${Object.keys(AVT).map(t=>`<button class="avt ${a.t===t?"on":""}" data-act="av" data-k="t" data-v="${t}" aria-label="${AVT[t].de}">${figImg(avSrc({t:t}))}<span>${L(AVT[t].hr,AVT[t].de)}</span></button>`).join("")}</div>
+      <p class="eyebrow">${L("Kosa","Haare")}</p>${seg("h",T.hair,AVH)}
+      <p class="eyebrow">${a.t==="a"||a.t==="b"?L("Brada","Bart"):L("Frizura","Frisur")}</p>${seg("x",T.x,AVX)}
     </section>
-    <button class="btn primary" data-act="setav">Fertig</button>
+    <button class="btn primary" data-act="setav">${L("Gotovo","Fertig")}</button>
     ${!goal()&&!S.intro&&fbAuth&&!fbUser?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
 }
 /* Eine Szene: Bild der Stadt, links du, rechts die andere Person, darüber die Sprechblasen. */
 function sceneHTML(q,bubs,walk){
   return `<div class="scene">${bgSVG(q)}<div class="bubs">${bubs}</div>
-    <div class="fig me ${walk?"walk":""}">${myAvatar()}</div><div class="fig npc">${person(npcLook(q))}</div></div>`;
+    <div class="fig me ${walk?"walk":""}">${myAvatar()}</div><div class="fig npc">${npcFig(q)}</div></div>`;
 }
 function vQuest(){
   const q=Q.q, city=CITIES[S.city];
@@ -1758,7 +1786,7 @@ function vRunner(){
       <div class="track" id="track">
         <div class="dash" style="left:33.333%"></div><div class="dash" style="left:66.666%"></div>
         <div class="gate" id="gate"><div class="gpanel"></div><div class="gpanel"></div><div class="gpanel"></div></div>
-        <div class="player" id="player">${RUNNER_SVG}</div>
+        <div class="player" id="player">${myAvatar()}</div>
       </div>
     </div>`;
   drawRunner();
@@ -2233,8 +2261,8 @@ function act(a,b){
   else if(a==="write"){ startQuiz(false,writeDue()); }
   else if(a==="spot"){ tapSpot(); }
   else if(a==="pickav"){ view="avatar"; render(); window.scrollTo(0,0); }
-  else if(a==="av"){ avDraft[b.dataset.k]=b.dataset.k==="checker"?(b.dataset.v?1:0):b.dataset.v; render(); }
-  else if(a==="setav"){ S.av=avDraft; avDraft=null; saveLocal(); pushRemote(); if(!goal()&&!S.intro){ view="intro"; introStep=1; } else view="trip"; render(); window.scrollTo(0,0); }
+  else if(a==="av"){ avDraft[b.dataset.k]=b.dataset.v; avDraft=avFix(avDraft); render(); }
+  else if(a==="setav"){ S.av=avFix(avDraft); avDraft=null; saveLocal(); pushRemote(); if(!goal()&&!S.intro){ view="intro"; introStep=1; } else view="trip"; render(); window.scrollTo(0,0); }
   else if(a==="intronext"){ introStep++; if(introStep>6){ S.intro=1; saveLocal(); view="goal"; goalInfo=null; } render(); window.scrollTo(0,0); }
   else if(a==="introback"){ introStep=Math.max(1,introStep-1); render(); }
   else if(a==="de"){ showDe=!showDe; render(); }
@@ -2377,7 +2405,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798450587";
+const BUILD="1798452634";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
