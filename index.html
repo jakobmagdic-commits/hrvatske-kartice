@@ -219,6 +219,13 @@ a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box
 .say b{font-size:17px}
 .say .speak{display:inline-grid;width:30px;height:30px;vertical-align:middle}
 .say .speak svg{width:15px;height:15px}
+.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,30,44,.55)}
+.dlg{width:100%;max-width:400px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:22px;background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.gopt{display:flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border-radius:16px;border:2px solid var(--line)}
+.gopt.on{border-color:var(--sea);background:color-mix(in srgb,var(--sea) 10%,var(--surface))}
+.gpick{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.gpick b{font-family:var(--display);font-size:20px}
+.gpick span{color:var(--sea);font-weight:700;font-size:14px}
 .goal{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;padding:16px;border-radius:18px;border:2px solid var(--line);background:var(--surface)}
 .goal.on{border-color:var(--sea);background:color-mix(in srgb,var(--sea) 10%,var(--surface))}
 .goal b{font-family:var(--display);font-size:21px}
@@ -763,32 +770,32 @@ function setGoal(key){
   S.goal={key,start:now,end:keepEnd?S.goal.end:now+365*DAY,base:learned().length-S.day.n,set:Date.now()};
   saveLocal(); pushRemote(); view="home"; render(); window.scrollTo(0,0);
 }
+let goalInfo=null;   // Zielwahl ist ein Pop-up; goalInfo = Ziel, zu dem das zweite Pop-up "Mehr Infos" offen ist
 function vGoal(){
   const cur=goal(), dl=daysLeft(), nL=learned().length;
-  $app.innerHTML=`
-    ${cur?`<div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2>Ziel ändern</h2></div>`:`<header><p class="eyebrow">Kroatisch Karten</p></header>`}
-    <h1>Was willst du in ${cur?"dieser Zeit":"einem Jahr"} können?</h1>
-    <p class="muted">Stell dir vor, jemand stellt dir zwei Fragen, und du willst immer dasselbe antworten. Je nach Ziel bringst du davon mehr oder weniger heraus. Die Beispiele stehen auf Deutsch, so gut oder holprig, wie du dann auf Kroatisch sprichst.</p>
-    <section class="panel">
-      <p class="eyebrow">Das willst du sagen</p>
-      ${WANT.map(w=>`<p class="say"><i>Jemand fragt</i>${w[0]}</p><p class="say me"><i>Du willst sagen</i>${esc(w[1])}</p>`).join("")}
-    </section>
-    <p class="small muted">Du kannst dein Ziel jederzeit ändern.</p>
-    ${!cur&&fbAuth&&!fbUser?`<button class="btn" data-act="konto">Već imam račun · Ich habe schon ein Konto</button>`:""}
-    ${cur?`<button class="btn" data-act="placestart">Einstufungstest machen</button>`:""}
-    ${GOALS.map(g=>{const have=goalCards(g), per=Math.max(0,Math.ceil((have-nL)/dl)), on=cur&&cur.key===g.key;return `<section class="goal ${on?"on":""}">
-      <b>${g.name}</b><span>${esc(g.text)}</span>
-      <small>${per} neue ${per===1?"Karte":"Karten"} pro Tag · ${Math.round(g.cards/CITIES.length)} Karten pro Stadt</small>
-      ${have<g.cards?`<small>Bisher sind ${have} von ${g.cards} Karten fertig. Die weiteren Pakete kommen nach.</small>`:""}
-      <div class="talk">
-        <p class="eyebrow">So bringst du es auf Kroatisch heraus</p>
-        <p class="small muted">${esc(g.sound)}</p>
-        <p class="say me"><i>Auf die Frage nach gestern</i>${esc(g.a1)}</p>
-        <p class="say me"><i>Auf die Frage nach nächstem Jahr</i>${esc(g.a2)}</p>
-        <p class="say cant"><i>Das geht noch nicht</i>${esc(g.not)} <em>${esc(g.notWhy)}</em></p>
-      </div>
-      <button class="btn ${on?"":"sea"}" data-act="setgoal" data-goal="${g.key}">${on?"Dein aktuelles Ziel":g.name+" wählen"}</button></section>`;}).join("")}
-    <p class="small muted">Im Moment gibt es ${CARDS.length} Karten. Weitere Städte kommen laufend dazu.</p>`;
+  const per=g=>Math.max(0,Math.ceil((goalCards(g)-nL)/dl));
+  if(cur) vHome();
+  else $app.innerHTML=`<header><p class="eyebrow">Od Iloka do Dubrovnika · 25 postaja</p><h1>Hrvatske kartice</h1></header>
+    <section class="panel"><p class="muted">Svaki dan nekoliko novih riječi, zatim ponavljanje kroz igru.</p></section>`;
+  const gi=goalInfo&&GOALS.find(g=>g.key===goalInfo);
+  const box=gi?`
+      <div class="top"><button class="x" data-act="gback" aria-label="Zurück">←</button><h2 class="grow">${gi.name}</h2></div>
+      <p>${esc(gi.text)}</p>
+      <p class="small muted"><b>${per(gi)} neue ${per(gi)===1?"Karte":"Karten"} pro Tag</b> · ${goalCards(gi)} Karten in einem Jahr</p>
+      <p class="eyebrow">So klingst du nach einem Jahr</p>
+      <p class="small muted">${esc(gi.sound)}</p>
+      <p class="say"><i>Jemand fragt</i>${WANT[0][0]}</p><p class="say me"><i>Du sagst (auf Kroatisch)</i>${esc(gi.a1)}</p>
+      <p class="say"><i>Jemand fragt</i>${WANT[1][0]}</p><p class="say me"><i>Du sagst (auf Kroatisch)</i>${esc(gi.a2)}</p>
+      <p class="say cant"><i>Das geht noch nicht</i>${esc(gi.not)} <em>${esc(gi.notWhy)}</em></p>
+      <button class="btn sea" data-act="setgoal" data-goal="${gi.key}">${gi.name} wählen</button>`:`
+      <div class="top"><h2 class="grow">${cur?"Ziel ändern":"Was willst du in einem Jahr können?"}</h2>${cur?`<button class="x" data-act="home" aria-label="Schließen">×</button>`:""}</div>
+      ${GOALS.map(g=>{ const on=cur&&cur.key===g.key; return `<div class="gopt ${on?"on":""}">
+        <button class="gpick" data-act="setgoal" data-goal="${g.key}"><b>${g.name}${on?" ✓":""}</b><span>${per(g)} ${per(g)===1?"Karte":"Karten"} pro Tag</span></button>
+        <button class="link" data-act="ginfo" data-goal="${g.key}">Mehr Infos</button></div>`; }).join("")}
+      <p class="small muted">Du kannst dein Ziel jederzeit ändern.</p>
+      ${cur?`<button class="btn" data-act="placestart">Einstufungstest machen</button>`:""}
+      ${!cur&&fbAuth&&!fbUser?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
+  $app.insertAdjacentHTML("beforeend",`<div class="ov"><div class="dlg" role="dialog" aria-modal="true">${box}</div></div>`);
 }
 function wallet(){ return Math.max(0,S.earned-S.spent); }
 function earn(n){ if(n>0){ S.earned+=n; if(R) R.earned=(R.earned||0)+n; } }
@@ -1050,10 +1057,10 @@ const UISENT=[
  [/^Du hast (\d+) Fame\. (?:Jede Szene kostet dich (\d+) € weniger\.|Ab 10 Fame kosten dich die Szenen weniger\.) ?(?:Noch (\d+) bis „(.+?)“\.)?$/,(m,f,o,n,r)=>"Imaš "+f+" bodova slave. "+(o?"Svaka scena te stoji "+o+" € manje.":"Od 10 bodova scene te stoje manje.")+(n?" Još "+n+" do „"+(UI[r]||r)+"“.":"")]];
 function uiPart(t){ if(UI[t]) return UI[t]; for(const [rx,f] of UIRX){ if(rx.test(t)) return t.replace(rx,f); } return t; }
 function hrUI(){
-  if(showDe||view==="quest"||view==="song"||view==="goal"||view==="konto"||(view==="place"&&!T)) return;   // Zielwahl und Test-Einstieg bleiben deutsch: da kann man noch kein Kroatisch
+  if(showDe||view==="quest"||view==="song"||view==="konto"||(view==="place"&&!T)) return;   // Zielwahl und Test-Einstieg bleiben deutsch: da kann man noch kein Kroatisch
   const w=document.createTreeWalker($app,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n=>{ const raw=n.nodeValue, t=raw.trim(); if(!t||t.length>400) return;
-    if(n.parentElement.closest(".word,.trans,.opt,.li,.list,.say,input,.bub,.sline")) return;   // Karteninhalte nie anfassen
+    if(n.parentElement.closest(".word,.trans,.opt,.li,.list,.say,input,.bub,.sline,.ov")) return;   // Karteninhalte nie anfassen
     let out=UI[t]; if(!out){ const sr=UISENT.find(r=>r[0].test(t)); out=sr?t.replace(sr[0],sr[1]):t.split(" · ").map(uiPart).join(" · "); }
     if(out!==t) n.nodeValue=raw.replace(t,out); });
 }
@@ -2028,7 +2035,8 @@ document.addEventListener("click",e=>{
 function act(a,b){
   if((a==="home"||a==="quit")&&!goal()&&view!=="konto") return;
   if(a==="home"||a==="quit"){ cancelAnimationFrame(raf); if(a==="quit"){ saveLocal(); pushRemote(); } R=null; view="home"; render(); }
-  else if(a==="setgoal"){ setGoal(b.dataset.goal); }
+  else if(a==="setgoal"){ goalInfo=null; setGoal(b.dataset.goal); }
+  else if(a==="ginfo"){ goalInfo=b.dataset.goal; render(); } else if(a==="gback"){ goalInfo=null; render(); }
   else if(a==="placestart"){ startPlace(); }
   else if(a==="placeskip"||a==="placequit"){ if(!S.placed) S.placed={t:Date.now(),level:0,skip:true}; T=null; saveLocal(); pushRemote(); view="home"; render(); }
   else if(a==="placedone"){ T=null; view="home"; render(); window.scrollTo(0,0); }
@@ -2043,7 +2051,7 @@ function act(a,b){
   else if(a==="report"){ setReport(b.dataset.id,{}); }
   else if(a==="rnote"){ setReport(b.dataset.id,{note:b.dataset.v}); }
   else if(a==="unreport"){ setReport(b.dataset.id,{gone:true}); }
-  else if(a==="list"||a==="trip"||a==="goal"){ view=a; render(); window.scrollTo(0,0); }
+  else if(a==="list"||a==="trip"||a==="goal"){ view=a; goalInfo=null; render(); window.scrollTo(0,0); }
   else if(a==="write"){ startQuiz(false,writeDue()); }
   else if(a==="spot"){ tapSpot(); }
   else if(a==="pickav"){ view="avatar"; render(); window.scrollTo(0,0); }
