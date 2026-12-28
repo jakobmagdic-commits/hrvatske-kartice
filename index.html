@@ -220,6 +220,26 @@ select{font:inherit;color:inherit;background:var(--surface);border:2px solid var
 .bub.npc{align-self:flex-end;border-bottom-right-radius:4px}
 .bub.me{align-self:flex-start;border-bottom-left-radius:4px;background:#dff3fb}
 .bub.me.want{background:rgba(255,255,255,.88);border:2px dashed #7aa7ba;box-shadow:none}
+header.start{text-align:center;padding-top:10px}header.start .logo{width:104px;height:104px;border-radius:26px;box-shadow:0 6px 0 rgba(60,40,20,.25),0 14px 24px rgba(60,40,20,.25);animation:logoin .7s cubic-bezier(.2,1.4,.4,1) both}
+header.start h1{margin:10px 0 2px}header.start .motto{margin:0;font:800 20px var(--display);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}header.start .motto span{font-size:15px;font-weight:600;opacity:.95}
+@keyframes logoin{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
+.answer.sm{font-size:17px;padding:10px 12px;text-align:left;margin-bottom:6px}
+.tw{cursor:pointer;border-bottom:2px dotted rgba(47,159,232,.55);padding-bottom:1px}.tw.on{background:#ffe9a8;border-radius:4px}
+.twpop{position:absolute;z-index:80;max-width:min(300px,calc(100vw - 16px));background:#16303c;color:#fff;font:600 15px/1.35 var(--body);padding:8px 12px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.35);animation:twin .15s ease-out}
+.twpop b{color:#ffd66b}.twpop i{opacity:.8;font-style:normal;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+@keyframes twin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.de[hidden]{display:none!important}
+.trb{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:600 12px var(--body);color:var(--sea);background:rgba(47,159,232,.1);border-radius:10px;padding:4px 8px}.trb svg{width:20px;height:13px;border-radius:2px}
+.hint{text-align:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);margin:2px 0}
+.coachshade{position:fixed;inset:0;z-index:60}
+.coachring{position:absolute;z-index:61;border-radius:18px;border:4px solid #ffd23f;box-shadow:0 0 0 9999px rgba(8,26,38,.72);pointer-events:none;animation:coachpulse 1.1s ease-in-out infinite}
+@keyframes coachpulse{0%,100%{border-color:#ffd23f;transform:scale(1)}50%{border-color:#fff;transform:scale(1.015)}}
+.coachtip{position:absolute;z-index:62;left:12px;right:12px;max-width:520px;margin:0 auto;background:#fffdf4;color:var(--ink);border-radius:18px;padding:14px 16px;box-shadow:0 12px 28px rgba(0,0,0,.4);animation:twin .2s ease-out}
+.coachtip h2{margin:0 0 4px;font-size:20px}.coachtip p{margin:0 0 10px}.coachtip .eyebrow{margin:0 0 2px}.coachtip .btn{width:auto;padding:10px 22px;margin:0}
+.coacharrow{position:absolute;font-size:34px;line-height:1;animation:coachbob .7s ease-in-out infinite alternate}
+.coachtip.below .coacharrow{top:-34px}.coachtip.above .coacharrow{bottom:-36px}
+@keyframes coachbob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.coachring,.coacharrow,header.start .logo{animation:none}}
 .letter{position:relative;background:#fffdf4;color:#3a2c1c;border-radius:6px;padding:22px 20px 18px;box-shadow:0 2px 0 #e6dcc3,0 14px 28px rgba(60,40,20,.28);font:17px/1.5 Georgia,"Times New Roman",serif;transform:rotate(-.7deg);animation:letterin .55s cubic-bezier(.2,1.3,.4,1) both;background-image:repeating-linear-gradient(transparent,transparent 25px,rgba(90,120,160,.13) 26px)}
 .letter p{margin:0 0 10px}.letter .lhi{font-size:22px;font-weight:700;margin-right:96px}.letter .lsig{font-style:italic;font-size:20px;text-align:right;margin:14px 6px 0}
 .letterfig{float:right;width:88px;height:104px;margin:-4px -4px 6px 12px;border:4px solid #fff;border-radius:6px;overflow:hidden;background:linear-gradient(#bfe3f3,#eaf5ee);box-shadow:0 3px 8px rgba(60,40,20,.25);transform:rotate(3deg)}
@@ -889,6 +909,30 @@ CITIES.forEach(c=>c.quests.forEach(q=>{ const p=PLOT[q.id]; if(p) q.turns.push({
 
 const BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const BY_HR={}; CARDS.forEach(c=>{ BY_HR[c.hr]=c; });
+/* Wörterbuch zum Antippen: jedes kroatische Wort in Szenen und Geschichte zeigt beim Antippen seine Bedeutung. */
+const HRW={}; CARDS.forEach(c=>{ const k=c.hr.toLowerCase(); if(!HRW[k]) HRW[k]=c; });
+[["uvjet","Bedingung"],["pečat","Stempel"],["ostavila","hat hinterlassen"],["ostaviti","hinterlassen"],["vaša","Ihre / eure"],["onda","dann"],["ide","geht"],["svakom","jedem"],["dvadeset","zwanzig"],["oporuka","Testament"],["bilježnik","Notar"]].forEach(p=>{ if(!HRW[p[0]]) HRW[p[0]]={hr:p[0],de:p[1]}; });
+[["je","ist"],["u","in"],["a","und / aber"],["na","auf / an"],["sam","bin"],["si","bist"],["smo","sind (wir)"],["ste","seid / sind (Sie)"],["su","sind (sie)"],["li","(macht den Satz zur Frage)"],["s","mit"],["iz","aus"],["će","wird"],["ću","werde"],["bih","würde"],["ni","auch nicht"],["tu","hier"],["dalje","weiter"],["hej","hallo"],["jedan","ein / eins"],["bila","war (w.)"],["bio","war (m.)"],["bilo","war"],["bili","waren"],["knjižica","Büchlein"],["knjižicu","Büchlein"],["nasljedstvo","Erbe"],["zar","etwa?"],["dobar","gut"]].forEach(p=>{ HRW[p[0]]={hr:p[0],de:p[1]}; });
+const HRKEYS=Object.keys(HRW).filter(k=>!/\s/.test(k));
+function wClean(w){ return w.toLowerCase().replace(/^[^a-zčćžšđ]+|[^a-zčćžšđ]+$/g,""); }
+function wordDe(raw){ const w=wClean(raw); if(!w) return null;
+  if(HRW[w]) return {hr:HRW[w].hr,de:HRW[w].de,sure:true};
+  if(w.length<4) return null;
+  let best=null,bl=0;
+  for(const k of HRKEYS){ if(k[0]!==w[0]||Math.abs(k.length-w.length)>3) continue;
+    let n=0; while(n<k.length&&n<w.length&&k[n]===w[n]) n++;
+    if(n>=3&&n>=k.length-2&&n>=w.length-2&&n>bl){ bl=n; best=k; } }
+  return best?{hr:HRW[best].hr,de:HRW[best].de,sure:false}:null; }
+function tapHr(text,sentDe){ return `<span class="tws"${sentDe?` data-sd="${esc(sentDe)}"`:""}>`+String(text).split(/(\s+)/).map(p=>/\S/.test(p)&&wClean(p)?`<span class="tw">${esc(p)}</span>`:esc(p)).join("")+`</span>`; }
+function twShow(el){
+  document.querySelectorAll(".twpop").forEach(x=>x.remove()); document.querySelectorAll(".tw.on").forEach(x=>x.classList.remove("on"));
+  const r=wordDe(el.textContent), sd=el.parentElement.dataset.sd||"";
+  const html=r?`<b>${esc(r.sure?wClean(el.textContent):r.hr)}</b> ${r.sure?"=":"≈"} ${esc(r.de)}`:sd?`<i>Im Satz:</i> ${esc(sd)}`:"Dieses Wort steht noch nicht im Wörterbuch.";
+  const p=document.createElement("div"); p.className="twpop"; p.innerHTML=html; document.body.appendChild(p); el.classList.add("on");
+  const b=el.getBoundingClientRect(), w=p.offsetWidth, x=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2));
+  p.style.left=(x+scrollX)+"px"; p.style.top=(b.top+scrollY-p.offsetHeight-8)+"px";
+}
+function twHide(){ document.querySelectorAll(".twpop").forEach(x=>x.remove()); document.querySelectorAll(".tw.on").forEach(x=>x.classList.remove("on")); }
 
 
 /* ---------- Kern: Fortschritt und Wiederholung ---------- */
@@ -980,23 +1024,42 @@ function letter(){ const h=heir(), f=h.g==="f", me=S.me||(fbUser&&fbUser.display
    "Ich kann kein einziges Wort Kroatisch. Allein schaffe ich das nie. Du bist der einzige Mensch, dem ich das zutraue.",
    "Kommst du mit? Der Notar erwartet uns in Ilok. Bitte sag ja!",
    (f?"Deine ":"Dein ")+h.de]; }
+let meDraft={n:"",mail:""}, signupMe=null;
 function vName(){
-  const pre=S.me||(fbUser&&fbUser.displayName)||"";
-  $app.innerHTML=`<header><p class="eyebrow">Od Iloka do Dubrovnika · 25 postaja</p><h1>Hrvatske kartice</h1></header>
+  const pre=meDraft.n||S.me||(fbUser&&fbUser.displayName)||"";
+  const acc=fbAuth&&!fbUser;
+  $app.innerHTML=`<header class="start"><img class="logo" src="icon-192.png" alt=""><h1>Hrvatske kartice</h1><p class="motto">Hrvatski za godinu dana<br><span>Kroatisch in einem Jahr</span></p></header>
     <section class="panel">
       <label class="eyebrow" for="mename" style="display:block">Kako se zoveš? · Wie heißt du?</label>
-      <p class="small muted">Dein Vorname. So wirst du auf der Reise angesprochen.</p>
       <input class="answer" id="mename" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" value="${esc(pre)}" placeholder="Vorname">
+      ${acc?`<p class="eyebrow" style="margin-top:14px">Račun · Konto</p>
+      <p class="small muted">Mit Konto ist dein Fortschritt gesichert, auf jedem Gerät gleich, und du stehst in der Rangliste. Du kannst es auch später anlegen und die Felder leer lassen.</p>
+      <label class="small muted" for="kmail">E-pošta · E-Mail</label><input class="answer sm" id="kmail" type="email" autocomplete="email" autocapitalize="off" value="${esc(meDraft.mail)}">
+      <label class="small muted" for="kpw">Lozinka · Passwort (mindestens 6 Zeichen)</label><input class="answer sm" id="kpw" type="password" autocomplete="new-password">`:""}
       <p class="feedback no" aria-live="polite">${esc(meNote)}</p>
     </section>
     <div class="grow"></div>
-    <button class="btn primary" data-act="setme">Weiter</button>
-    ${fbAuth&&!fbUser?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
+    <button class="btn primary" data-act="setme">Spremi · Speichern und los</button>
+    ${acc?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
+}
+async function startDo(){
+  const val=id=>{ const el=document.getElementById(id); return el?el.value:""; };
+  const n=avName(val("mename")), mail=val("kmail").trim(), pw=val("kpw");
+  meDraft={n,mail};
+  if(!n){ meNote="Bitte gib deinen Vornamen ein."; render(); return; }
+  if(kBusy) return;
+  if(fbAuth&&!fbUser&&(mail||pw)){
+    kBusy=true; meNote="";
+    try{ signupMe=n; const c=await fbAuth.createUserWithEmailAndPassword(mail,pw); await c.user.updateProfile({displayName:n}); fbUser=fbAuth.currentUser; }
+    catch(e){ signupMe=null; kBusy=false; meNote=FB_ERR[e.code]||"Das hat nicht geklappt. Versuch es noch einmal."; render(); return; }
+    kBusy=false;
+  }
+  S.me=n; meNote=""; nameEdit=false; saveLocal(); pushRemote(); view="intro"; introStep=S.av?1:0; render(); window.scrollTo(0,0);
 }
 function vIntro(){
+  if(introStep<=1&&(!S.me||nameEdit)) return vName();
   if(introStep===0){
-    if(!nameEdit&&S.av&&S.av.t) introStep=1;
-    else if(!S.me||nameEdit) return vName();
+    if(S.av&&S.av.t) introStep=1;
     else { view="avatar"; return vAvatar(); }
   }
   if(introStep===1){
@@ -1010,19 +1073,14 @@ function vIntro(){
   }
   if(introStep<=5){
     const st=story()[introStep-1];
-    const bubs=st.map(b=>b[0]==="cap"?`<p class="bub cap">${esc(b[1])}</p>`:b[0]==="npc"?`<p class="bub npc"><i>${esc(b[2])}</i><b>${esc(b[1])}</b>${b[3]?`<span class="de">${esc(b[3])}</span>`:""}</p>`:`<p class="bub me"><i>${esc(hn())}</i>${esc(b[1])}</p>`).join("");
+    const bubs=st.map(b=>b[0]==="cap"?`<p class="bub cap">${esc(b[1])}</p>`:b[0]==="npc"?`<p class="bub npc"><i>${esc(b[2])} · hrvatski</i><b>${tapHr(b[1],b[3])}</b> ${speakBtn(b[1])}${b[3]?`<button class="trb" data-tr>${flagSVG("at")} Übersetzung</button><span class="de" hidden>${esc(b[3])}</span>`:""}</p>`:`<p class="bub me"><i>${esc(hn())} · flüstert dir auf Deutsch zu</i>${esc(b[1])}</p>`).join("");
     $app.innerHTML=`<div class="top">${introStep>1?`<button class="x" data-act="introback" aria-label="Zurück">←</button>`:""}<h2 class="grow">Bakina oporuka</h2><span class="small muted">${introStep} / 5</span></div>
       ${sceneHTML(Object.assign({},CITIES[0].quests[0],{fig:"notar"}),bubs,false)}
+      <p class="small hint">Der Notar spricht nur Kroatisch. Tipp auf ein Wort, dann siehst du, was es heißt.</p>
       <div class="grow"></div>
       <button class="btn primary" data-act="intronext">Weiter</button>`;
     return;
   }
-  const how=[["↑","Oben: Prijava, ? und Flagge","„Prijava“ ist dein Konto mit der Rangliste. Das „?“ zeigt dir diese Übersicht noch einmal. Die Flagge übersetzt alles ins Deutsche und wieder zurück."],
-    ["★","Das große Stadtbild: Grad","Tipp darauf, dann bist du in der Stadt. Dort findest du die Landkarte, die Szenen auf Kroatisch, die „Knjižica“ mit den Stempeln, deinen „Ruksak“ und die Fahrkarte zur nächsten Stadt."],
-    ["1","Nove riječi","Jeden Tag lernst du ein paar neue Wörter. Ganz in Ruhe."],
-    ["2","Ponavljanje","Du wiederholst die Wörter im „Kviz“ oder in den Spielen „Blokovi“ und „Trkač“. Damit verdienst du dein Geld."],
-    ["3","Domaća zadaća","Baka hat ihre Lieblingslieder aufgeschrieben. Jede Woche lernst du eines. Wer singen kann, ist beliebt und zahlt in den Szenen weniger."],
-    ["↓","Ganz unten","Dein Ziel, alle Karten zum Nachschauen und dein Konto."]];
   const plan=[["1","Jeden Tag lernst du ein paar neue Wörter. Wie viele, hängt von deinem Ziel ab."],
     ["2","Du wiederholst deine Wörter im Kviz oder in den Spielen. Nur damit verdienst du Geld. Geld von zu Hause ist verboten."],
     ["3","In jeder Stadt warten Szenen auf Kroatisch. Dafür musst du die Wörter der Stadt gelernt haben. Manche Szenen kosten Geld, bei manchen verdienst du welches."],
@@ -1031,10 +1089,40 @@ function vIntro(){
     ["6","25 Städte, 25 Stempel, ein Jahr Zeit. Dann gehört "+hn()+" Bakas Haus in Dubrovnik."]];
   $app.innerHTML=`<div class="top"><button class="x" data-act="introback" aria-label="Zurück">←</button><h2 class="grow">Pravila · Spielregeln</h2></div>
     <section class="panel"><p class="eyebrow">So läuft die Reise</p>${plan.map(h=>`<div class="step"><span class="n">${h[0]}</span><div><span class="small">${h[1]}</span></div></div>`).join("")}</section>
-    <section class="panel"><p class="eyebrow">Wo ist was? Die Startseite von oben nach unten</p>${how.map(h=>`<div class="step"><span class="n">${h[0]}</span><div><b>${h[1]}</b><br><span class="small muted">${h[2]}</span></div></div>`).join("")}</section>
+    <p class="small hint">Gleich zeige ich dir auf der Startseite, wo was ist.</p>
     <div class="grow"></div>
     <button class="btn primary" data-act="intronext">${goal()?"Los geht's":"Ziel wählen"}</button>`;
 }
+/* Geführte Tour auf der Startseite: ein Rahmen und ein Pfeil zeigen nacheinander, wo was ist. */
+let coachI=null;
+function coachSteps(){ return [
+  [".hero","Eure Stadt","Hier seht ihr, wo ihr gerade seid und was als Nächstes passiert. Tippst du auf das Bild, bist du in der Stadt: Landkarte, Szenen auf Kroatisch, Bakas Büchlein und die Fahrkarte."],
+  [".hero .chip","Euer Geld","Ihr startet mit 0 €. Geld verdienst du nur beim Wiederholen."],
+  [".stats","Dein Stand","So viele Wörter kannst du schon. Bronze, Silber, Gold zeigen, wie gut sie sitzen. Bronze brauchst du für die Fahrkarte."],
+  [".panel.p1","1 · Neue Wörter","Jeden Tag lernst du hier ein paar neue Wörter. Damit fängt jeder Tag an."],
+  [".panel.p2","2 · Wiederholen","Im Quiz oder in den Spielen Blöcke und Läufer wiederholst du deine Wörter. Das bringt das Geld für Szenen und Fahrkarten."],
+  [".panel.p3","3 · Hausübung","Baka hat ihre Lieblingslieder aufgeschrieben. Jede Woche lernst du eines. Wer singen kann, zahlt in den Szenen weniger."],
+  [".bar0 [data-act=de]","Die Flagge","Sie übersetzt alles ins Deutsche und wieder zurück. Es gibt sie auf jeder Seite."],
+  [".bar0 [data-act=konto]","Dein Konto","Anmelden, Rangliste unter Freunden und der Neustart."],
+  [".bar0 [data-act=help]","Hilfe","Mit dem Fragezeichen kommen die Spielregeln und diese Tour noch einmal."],
+  [".panel.p1 .btn, .panel.p1","Jetzt bist du dran","Tipp hier und lerne deine ersten Wörter. Danach geht es in die Stadt."]].filter(c=>$app.querySelector(c[0])); }
+function coachDraw(){
+  document.querySelectorAll(".coachring,.coachtip,.coachshade").forEach(x=>x.remove());
+  if(coachI==null||view!=="home") return;
+  const st=coachSteps(); if(coachI>=st.length){ coachI=null; return; }
+  const c=st[coachI], el=$app.querySelector(c[0]), last=coachI===st.length-1;
+  el.scrollIntoView({block:"center"});
+  const b=el.getBoundingClientRect(), pad=6, top=b.top+scrollY-pad, left=Math.max(4,b.left-pad), w=Math.min(innerWidth-8,b.width+2*pad), h=b.height+2*pad;
+  const sh=document.createElement("div"); sh.className="coachshade"; document.body.appendChild(sh);
+  const ring=document.createElement("div"); ring.className="coachring"; ring.style.cssText=`top:${top}px;left:${left}px;width:${w}px;height:${h}px`; document.body.appendChild(ring);
+  const below=b.top+b.height/2<innerHeight*0.55;
+  const tip=document.createElement("div"); tip.className="coachtip "+(below?"below":"above");
+  tip.innerHTML=`<span class="coacharrow" style="left:${Math.max(18,Math.min(innerWidth-60,b.left+b.width/2-22))}px">${below?"☝":"👇"}</span><p class="eyebrow">${coachI+1} / ${st.length}</p><h2>${c[1]}</h2><p>${c[2]}</p><div class="row spread">${last?"<span></span>":`<button class="link" data-coach="skip">Überspringen</button>`}<button class="btn primary" data-coach="next">${last?"Alles klar":"Weiter"}</button></div>`;
+  document.body.appendChild(tip);
+  tip.style.top=(below?top+h+34:top-tip.offsetHeight-34)+"px";
+  const t=tip.getBoundingClientRect(); if(t.bottom>innerHeight||t.top<0) window.scrollBy(0,t.bottom>innerHeight?t.bottom-innerHeight+10:t.top-10);
+}
+function coachNext(skip){ coachI=skip?99:coachI+1; if(coachI>=coachSteps().length){ coachI=null; S.coach=1; saveLocal(); pushRemote(); window.scrollTo(0,0); } coachDraw(); }
 let goalInfo=null;   // Zielwahl ist ein Pop-up; goalInfo = Ziel, zu dem das zweite Pop-up "Mehr Infos" offen ist
 function vGoal(){
   const cur=goal(), dl=daysLeft(), nL=learned().length;
@@ -1190,6 +1278,9 @@ function render(){
   hrUI();
   langEverywhere();
   fitAll();
+  twHide();
+  if(view==="home"&&goal()&&S.tour===2&&!S.coach&&coachI==null) coachI=0;
+  coachDraw();
 }
 /* Die Flagge gibt es auf jeder Ansicht. Nur wo der Text ohnehin deutsch ist (Einstieg), fehlt sie. */
 function langEverywhere(){
@@ -1618,8 +1709,8 @@ function vAvatar(){
   const a=avDraft=avFix(avDraft), T=AVT[a.t], first=!S.av;
   const D=goal()?L:(h,d)=>d;
   $app.innerHTML=`
-    <div class="top">${S.av?`<button class="x" data-act="trip" aria-label="Zurück">←</button>`:`<button class="x" data-act="meback" aria-label="Zurück">←</button>`}<h2 class="grow">${first?esc((S.me?S.me+", du":"Du")+" wirst dringend gebraucht!"):D("Kome pomažeš?","Wem hilfst du?")}</h2></div>
-    ${first?`<p class="bub cap" style="margin:0">Vier Briefe sind für dich gekommen. Vier Leute brauchen deine Hilfe. Wem möchtest du helfen?</p>`:""}
+    <div class="top">${S.av?`<button class="x" data-act="trip" aria-label="Zurück">←</button>`:`<button class="x" data-act="meback" aria-label="Zurück">←</button>`}<h2 class="grow">${first?esc("Hej"+(S.me?" "+S.me:"")+"!"):D("Kome pomažeš?","Wem hilfst du?")}</h2></div>
+    ${first?`<p class="bub cap" style="margin:0"><b>Du wirst dringend gebraucht.</b> Vier Briefe warten auf dich. Wähle einen aus: Wem möchtest du helfen?</p>`:""}
     <div class="avbig">${figImg(avSrc(a))}</div>
     ${first?"":`<p class="bub cap" id="avcap" style="margin:0">${D(`${T.hr} je naslijedi${T.g==="f"?"la":"o"} bakinu kuću u Dubrovniku, ali ne zna hrvatski. Ti si ${T.g==="f"?"njezina":"njegova"} jedina pomoć.`,`${T.de} hat Bakas Haus in Dubrovnik geerbt, kann aber nur Deutsch. Du bist ${T.g==="f"?"ihre":"seine"} einzige Stütze.`)}</p>`}
     <section class="panel">
@@ -1663,8 +1754,8 @@ function vQuest(){
   const t=q.turns[Q.turn], story=!t.a;
   const bubs=`${t.s?`<p class="bub cap">${esc(tx(t.s))}</p>`:""}
     ${story&&t.me?`<p class="bub me">${esc(t.me)}</p>`:""}
-    ${t.n?`<p class="bub npc"><i>${esc(tx(q.who))}</i><b>${esc(t.n)}</b> ${speakBtn(t.n)}${(t.plot||(Q.phase!=="hear"&&(showDe||Q.heard)))&&t.d?`<span class="de">${esc(t.d)}</span>`:""}</p>`:""}
-    ${story||Q.phase==="hear"?"":Q.ok?`<p class="bub me"><b>${esc(t.a[0])}</b> ${speakBtn(t.a[0])}</p>`:`<p class="bub me want"><i>${L("Želiš reći","Du willst sagen")}</i>${esc(tx(t.want))}</p>`}`;
+    ${t.n?`<p class="bub npc"><i>${esc(tx(q.who))}</i><b>${Q.phase==="hear"?esc(t.n):tapHr(t.n)}</b> ${speakBtn(t.n)}${(t.plot||(Q.phase!=="hear"&&(showDe||Q.heard)))&&t.d?`<span class="de">${esc(t.d)}</span>`:""}</p>`:""}
+    ${story||Q.phase==="hear"?"":Q.ok?`<p class="bub me"><b>${tapHr(t.a[0])}</b> ${speakBtn(t.a[0])}</p>`:`<p class="bub me want"><i>${L("Želiš reći","Du willst sagen")}</i>${esc(tx(t.want))}</p>`}`;
   $app.innerHTML=`${head}
     <div class="bar" aria-hidden="true"><i style="width:${Math.round(Q.turn/q.turns.length*100)}%"></i></div>
     ${sceneHTML(q,bubs)}
@@ -2382,6 +2473,10 @@ function topBar(){
 
 /* ---------- Bedienung ---------- */
 document.addEventListener("click",e=>{
+  const tw=e.target.closest(".tw"); if(tw){ if(tw.classList.contains("on")) twHide(); else twShow(tw); return; }
+  twHide();
+  const trb=e.target.closest("[data-tr]"); if(trb){ const d=trb.parentElement.querySelector(".de"); if(d){ d.hidden=!d.hidden; } return; }
+  if(e.target.closest("[data-coach]")){ coachNext(e.target.closest("[data-coach]").dataset.coach==="skip"); return; }
   const say=e.target.closest("[data-say]"); if(say){ speak(say.dataset.say); return; }
   const key=e.target.closest("[data-key]"); if(key){
     const inp=el("answer"); if(!inp||!R||!R.q) return;
@@ -2424,7 +2519,7 @@ function act(a,b){
   else if(a==="list"||a==="trip"||a==="goal"||a==="book"){ view=a; goalInfo=null; render(); window.scrollTo(0,0); }
   else if(a==="write"){ startQuiz(false,writeDue()); }
   else if(a==="spot"){ tapSpot(); }
-  else if(a==="setme"){ const el=document.getElementById("mename"), n=avName(el?el.value:""); if(!n){ meNote="Bitte gib deinen Vornamen ein."; render(); } else { S.me=n; meNote=""; nameEdit=false; saveLocal(); pushRemote(); view="intro"; introStep=0; render(); window.scrollTo(0,0); } }
+  else if(a==="setme"){ startDo(); }
   else if(a==="meback"){ nameEdit=true; avDraft=null; view="intro"; introStep=0; render(); window.scrollTo(0,0); }
   else if(a==="pickav"){ view="avatar"; render(); window.scrollTo(0,0); }
   else if(a==="av"){ avKeep(); avDraft[b.dataset.k]=b.dataset.v; avDraft=avFix(avDraft); render(); }
@@ -2433,7 +2528,7 @@ function act(a,b){
   else if(a==="intronext"){ introStep++; if(introStep>6){ S.intro=1; S.tour=2; saveLocal(); pushRemote(); view=goal()?"home":"goal"; goalInfo=null; } render(); window.scrollTo(0,0); }
   else if(a==="introback"){ introStep=Math.max(1,introStep-1); render(); }
   else if(a==="de"){ showDe=!showDe; try{ localStorage.setItem("hk_de",showDe?"1":"0"); }catch(e){} render(); }
-  else if(a==="help"){ introStep=6; view="intro"; render(); window.scrollTo(0,0); }
+  else if(a==="help"){ S.coach=0; introStep=6; view="intro"; render(); window.scrollTo(0,0); }
   else if(a==="qstart"){ Q.started=true; Q.mistakes=0; Q.coins=0; questTurn(); }
   else if(a==="qturn"){ questNext(); }
   else if(a==="check"){ checkWrite(); }
@@ -2499,7 +2594,7 @@ function fbInit(){
   try{
     if(!window.firebase||(window.claude&&window.claude.use)) return;
     firebase.initializeApp(FB_CFG); fbAuth=firebase.auth(); fbDb=firebase.firestore();
-    if(view==="goal"||view==="avatar") render();
+    if(view==="goal"||view==="avatar"||(view==="intro"&&!S.me)) render();
     fbAuth.onAuthStateChanged(u=>{ fbUser=u; if(u) fbStart(); else { remoteDoc=null; remoteReady=false; rang=null; syncNote="Fortschritt wird nur auf diesem Gerät gespeichert. Melde dich an, damit er gesichert ist."; if(view==="home"||view==="konto") render(); } });
   }catch(e){}
 }
@@ -2514,6 +2609,7 @@ async function fbStart(){
     const last=localStorage.getItem(UID_KEY);
     if(last&&last!==u.uid){ S=blank(); R=null; T=null; G=null; }   // anderes Konto als zuletzt auf diesem Gerät: Stände nicht mischen
     if(snap.exists&&snap.data().json) mergeIn(JSON.parse(snap.data().json));
+    if(signupMe){ S.me=signupMe; signupMe=null; }
     localStorage.setItem(UID_KEY,u.uid);
     remoteDoc={ set:async o=>{ await ref.set({json:JSON.stringify(o),t:Date.now()}); try{ await fbDb.collection("rang").doc(u.uid).set(rangRow()); }catch(e){} } };
     remoteReady=true; saveLocal(); syncNote="Fortschritt wird in deinem Konto gespeichert.";
@@ -2578,7 +2674,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798469623";
+const BUILD="1798470219";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
