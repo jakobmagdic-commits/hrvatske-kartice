@@ -2595,6 +2595,8 @@ function fbInit(){
     if(!window.firebase||(window.claude&&window.claude.use)) return;
     firebase.initializeApp(FB_CFG); fbAuth=firebase.auth(); fbDb=firebase.firestore();
     if(view==="goal"||view==="avatar"||(view==="intro"&&!S.me)) render();
+    if(/[?&#]neu\b/.test(location.search+location.hash)){   // …/?neu : abmelden, Gerät leeren, ganz von vorne (das alte Konto bleibt unberührt)
+      fbAuth.signOut().catch(()=>{}).then(()=>{ try{ localStorage.clear(); }catch(e){} location.replace(location.pathname); }); return; }
     fbAuth.onAuthStateChanged(u=>{ fbUser=u; if(u) fbStart(); else { remoteDoc=null; remoteReady=false; rang=null; syncNote="Fortschritt wird nur auf diesem Gerät gespeichert. Melde dich an, damit er gesichert ist."; if(view==="home"||view==="konto") render(); } });
   }catch(e){}
 }
@@ -2674,7 +2676,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798470219";
+const BUILD="1798470508";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
