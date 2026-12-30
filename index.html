@@ -1795,7 +1795,7 @@ function vQuest(){
   const head=`<div class="top"><button class="x" data-act="trip" aria-label="Zurück in die Stadt">←</button><h2 class="grow">${esc(tx(q.title))}</h2>${infoBtn()}${Q.started?`<span class="coins ${Q.pop?"pop":""}" aria-label="Münzen in dieser Szene"><i></i>${Q.coins||0}</span>`:""}<span class="chip">${wallet()} €</span></div>
     <p class="eyebrow">${esc(city.name)} · ${esc(tx(q.place))} · ${esc(tx(q.need))}</p>`;
   if(!Q.started){
-    const miss=q.turns.some(t=>t.learn)?[]:missing(q), poor=wallet()<qPrice(q);
+    const miss=q.turns.some(t=>t.learn)?[]:missing(q), poor=wallet()<qPrice(q);   // fehlende Wörter sperren die Szene nicht mehr: man lernt sie mitten im Gespräch
     $app.innerHTML=`${head}
       ${sceneHTML(q,`<p class="bub cap">${esc(q.intro)}</p>${thinkBub(q)}`,true)}
       <section class="panel">
@@ -1803,12 +1803,11 @@ function vQuest(){
           <div class="li"><b>${miss.length?"○":"✓"} ${L("Potrebne riječi","Die nötigen Wörter")}</b><span>${miss.length?L("nedostaje ","es fehlen ")+miss.length:L("naučene","gelernt")}</span></div>
           <div class="li"><b>${poor?"○":"✓"} ${q.pay?L("Besplatno, donosi ","Kostet nichts, bringt ")+q.pay+" €":q.price?L("Stoji ","Kostet ")+qPrice(q)+" €"+(fameOff()?L(" (popust za slavu)"," (Rabatt für deinen Ruf)"):""):L("Besplatno","Kostet nichts")}</b><span>${L("imaš","du hast")} ${wallet()} €</span></div>
         </div>
-        ${miss.length?`<p class="small muted">${L("Prvo nauči nove riječi ovog grada. Nedostaju: ","Lerne zuerst die neuen Wörter dieser Stadt. Es fehlen noch: ")}${miss.map(c=>esc(showDe?c.de:c.hr)).join(", ")}.</p>`:""}
-        ${miss.length?`<button class="btn sea" data-act="learnreq">${L("Nauči ove riječi","Diese Wörter lernen")}</button>`:""}
+        ${miss.length?`<p class="small muted">${L("Riječi koje nedostaju učiš usred razgovora: ","Die fehlenden Wörter lernst du mitten im Gespräch: ")}${miss.map(c=>esc(c.hr)).join(", ")}.</p>`:""}
         ${poor?`<p class="small muted">${L("Nedostaje ti "+(qPrice(q)-wallet())+" €. Novac zarađuješ ponavljanjem.","Dir fehlen "+(qPrice(q)-wallet())+" €. Geld verdienst du beim Wiederholen.")}</p>${needHelp()}`:""}
       </section>
       <div class="grow"></div>
-      <button class="btn primary" data-act="qstart" ${miss.length||poor?"disabled":""}>${L("Kreni","Los geht's")}</button>`;
+      <button class="btn primary" data-act="qstart" ${poor?"disabled":""}>${L("Kreni","Los geht's")}</button>`;
     return;
   }
   if(Q.finished){
@@ -1817,6 +1816,17 @@ function vQuest(){
       ${todoHTML(S.city)}
       <div class="grow"></div>
       <button class="btn sea" data-act="trip">${nextQuest(S.city)?L("Dalje","Weiter"):L("Natrag na kartu","Zurück zur Karte")}</button>`;
+    return;
+  }
+  if(Q.learnFirst){
+    const lm=missing(q), t0=q.turns.find(x=>x.n), k=CITIES[S.city].quests.indexOf(q)+S.city;
+    const call=["Ich verstehe kein Wort. {me}, lern mit mir schnell die Wörter dafür!","Moment, das kann ich noch nicht. {me}, hilf mir: Wir lernen die Wörter, dann versuche ich es.","Oje. {me}, dafür fehlen mir die Wörter. Lernen wir sie kurz zusammen?"][k%3].replace("{me}",S.me||"");
+    $app.innerHTML=`${head}
+      ${sceneHTML(q,`${t0?`<p class="bub npc"><i>${esc(tx(q.who))}</i><b>${tapHr(t0.n)}</b> ${speakBtn(t0.n)}</p>`:""}
+        <p class="bub me"><i>${hn()} · auf Deutsch</i>${esc(lm.length?call:"Gut, jetzt traue ich mich. Los!")}</p>`)}
+      <div class="grow"></div>
+      ${lm.length?`<button class="btn primary" data-act="learnreq">${L("Kreni","Los geht's")}<small>${lm.length} ${lm.length===1?"Wort":"Wörter"} lernen: ${lm.map(c=>esc(c.hr)).join(", ")}</small></button>`
+        :`<button class="btn sea" data-act="qgo">${L("Dalje","Weiter")}</button>`}`;
     return;
   }
   const t=q.turns[Q.turn], story=!t.a;
@@ -2451,22 +2461,30 @@ const HITS=[["Moja domovina","Hrvatski Band Aid","Viele bekannte Stimmen in eine
 ["Marjane, Marjane","narodna pjesma","Volkslied über den Berg Marjan bei Split."],
 ["Lepe ti je Zagorje zelene","narodna pjesma","Volkslied aus dem Zagorje."],
 ["Kad si bila mala Mare","narodna pjesma","Dalmatinisches Volkslied."]];
+/* Für diese App geschriebene Lieder aus dem Wortschatz der Reise. [Lücke] = das Wort, das eingesetzt wird. */
+const PJESME=[
+{title:"Dobar dan, Ilok",lines:[["Dobar [dan], dobar dan!","Guten Tag, guten Tag!"],["Ja sam [gost], a ti si tko?","Ich bin Gast, und wer bist du?"],["[Hvala], hvala, lijepo je!","Danke, danke, es ist schön!"],["Dunav teče, [sunce] sja.","Die Donau fließt, die Sonne scheint."],["Dobro [jutro], dobra večer,","Guten Morgen, guten Abend,"],["svaki dan je [nov].","jeder Tag ist neu."],["Kako si? [Dobro] sam!","Wie geht es dir? Mir geht es gut!"],["Doviđenja, [vidimo] se!","Auf Wiedersehen, wir sehen uns!"]]},
+{title:"Kava i voda",lines:[["Molim jednu [kavu],","Bitte einen Kaffee,"],["i čašu hladne [vode].","und ein Glas kaltes Wasser."],["Konobar se [smije],","Der Kellner lacht,"],["sve je danas [dobro].","heute ist alles gut."],["Koliko to [košta]?","Wie viel kostet das?"],["Dva eura, nije [puno].","Zwei Euro, das ist nicht viel."],["Hvala lijepa, [doviđenja],","Vielen Dank, auf Wiedersehen,"],["sutra dolazim [opet].","morgen komme ich wieder."]]},
+{title:"Gdje je more?",lines:[["Gdje je [more], gdje je put?","Wo ist das Meer, wo ist der Weg?"],["Idem [ravno], pa lijevo.","Ich gehe geradeaus, dann links."],["Vlak je [spor], a dan je dug,","Der Zug ist langsam, und der Tag ist lang,"],["ali srce je [veselo].","aber das Herz ist fröhlich."],["Imam [kartu] u ruci,","Ich habe die Fahrkarte in der Hand,"],["i malo [novca] u džepu.","und ein wenig Geld in der Tasche."],["Svaki grad je nova [priča],","Jede Stadt ist eine neue Geschichte,"],["svaka riječ je [korak].","jedes Wort ist ein Schritt."]]},
+{title:"Bakina kuća",lines:[["Daleko je bakina [kuća],","Weit weg ist Omas Haus,"],["bijela, uz plavo [more].","weiß, am blauen Meer."],["U vrtu raste stara [maslina],","Im Garten wächst ein alter Olivenbaum,"],["na stolu čeka [kruh].","auf dem Tisch wartet Brot."],["Baka je pisala [pisma],","Oma hat Briefe geschrieben,"],["svako pismo jedna [riječ].","jeder Brief ein Wort."],["Učim polako, dan po [dan],","Ich lerne langsam, Tag für Tag,"],["i idem k njoj na [jug].","und ich gehe zu ihr in den Süden."]]},
+{title:"Na tržnici",lines:[["Na tržnici je puno [ljudi],","Auf dem Markt sind viele Leute,"],["crvene jabuke i [sir].","rote Äpfel und Käse."],["Kilogram [rajčica], molim,","Ein Kilo Tomaten, bitte,"],["i malo svježeg [kruha].","und ein wenig frisches Brot."],["Prodavačica kaže: [izvoli]!","Die Verkäuferin sagt: Bitte sehr!"],["Ja kažem: hvala, to je [sve].","Ich sage: Danke, das ist alles."],["Torba je [puna], novčanik prazan,","Die Tasche ist voll, die Geldbörse leer,"],["ali ručak će biti [dobar].","aber das Mittagessen wird gut."]]},
+{title:"Prijatelji",lines:[["Imam novog [prijatelja],","Ich habe einen neuen Freund,"],["on govori [hrvatski].","er spricht Kroatisch."],["Ja govorim još [malo],","Ich spreche noch wenig,"],["ali on me [razumije].","aber er versteht mich."],["Pijemo kavu i [pričamo],","Wir trinken Kaffee und reden,"],["o moru, o [gradu], o svemu.","über das Meer, über die Stadt, über alles."],["Sutra idemo [zajedno],","Morgen gehen wir zusammen,"],["jer put je lakši u [dvoje].","denn der Weg ist leichter zu zweit."]]}];
 const HIT_GAP=7*DAY, SONG_GAPS=12;
-function hitSong(i){ const h=HITS[i], st=(S.songs||{})["hit"+i]; return {id:"hit"+i,hit:i,title:h[0],artist:h[1],note:L(HITHR[i],h[2]),req:[],lines:st&&!st.gone?st.lines.map(l=>[l,""]):[]}; }
-function hitNow(){ const i=HITS.findIndex((h,k)=>!sungN("hit"+k)); if(i<0) return null; const prev=i?S.sung["hit"+(i-1)]:null; const wait=prev?Math.max(0,Math.ceil(((prev.t||0)+HIT_GAP-Date.now())/DAY)):0; return {i,wait}; }
+function hitSong(i){ if(PJESME[i]) return {id:"hit"+i,hit:i,app:true,title:PJESME[i].title,artist:L("pjesma iz aplikacije","Lied der App"),note:"",req:[],lines:PJESME[i].lines};
+  const h=HITS[i], st=(S.songs||{})["hit"+i]; return {id:"hit"+i,hit:i,title:h[0],artist:h[1],note:L(HITHR[i],h[2]),req:[],lines:st&&!st.gone?st.lines.map(l=>[l,""]):[]}; }
+function hitNow(){ const i=PJESME.findIndex((h,k)=>!sungN("hit"+k)); if(i<0) return null; const prev=i?S.sung["hit"+(i-1)]:null; const wait=prev?Math.max(0,Math.ceil(((prev.t||0)+HIT_GAP-Date.now())/DAY)):0; return {i,wait}; }
 function ytLink(h){ return "https://www.youtube.com/results?search_query="+encodeURIComponent(h[0]+" "+h[1]); }
 function hwPanel(){
-  const hn=hitNow(); if(!hn) return `<section class="panel"><p class="eyebrow">${L("Domaća zadaća","Hausübung")} · ★ ${fame()}</p><p class="muted">${L("Sve pjesme su gotove.","Alle Lieder sind geschafft.")}</p><button class="btn" data-act="songs">${L("Pjesmarica","Liederbuch")}</button></section>`;
+  const hn=hitNow(); if(!hn) return `<section class="panel"><p class="eyebrow">${L("Domaća zadaća","Hausübung")} · ★ ${fame()}</p><p class="muted">${L("Sve pjesme su otpjevane. Nove stižu uskoro.","Alle Lieder sind gesungen. Neue kommen bald.")}</p><button class="btn" data-act="songs">${L("Pjesmarica","Liederbuch")}</button></section>`;
   const sg=hitSong(hn.i), has=sg.lines.length>0;
   return `<section class="panel p3">
-    <img class="ic hw" src="fig/ic_pjesma.webp" alt=""><p class="eyebrow">♪ ${L("Domaća zadaća","Hausübung")} · ${L("pjesma","Lied")} ${hn.i+1}/${HITS.length} · ★ ${fame()}</p>
+    <img class="ic hw" src="fig/ic_pjesma.webp" alt=""><p class="eyebrow">♪ ${L("Domaća zadaća","Hausübung")} · ${L("pjesma","Lied")} ${hn.i+1}/${PJESME.length} · ★ ${fame()}</p>
     ${hn.wait?`<p class="muted">${L("Sljedeća pjesma stiže za ","Das nächste Lied kommt in ")}${hn.wait} ${L(hn.wait===1?"dan":"dana",hn.wait===1?"Tag":"Tagen")}.</p>`:`
     <h2>${esc(sg.title)}</h2>
     <p class="muted">${esc(sg.artist)}</p>
-    <p class="small muted">${esc(sg.note)}</p>
-    <p class="muted">${L("1. Poslušaj pjesmu. 2. Upiši tekst. 3. Popuni praznine i osvoji slavu.","1. Hör dir das Lied an. 2. Trag den Text ein. 3. Füll die Lücken und hol dir Fame.")}</p>
-    <a class="btn" href="${ytLink(HITS[hn.i])}" target="_blank" rel="noopener">${L("Poslušaj pjesmu","Lied anhören")}</a>
-    ${has?`<button class="btn primary" data-act="song" data-id="${sg.id}">${L("Popuni praznine","Lücken füllen")}</button>`:`<button class="btn primary" data-act="songadd" data-for="${sg.id}">${L("Upiši tekst","Text eintragen")}</button>`}`}
+    <p class="muted">${L("Kratka pjesma s riječima s tvog puta. Umetni riječi koje nedostaju i osvoji slavu.","Ein kurzes Lied mit Wörtern von deiner Reise. Setz die fehlenden Wörter ein und hol dir Fame.")}</p>
+    ${has?`<button class="btn primary" data-act="song" data-id="${sg.id}">${L("Zapjevaj","Singen")}</button>`:`<button class="btn primary" data-act="songadd" data-for="${sg.id}">${L("Upiši tekst","Text eintragen")}</button>`}`}
+    ${hn.wait?"":`<a class="link" href="${ytLink(HITS[hn.i])}" target="_blank" rel="noopener">${L("Za slušanje ovaj tjedan: ","Zum Anhören diese Woche: ")}${esc(HITS[hn.i][0])} · ${esc(HITS[hn.i][1])}</a>`}
     <button class="btn" data-act="songs">${L("Pjesmarica","Liederbuch")}</button>
   </section>`;
 }
@@ -2626,8 +2644,8 @@ function vSongs(){
       <p class="small muted">Beim ersten Auftritt gibt es 1 Fame für jede Lücke auf Anhieb und 3 dazu für ein Lied aus der Hausübung. Später bringt jedes Lied einmal am Tag 1 Fame, wenn alles auf Anhieb stimmt.</p>
     </section>
     <section class="panel"><h2>${L("Domaće zadaće","Hausübungen")}</h2>
-      ${(()=>{ const done=HITS.map((h,i)=>i).filter(i=>sungN("hit"+i)&&hitSong(i).lines.length); return done.length?`<div class="list">${done.map(i=>row(hitSong(i))).join("")}</div>`:`<p class="muted">${L("Još nijedna pjesma nije gotova. Zadaća te čeka na početnoj stranici.","Noch kein Lied geschafft. Die Hausübung wartet auf der Startseite.")}</p>`; })()}
-      <p class="small muted">${L("Svaki tjedan stiže nova pjesma.","Jede Woche kommt ein neues Lied dazu.")} ${HITS.filter((h,i)=>sungN("hit"+i)).length}/${HITS.length}</p></section>
+      ${(()=>{ const done=PJESME.map((h,i)=>i).filter(i=>sungN("hit"+i)); return done.length?`<div class="list">${done.map(i=>row(hitSong(i))).join("")}</div>`:`<p class="muted">${L("Još nijedna pjesma nije gotova. Zadaća te čeka na početnoj stranici.","Noch kein Lied geschafft. Die Hausübung wartet auf der Startseite.")}</p>`; })()}
+      <p class="small muted">${L("Svaki tjedan stiže nova pjesma.","Jede Woche kommt ein neues Lied dazu.")} ${PJESME.filter((h,i)=>sungN("hit"+i)).length}/${PJESME.length}</p></section>
     <section class="panel"><h2>Eigene Lieder</h2>
       ${mine.length?`<div class="list">${mine.map(row).join("")}</div>`:`<p class="muted">Noch keines. Trag den Text eines Liedes ein, das du lernen willst. Die App macht daraus Lücken.</p>`}
       <button class="btn" data-act="songadd">Eigenes Lied eintragen</button></section>`;
@@ -2750,10 +2768,13 @@ function act(a,b){
   else if(a==="introback"){ introStep=Math.max(1,introStep-1); render(); }
   else if(a==="de"){ showDe=!showDe; try{ localStorage.setItem("hk_de",showDe?"1":"0"); }catch(e){} render(); }
   else if(a==="help"){ S.g={}; guideWait=false; introStep=6; view="intro"; render(); window.scrollTo(0,0); }
-  else if(a==="qstart"){ Q.started=true; Q.mistakes=0; Q.coins=0; questTurn(); }
+  else if(a==="qstart"){ Q.started=true; Q.mistakes=0; Q.coins=0;
+    if(!Q.q.turns.some(t=>t.learn)&&missing(Q.q).length){ Q.learnFirst=true; render(); const t0=Q.q.turns.find(x=>x.n); if(t0) speak(t0.n); }
+    else questTurn(); }
+  else if(a==="qgo"){ Q.learnFirst=false; questTurn(); }
   else if(a==="qturn"){ questNext(); }
   else if(a==="learnreq"){ const m=missing(Q.q); if(m.length) startLearn(m.length,m); }
-  else if(a==="qback"){ view="quest"; render(); window.scrollTo(0,0); }
+  else if(a==="qback"){ view="quest"; if(Q.learnFirst&&!missing(Q.q).length){ Q.learnFirst=false; questTurn(); } else render(); window.scrollTo(0,0); }
   else if(a==="check"){ checkWrite(); }
   else if(a==="wasright"){ wasRight(); }
   else if(a==="buy"){
@@ -2972,7 +2993,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798639274";
+const BUILD="1798639519";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
