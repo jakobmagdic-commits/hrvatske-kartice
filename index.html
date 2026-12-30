@@ -78,7 +78,13 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-o
 .song .sline.cur{font-weight:600}
 .song .sline .de{display:block;font-size:.85rem;font-weight:400;color:var(--muted)}
 .song .gap{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--line);text-align:center}
-.song .gap.now{border-color:var(--sea);background:rgba(0,0,0,.05)}
+.song .gap.now{border-color:var(--sea);background:rgba(0,0,0,.05);letter-spacing:.12em;padding:0 .3em;font-variant-ligatures:none}
+.song .sline.dim{opacity:.45}.song .sline.cur{font-size:1.35rem}
+.lstage{position:relative;margin:6px 0}
+.lb{position:absolute;width:54px;height:54px;margin-left:-27px;border-radius:50%;border:0;background:var(--sea);color:#fff;font:700 1.4rem/1 inherit;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer;animation:lbob 4s ease-in-out infinite;transition:opacity .25s,background .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.lb.used{opacity:0;pointer-events:none}.lb.no{background:#d9534f}.lb.hint{box-shadow:0 0 0 4px #f7c934,0 4px 0 rgba(0,0,0,.18)}
+@keyframes lbob{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-9px)}50%{transform:translate(-6px,8px)}75%{transform:translate(-9px,-5px)}}
+@media (prefers-reduced-motion:reduce){.lb{animation:none}}
 .song .gap.ok{border-color:transparent;color:var(--sea);min-width:0}
 textarea.answer{width:100%;min-height:9em;resize:vertical;font:inherit;text-align:left}
 .report{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px;font-size:.85rem}
@@ -948,7 +954,7 @@ function twHide(){ document.querySelectorAll(".twpop").forEach(x=>x.remove()); d
 /* ---------- Kern: Fortschritt und Wiederholung ---------- */
 const KEY = "kroatisch-karten.v1";
 const DAY = 86400000;
-const INTERVAL = {2:1,3:3,4:7,5:16,6:35,7:90};   // Tage bis zur nächsten Abfrage je Stufe
+const INTERVAL = {2:1,3:2,4:4,5:10,6:30,7:90};   // Tage bis zur nächsten Abfrage je Stufe
 const ROUND_MAX = 20;
 let S = load();          // {cards:{id:{s,due,last}}, perDay, day:{date,n}}
 let syncNote = "Fortschritt wird auf diesem Gerät gespeichert.";
@@ -1244,7 +1250,8 @@ let hrVoice=null, ttsCap=null;
 function findVoice(){
   if(!("speechSynthesis" in window)) return;
   const vs=speechSynthesis.getVoices();
-  hrVoice=vs.find(v=>/^hr/i.test(v.lang))||vs.find(v=>/^(bs|sr)/i.test(v.lang))||null;
+  const q=v=>/premium/i.test(v.name)?3:/enhanced|erweitert|natural/i.test(v.name)?2:/google|online/i.test(v.name)?1:0;
+  hrVoice=vs.filter(v=>/^hr/i.test(v.lang)).sort((a,b)=>q(b)-q(a))[0]||vs.find(v=>/^(bs|sr)/i.test(v.lang))||null;
 }
 findVoice();
 if("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged",()=>{const had=!!hrVoice;findVoice();if(!had&&hrVoice)render();});
@@ -1895,14 +1902,19 @@ function startQuiz(practice,only){
 }
 function vQuiz(){ vQuestion(); }
 
+/* Vier Abfragearten, nie zwei am selben Tag: Stufe 1 erkennen (HR→DE wählen), 2 andersherum wählen (DE→HR),
+   3 auf Deutsch schreiben (HR→DE), 4 auf Kroatisch schreiben (DE→HR); danach wechseln sich die beiden Schreibarten ab. */
+const MODES=[["hr2de","mc","Erkennen"],["de2hr","mc","Andersherum wählen"],["hr2de","write","Auf Deutsch schreiben"],["de2hr","write","Auf Kroatisch schreiben"]];
+function modeIx(st){ return st<=1?0:st===2?1:st===3||st===5?2:3; }
+function modeFor(st){ const m=MODES[modeIx(st)]; return {dir:m[0],type:m[1]}; }
 function nextQuestion(){
   const item=R.queue[0];
   if(!item){ return finish(); }
   const st=S.cards[item.c.id]?S.cards[item.c.id].s:0;
   // Stufe 1: erkennen. Stufe 2: ins Kroatische wählen. Ab Stufe 3: selbst schreiben.
   const quiz=R.kind==="quiz";
-  const type=item.x==="write"||(quiz&&!R.practice&&st>=3&&!item.x)?"write":"mc";
-  const dir=item.x?"de2hr":quiz&&st>=2?"de2hr":"hr2de";
+  const m=quiz&&!R.practice?modeFor(st):{type:"mc",dir:quiz&&st>=2?"de2hr":"hr2de"};
+  const type=m.type, dir=m.dir;
   R.q={item,dir,type,opts:type==="mc"?makeOptions(item.c,dir):[],picked:null,typed:""};
   render();
   if(dir==="hr2de") speak(item.c.hr);
@@ -1911,17 +1923,18 @@ function nextQuestion(){
 const norm=t=>t.toLowerCase().replace(/[?!.,…]/g,"").replace(/\s+/g," ").trim();
 const plain=t=>t.replace(/[čć]/g,"c").replace(/š/g,"s").replace(/ž/g,"z").replace(/đ/g,"d").replace(/dj/g,"d");
 function vWrite(){
-  const q=R.q, c=q.item.c, answered=q.picked!==null;
+  const q=R.q, c=q.item.c, answered=q.picked!==null, toDe=q.dir==="hr2de", sol=toDe?c.de:c.hr;
   $app.innerHTML=`
     ${topBar()}
-    <p class="eyebrow">Schreiben · Wie sagt man das auf Kroatisch?</p>
+    <p class="eyebrow">Schreiben · ${toDe?"Was heißt das auf Deutsch?":"Wie sagt man das auf Kroatisch?"}</p>
     <div class="card" style="min-height:150px">
-      <div class="word de">${esc(c.de)}</div>
-      ${answered?speakBtn(c.hr):""}
+      <div class="word ${toDe?"":"de"}">${esc(toDe?c.hr:c.de)}</div>
+      ${toDe||answered?speakBtn(c.hr):""}
     </div>
-    <input class="answer" id="answer" type="text" aria-label="Deine Antwort auf Kroatisch" placeholder="Kroatisch tippen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(q.typed)}" ${answered?"disabled":""}>
-    ${answered?"":`<div class="keys">${["č","ć","š","ž","đ"].map(k=>`<button class="key" data-key="${k}" aria-label="${k} einfügen">${k}</button>`).join("")}</div>`}
-    <p class="feedback ${answered?(q.ok?"ok":"no"):""}" aria-live="polite">${!answered?"":q.ok&&q.exact?"Richtig!":q.ok?"Richtig. Genau geschrieben: "+esc(c.hr):"Richtig wäre: "+esc(c.hr)+". Die Karte kommt gleich noch einmal."}</p>
+    <input class="answer" id="answer" type="text" aria-label="Deine Antwort" placeholder="${toDe?"Deutsch tippen":"Kroatisch tippen"}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(q.typed)}" ${answered?"disabled":""}>
+    ${answered||toDe?"":`<div class="keys">${["č","ć","š","ž","đ"].map(k=>`<button class="key" data-key="${k}" aria-label="${k} einfügen">${k}</button>`).join("")}</div>`}
+    <p class="feedback ${answered?(q.ok?"ok":"no"):""}" aria-live="polite">${!answered?"":q.ok&&q.exact?"Richtig!":q.ok?(toDe?"Richtig. Auf der Karte steht: ":"Richtig. Genau geschrieben: ")+esc(sol):"Richtig wäre: "+esc(sol)+". Die Karte kommt gleich noch einmal."}</p>
+    ${answered&&!q.ok&&toDe&&q.prev?`<button class="link" data-act="wasright">Meine Antwort bedeutet dasselbe</button>`:""}
     ${answered?reportBtn(c):""}
     <div class="grow"></div>
     ${answered?`<button class="btn sea" data-act="qnext">Weiter</button>`:`<button class="btn sea" data-act="check">Prüfen</button>`}`;
@@ -1930,11 +1943,34 @@ function vWrite(){
 function checkWrite(){
   const q=R.q; if(!q||q.type!=="write"||q.picked!==null) return;
   const c=q.item.c, typed=norm(q.typed||""); if(!typed) return;
-  const alts=c.hr.split(" / ").map(norm);
-  q.exact=alts.includes(typed); q.ok=q.exact||alts.map(plain).includes(plain(typed)); q.picked=q.typed;
+  if(q.dir==="hr2de"){ const alts=deAlts(c.de), t=deNorm(typed);
+    q.exact=alts.includes(t); q.ok=q.exact||alts.some(a=>a.length>=5&&lev1(a,t)); }
+  else { const alts=c.hr.split(" / ").map(norm);
+    q.exact=alts.includes(typed); q.ok=q.exact||alts.map(plain).includes(plain(typed)); }
+  q.picked=q.typed;
+  q.prev=q.item.first&&!R.practice&&S.cards[c.id]?Object.assign({},S.cards[c.id]):null;
   score(q.item,q.ok); R.queue.shift();
-  if(q.ok) R.step++; else R.queue.push({c,first:false});
+  if(q.ok) R.step++; else { q.again={c,first:false}; R.queue.push(q.again); }
   render(); speak(c.hr);
+}
+/* Deutsch schreiben: Artikel, Klammern und Umlaut-Schreibweise sind egal, ein Tippfehler auch. */
+function deNorm(t){ return norm(t.replace(/\([^)]*\)/g," ")).replace(/ß/g,"ss").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/^((der|die|das|ein|eine|einen|sich|zu|es) )+/,"").trim(); }
+function deAlts(de){ const out=[deNorm(de)]; de.replace(/\([^)]*\)/g," ").split(/\s+\/\s+|;/).forEach(a=>{ a=a.trim(); if(!a) return;
+    const m=a.match(/^(\S+)\/(\S+)( .*)?$/); (m?[m[1]+(m[3]||""),m[2]+(m[3]||"")]:[a]).forEach(x=>{ const n=deNorm(x); if(n) out.push(n); }); });
+  return out; }
+function lev1(a,b){ if(Math.abs(a.length-b.length)>1) return false; let i=0,j=0,e=0;
+  if(a.length===b.length){ const d=[]; for(let k=0;k<a.length;k++) if(a[k]!==b[k]) d.push(k); if(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]) return true; }
+  while(i<a.length&&j<b.length){ if(a[i]===b[j]){ i++; j++; continue; } if(++e>1) return false;
+    if(a.length>b.length) i++; else if(b.length>a.length) j++; else { i++; j++; } }
+  return e+(a.length-i)+(b.length-j)<=1; }
+/* Eigene deutsche Antwort war sinngleich: Fehler zurücknehmen und als richtig werten. */
+function wasRight(){
+  const q=R&&R.q; if(!q||!q.prev||q.ok) return; const c=q.item.c;
+  S.cards[c.id]=q.prev; q.prev=null; q.ok=true; q.exact=true;
+  R.wrong=R.wrong.filter(x=>x!==c); R.right++; earn(2);
+  const before=medal(c.id); grade(c.id,true); if(medal(c.id)>before) R.up.push({c,m:medal(c.id)});
+  const k=R.queue.indexOf(q.again); if(k>=0) R.queue.splice(k,1); R.step++;
+  pushRemote(); render();
 }
 function vQuestion(){
   if(R.q.type==="write") return vWrite();
@@ -1963,8 +1999,6 @@ function pick(i){
   if(R.kind==="quiz") score(q.item,ok);
   R.queue.shift();
   if(ok) R.step++; else R.queue.push({c,first:false});
-  // Gegenprobe in derselben Runde: erst erkannt, dann andersherum; andersherum gewusst, dann selbst schreiben
-  if(ok&&R.kind==="quiz"&&!R.practice&&q.item.first&&!q.item.x){ R.queue.push({c,first:false,x:q.dir==="hr2de"?"de2hr":"write"}); R.total++; }
   render();
   if(q.dir==="de2hr") speak(c.hr);
 }
@@ -2397,22 +2431,35 @@ function startSong(id){
   let gaps=[]; sg.lines.forEach((l,li)=>{ const m=l[0].match(GAP); if(m) gaps.push({li,word:m[1]}); });
   if(!gaps.length) return;
   if(gaps.length>SONG_GAPS) gaps=shuffle(gaps).slice(0,SONG_GAPS).sort((a,b)=>a.li-b.li);   // lange Lieder: jedes Mal andere Lücken
-  G={sg,gaps,i:0,tried:[],clean:0,slip:false,done:false,gain:0}; songOpts(); view="song"; render(); window.scrollTo(0,0);
+  G={sg,gaps,i:0,clean:0,slip:false,done:false,gain:0}; songLetters(); view="song"; render(); window.scrollTo(0,0);
 }
-function songOpts(){
-  const g=G.gaps[G.i], low=x=>x.toLowerCase(), out=[g.word];
-  const pool=shuffle(G.gaps.map(x=>x.word)).concat(shuffle(learned().map(c=>c.hr).filter(h=>!/[ ?…,]/.test(h))));
-  for(const w of pool){ if(out.length>=3) break; if(!out.some(o=>low(o)===low(w))) out.push(w); }
-  G.opts=shuffle(out); G.tried=[]; G.slip=false;
+/* Bewegter Lückentext: Die Buchstaben des fehlenden Wortes schweben durcheinander, man tippt sie in der richtigen Reihenfolge an. */
+function songLetters(){
+  const w=[...G.gaps[G.i].word], low=w.map(x=>x.toLowerCase());
+  const extra=w.length<=7?shuffle([..."aeioumnrstkvpdjlzbgčšž"].filter(x=>!low.includes(x))).slice(0,2):[];
+  G.let=shuffle(low.concat(extra)).map(ch=>({ch,used:false,d:(3+Math.random()*2.5).toFixed(2),dl:(Math.random()*4).toFixed(2)}));
+  G.pos=0; G.miss=0; G.slip=false; G.busy=false;
 }
-function songPick(i){
-  if(!G||G.done) return; const g=G.gaps[G.i], w=G.opts[i];
-  if(w!==g.word){ if(!G.tried.includes(i)) G.tried.push(i); G.slip=true; render(); return; }
+function gapText(){ const w=[...G.gaps[G.i].word]; return esc(w.slice(0,G.pos).join(""))+"_".repeat(w.length-G.pos); }
+function songTap(i){
+  if(!G||G.done||G.busy) return; const l=G.let[i]; if(!l||l.used) return;
+  const g=G.gaps[G.i], w=[...g.word], btn=$app.querySelector('[data-lb="'+i+'"]');
+  $app.querySelectorAll(".lb.hint").forEach(x=>x.classList.remove("hint"));
+  if(l.ch!==w[G.pos].toLowerCase()){
+    G.slip=true; G.miss++;
+    if(btn){ btn.classList.add("no"); setTimeout(()=>btn.classList.remove("no"),380); }
+    if(G.miss>=2){ const k=G.let.findIndex(x=>!x.used&&x.ch===w[G.pos].toLowerCase()); const h=$app.querySelector('[data-lb="'+k+'"]'); if(h) h.classList.add("hint"); }
+    const fb=el("sfb"); if(fb){ fb.className="feedback no"; fb.textContent=L("Ne još. Koje slovo dolazi sada?","Noch nicht. Welcher Buchstabe kommt jetzt?"); }
+    return;
+  }
+  l.used=true; G.pos++; G.miss=0; if(btn) btn.classList.add("used");
+  const gp=el("sgap"); if(gp) gp.innerHTML=gapText();
+  const fb=el("sfb"); if(fb){ fb.className="feedback"; fb.textContent=""; }
+  if(G.pos<w.length) return;
+  G.busy=true; if(gp) gp.classList.add("ok");
   if(!G.slip) G.clean++;
   ding(); speak(G.sg.lines[g.li][0].replace(GAP,"$1"));
-  G.i++;
-  if(G.i>=G.gaps.length) endSong(); else songOpts();
-  render();
+  setTimeout(()=>{ if(!G||G.gaps[G.i]!==g) return; G.i++; if(G.i>=G.gaps.length) endSong(); else songLetters(); if(view==="song") render(); },650);
 }
 function endSong(){
   const id=G.sg.id, first=!sungN(id), flawless=G.clean===G.gaps.length;
@@ -2426,14 +2473,17 @@ function endSong(){
 }
 function vSong(){
   const sg=G.sg, cur=G.done?null:G.gaps[G.i];
-  const line=(l,li)=>{ const gi=G.gaps.findIndex(g=>g.li===li), filled=gi<0||gi<G.i||G.done;
-    const hr=esc(l[0]).replace(GAP,(m,w)=>filled?`<b class="gap ok">${w}</b>`:`<b class="gap ${cur&&cur.li===li?"now":""}">&nbsp;</b>`);
-    return `<p class="sline ${cur&&cur.li===li?"cur":""}">${hr}${showDe&&l[1]?`<span class="de">${esc(l[1])}</span>`:""}</p>`; };
+  const line=(l,li)=>{ const gi=G.gaps.findIndex(g=>g.li===li), filled=gi<0||gi<G.i||G.done, isCur=cur&&cur.li===li;
+    const hr=esc(l[0]).replace(GAP,(m,w)=>filled?`<b class="gap ok">${w}</b>`:isCur?`<b class="gap now" id="sgap">${gapText()}</b>`:`<b class="gap">&nbsp;</b>`);
+    return `<p class="sline ${isCur?"cur":cur?"dim":""}">${hr}${showDe&&l[1]?`<span class="de">${esc(l[1])}</span>`:""}</p>`; };
+  const shown=cur?sg.lines.map((l,li)=>[l,li]).filter(x=>Math.abs(x[1]-cur.li)<=1):sg.lines.map((l,li)=>[l,li]);
+  const n=G.let?G.let.length:0, cols=n<=4?Math.max(n,1):n<=8?4:5, rows=Math.ceil(n/cols);
   const nr=nextRank();
   $app.innerHTML=`
     <div class="top"><button class="x" data-act="songs" aria-label="Zurück">←</button><h2 class="grow">${esc(sg.title)}</h2>${sg.own?"":infoBtn()}<span class="chip">★ ${fame()}</span></div>
     <p class="eyebrow">${sg.own?L("Tvoja pjesma","Dein Lied"):L("Domaća zadaća","Hausübung")+" · "+esc(sg.artist)}</p>
-    <section class="panel song">${sg.lines.map(line).join("")}</section>
+    ${cur?`<div class="pbar"><i style="width:${Math.round(G.i/G.gaps.length*100)}%"></i></div>`:""}
+    <section class="panel song">${shown.map(x=>line(x[0],x[1])).join("")}</section>
     ${G.done?`
       <section class="panel" style="text-align:center">
         <div class="big">${G.gain?"+"+G.gain+" ★":"♪"}</div>
@@ -2445,9 +2495,9 @@ function vSong(){
       <button class="btn sea" data-act="songs">${L("Pjesmarica","Liederbuch")}</button>
       <button class="btn" data-act="trip">${L("Natrag u grad","Zurück in die Stadt")}</button>`
     :`
-      <p class="eyebrow">${L("Koja riječ nedostaje?","Welches Wort fehlt?")}</p>
-      <div class="opts">${G.opts.map((o,i)=>`<button class="opt ${G.tried.includes(i)?"wrong":""}" data-sopt="${i}" ${G.tried.includes(i)?"disabled":""}><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>
-      <p class="feedback ${G.slip?"no":""}" aria-live="polite">${G.slip?L("Ne još. Pokušaj ponovno.","Noch nicht. Versuch es noch einmal."):""}</p>`}`;
+      <p class="eyebrow">${L("Složi riječ: dodirni slova pravim redom","Bau das Wort: Tippe die Buchstaben in der richtigen Reihenfolge")} · ${G.i+1}/${G.gaps.length}</p>
+      <div class="lstage" style="height:${rows*70+12}px">${G.let.map((l,i)=>`<button class="lb ${l.used?"used":""}" data-lb="${i}" style="left:${((i%cols)+.5)/cols*100}%;top:${Math.floor(i/cols)*70+10}px;animation-duration:${l.d}s;animation-delay:-${l.dl}s" aria-label="${esc(l.ch)}">${esc(l.ch)}</button>`).join("")}</div>
+      <p class="feedback" id="sfb" aria-live="polite"></p>`}`;
 }
 function vSongs(){
   const mine=ownSongs(), nr=nextRank();
@@ -2539,7 +2589,7 @@ document.addEventListener("click",e=>{
   const opt=e.target.closest("[data-opt]"); if(opt){ pick(+opt.dataset.opt); return; }
   const ho=e.target.closest("[data-hopt]"); if(ho){ hearPick(+ho.dataset.hopt); return; }
   const qo=e.target.closest("[data-qopt]"); if(qo){ questPick(+qo.dataset.qopt); return; }
-  const so=e.target.closest("[data-sopt]"); if(so){ songPick(+so.dataset.sopt); return; }
+  const so=e.target.closest("[data-lb]"); if(so){ songTap(+so.dataset.lb); return; }
   const to=e.target.closest("[data-topt]"); if(to){ placePick(+to.dataset.topt); return; }
   const po=e.target.closest("[data-popt]"); if(po){ prePick(+po.dataset.popt); return; }
   const bo=e.target.closest("[data-bopt]"); if(bo){ move(+bo.dataset.bopt,true); return; }
@@ -2587,6 +2637,7 @@ function act(a,b){
   else if(a==="qstart"){ Q.started=true; Q.mistakes=0; Q.coins=0; questTurn(); }
   else if(a==="qturn"){ questNext(); }
   else if(a==="check"){ checkWrite(); }
+  else if(a==="wasright"){ wasRight(); }
   else if(a==="buy"){
     const next=CITIES[S.city+1];
     if(canLeave()){ travelFrom=S.city; S.spent+=tPrice(); S.city++; saveLocal(); pushRemote(); render(); window.scrollTo(0,0); }
@@ -2608,6 +2659,8 @@ document.addEventListener("change",e=>{
   if(e.target.id==="perDay"){ S.perDay=+e.target.value; saveLocal(); pushRemote(); render(); }
 });
 document.addEventListener("keydown",e=>{
+  if(view==="song"&&G&&!G.done&&e.key.length===1&&!e.metaKey&&!e.ctrlKey){ const k=e.key.toLowerCase(), w=[...G.gaps[G.i].word], want=w[G.pos]&&w[G.pos].toLowerCase();
+    let i=G.let.findIndex(x=>!x.used&&x.ch===k); if(i<0&&want&&plain(want)===k) i=G.let.findIndex(x=>!x.used&&x.ch===want); if(i>=0) songTap(i); return; }
   if(!R) return;
   if(view==="runner"){
     if(/^[1-3]$/.test(e.key)) setLane(+e.key-1);
@@ -2698,12 +2751,14 @@ function vPostavke(){
   const all=avail(), nL=learned().length, g=goal(), total=goalCards(g), m=[0,0,0,0,0];
   CARDS.forEach(c=>{ m[medal(c.id)]++; });
   const H=S.hist||{}, now=Date.now(), td=H[today()]||{n:0,r:0,ok:0};
-  const days=[]; for(let i=6;i>=0;i--){ const t=now-i*DAY, h=H[dayKey(t)]||{n:0,r:0,ok:0}; days.push({l:["Ne<small>Abbrechen</small>","Po","Ut","Sr","Če","Pe","Su"][new Date(t).getDay()],n:h.n,r:h.r}); }
+  const days=[]; for(let i=6;i>=0;i--){ const t=now-i*DAY, h=H[dayKey(t)]||{n:0,r:0,ok:0}; days.push({l:["Ne","Po","Ut","Sr","Če","Pe","Su"][new Date(t).getDay()],n:h.n,r:h.r}); }
   const mx=Math.max(1,...days.map(d=>d.n+d.r));
   let streak=0; for(let i=0;i<400;i++){ const h=H[dayKey(now-i*DAY)]; if(h&&(h.n||h.r)) streak++; else if(i>0) break; }
   let R_=0,OK=0,act=0; Object.values(H).forEach(h=>{ R_+=h.r; OK+=h.ok; if(h.n||h.r) act++; });
   const pc=pace(), due=dueCards().length;
   const row=(a,b)=>`<div class="li"><b>${a}</b><span>${b}</span></div>`;
+  const mc=[0,0,0,0]; Object.values(S.cards).forEach(p=>{ mc[modeIx(p.s)]++; });
+  const modes=`<p class="eyebrow">${L("Što slijedi","Was als Nächstes geprüft wird")}</p><div class="list">${[["HR → DE · biraj","Kroatisch → Deutsch, aus 4 wählen"],["DE → HR · biraj","Deutsch → Kroatisch, aus 4 wählen"],["HR → DE · piši","Kroatisch → Deutsch, schreiben"],["DE → HR · piši","Deutsch → Kroatisch, schreiben"]].map((m,i)=>row((i+1)+". "+L(m[0],m[1]),mc[i])).join("")}</div><p class="small muted">Jedes Wort geht durch alle vier Arten, jede an einem anderen Tag: nach 1, 2 und 4 Tagen, dann in immer größeren Abständen.</p>`;
   const cities=CITIES.slice(0,S.city+1).map((c,i)=>{ const cc=cityCards(i).length, le=cityCount(i,1), br=cityCount(i,2); return `<div class="pcity"><b>${esc(c.name)}</b><span>${le} / ${cc}</span><i><u style="width:${cc?Math.round(le/cc*100):0}%"></u><u class="b" style="width:${cc?Math.round(br/cc*100):0}%"></u></i></div>`; }).join("");
   $app.innerHTML=`<div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">${L("Postavke","Einstellungen")}</h2></div>
     <section class="panel">
@@ -2728,6 +2783,7 @@ function vPostavke(){
       <p class="eyebrow" style="margin-top:14px">${L("Zadnjih 7 dana","Die letzten 7 Tage")}</p>
       <div class="pweek">${days.map(d=>`<div><span>${d.n+d.r||""}</span><i><u style="height:${Math.round(d.r/mx*100)}%"></u><u class="n" style="height:${Math.round(d.n/mx*100)}%"></u></i><b>${d.l}</b></div>`).join("")}</div>
       <p class="small muted"><i class="dot m3"></i>${L("nove riječi","neue Wörter")} <i class="dot m2" style="margin-left:8px"></i>${L("ponavljanje","Wiederholungen")}</p>
+      <div style="margin-top:14px">${modes}</div>
       <p class="eyebrow" style="margin-top:14px">${L("Po gradovima","Nach Städten")}</p>
       ${cities}
       <p class="small muted">${L("Svijetlo: naučeno. Tamno: već bronca ili bolje.","Hell: gelernt. Dunkel: schon Bronze oder besser.")}</p>
@@ -2797,7 +2853,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798629278";
+const BUILD="1798636448";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
