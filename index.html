@@ -224,7 +224,8 @@ header.start{text-align:center;padding-top:10px}header.start .logo{width:104px;h
 header.start h1{margin:10px 0 2px}header.start .motto{margin:0;font:800 20px var(--display);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}header.start .motto span{font-size:15px;font-weight:600;opacity:.95}
 @keyframes logoin{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
 .answer.sm{font-size:17px;padding:10px 12px;text-align:left;margin-bottom:6px}
-.tw{cursor:pointer;border-bottom:2px dotted rgba(47,159,232,.55);padding-bottom:1px}.tw.on{background:#ffe9a8;border-radius:4px}
+.tw{cursor:pointer;border-bottom:2px dotted rgba(47,159,232,.55);padding-bottom:1px}.tws.ui .tw{border-bottom:1px dotted rgba(60,40,20,.3)}
+.tw.on{background:#ffe9a8;border-radius:4px}
 .twpop{position:absolute;z-index:80;max-width:min(300px,calc(100vw - 16px));background:#16303c;color:#fff;font:600 15px/1.35 var(--body);padding:8px 12px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.35);animation:twin .15s ease-out}
 .twpop b{color:#ffd66b}.twpop i{opacity:.8;font-style:normal;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 @keyframes twin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -240,6 +241,7 @@ header.start h1{margin:10px 0 2px}header.start .motto{margin:0;font:800 20px var
 .coachtip.below .coacharrow{top:-34px}.coachtip.above .coacharrow{bottom:-36px}
 @keyframes coachbob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
 @media (prefers-reduced-motion:reduce){.coachring,.coacharrow,header.start .logo{animation:none}}
+.btn small{display:block;font:600 12px var(--body);opacity:.75;letter-spacing:0;text-transform:none;-webkit-text-stroke:0;text-shadow:none}
 .langbtn.gear{font-size:22px;line-height:1}
 .pbig{display:flex;align-items:baseline;gap:10px}.pbig b{font:800 44px var(--display);color:var(--sea)}
 .pbar{height:14px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:4px 0 12px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2f9fe8,#35c6a0);border-radius:99px}
@@ -934,7 +936,8 @@ function tapHr(text,sentDe){ return `<span class="tws"${sentDe?` data-sd="${esc(
 function twShow(el){
   document.querySelectorAll(".twpop").forEach(x=>x.remove()); document.querySelectorAll(".tw.on").forEach(x=>x.classList.remove("on"));
   const own=el.dataset.de, r=own?null:wordDe(el.textContent), sd=el.parentElement.dataset.sd||"";
-  const html=own?esc(own):r?`<b>${esc(r.sure?wClean(el.textContent):r.hr)}</b> ${r.sure?"=":"≈"} ${esc(r.de)}`:sd?`<i>Im Satz:</i> ${esc(sd)}`:"Dieses Wort steht noch nicht im Wörterbuch.";
+  const ui=el.parentElement.classList.contains("ui"), wl=r?`<b>${esc(r.sure?wClean(el.textContent):r.hr)}</b> ${r.sure?"=":"≈"} ${esc(r.de)}`:"";
+  const html=own?esc(own):ui&&sd?(wl?wl+"<br>":"")+`<i>Satz:</i> ${esc(sd)}`:wl?wl:sd?`<i>Im Satz:</i> ${esc(sd)}`:/^[A-ZČĆŽŠĐ]/.test(el.textContent)?"Ein Name":"Dieses Wort steht noch nicht im Wörterbuch.";
   const p=document.createElement("div"); p.className="twpop"; p.innerHTML=html; document.body.appendChild(p); el.classList.add("on");
   const b=el.getBoundingClientRect(), w=p.offsetWidth, x=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2));
   p.style.left=(x+scrollX)+"px"; p.style.top=((b.top-p.offsetHeight-8<4?b.bottom+8:b.top-p.offsetHeight-8)+scrollY)+"px";
@@ -1046,7 +1049,7 @@ function vName(){
       <p class="feedback no" aria-live="polite">${esc(meNote)}</p>
     </section>
     <div class="grow"></div>
-    <button class="btn primary" data-act="setme">Spremi</button>
+    <button class="btn primary" data-act="setme">Spremi<small>Speichern und los</small></button>
     ${acc?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
 }
 async function startDo(){
@@ -1075,7 +1078,7 @@ function vIntro(){
       <div class="letter"><div class="letterfig">${myAvatar("t")}</div>
         <p class="lhi">${esc(L5[0])}</p>${L5.slice(1,-1).map(p=>`<p>${esc(p)}</p>`).join("")}<p class="lsig">${esc(L5[L5.length-1])}</p></div>
       <div class="grow"></div>
-      <button class="btn primary" data-act="intronext">Idem s tobom!</button>`;
+      <button class="btn primary" data-act="intronext">Idem s tobom!<small>Ich komme mit</small></button>`;
     return;
   }
   if(introStep<=5){
@@ -1088,48 +1091,59 @@ function vIntro(){
       <button class="btn primary" data-act="intronext">Weiter</button>`;
     return;
   }
-  const plan=[["1","Jeden Tag lernst du ein paar neue Wörter. Wie viele, hängt von deinem Ziel ab."],
-    ["2","Du wiederholst deine Wörter im Kviz oder in den Spielen. Nur damit verdienst du Geld. Geld von zu Hause ist verboten."],
-    ["3","In jeder Stadt warten Szenen auf Kroatisch. Dafür musst du die Wörter der Stadt gelernt haben. Manche Szenen kosten Geld, bei manchen verdienst du welches."],
-    ["4","Sind alle Szenen einer Stadt geschafft, drückt Notar Horvat einen Stempel in Bakas Büchlein."],
-    ["5","Die Fahrkarte in die nächste Stadt kostet Geld. Und genug Wörter müssen schon sitzen (Bronze)."],
-    ["6","25 Städte, 25 Stempel, ein Jahr Zeit. Dann gehört "+hn()+" Bakas Haus in Dubrovnik."]];
+  const plan=[["1","Jeden Tag ein paar neue Wörter lernen."],
+    ["2","Wörter wiederholen: Nur das bringt Geld."],
+    ["3","Mit dem Geld von Stadt zu Stadt: Szenen auf Kroatisch, Stempel, Fahrkarte. 25 Stempel in einem Jahr, dann gehört "+hn()+" Bakas Haus."]];
   $app.innerHTML=`<div class="top"><button class="x" data-act="introback" aria-label="Zurück">←</button><h2 class="grow"><span class='tw' data-de='Spielregeln'>Pravila</span></h2></div>
     <section class="panel"><p class="eyebrow">So läuft die Reise</p>${plan.map(h=>`<div class="step"><span class="n">${h[0]}</span><div><span class="small">${h[1]}</span></div></div>`).join("")}</section>
-    <p class="small hint">Gleich zeige ich dir auf der Startseite, wo was ist.</p>
+    <p class="small hint">Mehr musst du dir nicht merken. Ich zeige dir jeden Schritt genau dann, wenn er dran ist.</p>
     <div class="grow"></div>
     <button class="btn primary" data-act="intronext">${goal()?"Los geht's":"Ziel wählen"}</button>`;
 }
-/* Geführte Tour auf der Startseite: ein Rahmen und ein Pfeil zeigen nacheinander, wo was ist. */
-let coachI=null;
-function coachSteps(){ return [
-  [".hero","Eure Stadt","Hier seht ihr, wo ihr gerade seid und was als Nächstes passiert. Tippst du auf das Bild, bist du in der Stadt: Landkarte, Szenen auf Kroatisch, Bakas Büchlein und die Fahrkarte."],
-  [".hero .chip","Euer Geld","Ihr startet mit 0 €. Geld verdienst du nur beim Wiederholen."],
-  [".stats","Dein Stand","So viele Wörter kannst du schon. Bronze, Silber, Gold zeigen, wie gut sie sitzen. Bronze brauchst du für die Fahrkarte."],
-  [".panel.p1","1 · Neue Wörter","Jeden Tag lernst du hier ein paar neue Wörter. Damit fängt jeder Tag an."],
-  [".panel.p2","2 · Wiederholen","Im Quiz oder in den Spielen Blöcke und Läufer wiederholst du deine Wörter. Das bringt das Geld für Szenen und Fahrkarten."],
-  [".panel.p3","3 · Hausübung","Baka hat ihre Lieblingslieder aufgeschrieben. Jede Woche lernst du eines. Wer singen kann, zahlt in den Szenen weniger."],
-  [".bar0 [data-act=de]","Die Flagge","Sie übersetzt alles ins Deutsche und wieder zurück. Es gibt sie auf jeder Seite."],
-  [".bar0 [data-act=postavke]","Einstellungen","Hinter dem Zahnrad: dein Fortschritt mit allen Zahlen, dein Konto, dein Ziel und der Neustart."],
-  [".bar0 [data-act=help]","Hilfe","Mit dem Fragezeichen kommen die Spielregeln und diese Tour noch einmal."],
-  [".panel.p1 .btn, .panel.p1","Jetzt bist du dran","Tipp hier und lerne deine ersten Wörter. Danach geht es in die Stadt."]].filter(c=>$app.querySelector(c[0])); }
+/* Hilfe Schritt für Schritt: immer nur EIN Hinweis, und zwar erst dann, wenn er dran ist. S.g merkt, was schon gezeigt wurde. */
+let coach=null, guideWait=false;
+function guidePick(){
+  if(!goal()||S.tour!==2||R||Q&&view==="quest") return null;
+  const g=S.g=S.g||{}, nL=learned().length, has=q=>!!$app.querySelector(q);
+  if(view==="home"&&!guideWait){
+    if(!g.a&&nL===0&&has(".panel.p1 [data-act=learn]")) return {flag:"a",view:"home",i:0,steps:[[".panel.p1","Schritt 1 · Neue Wörter","Fang hier an: Lerne deine ersten Wörter. Mehr musst du jetzt noch nicht wissen.",".panel.p1 [data-act=learn]","Los geht's"]]};
+    if(!g.b&&nL>0&&!S.earned&&has(".panel.p2 .btn.primary")) return {flag:"b",view:"home",i:0,steps:[[".panel.p2","Schritt 2 · Wiederholen","Jetzt prüfst du, was sitzt. Jede richtige Antwort bringt Geld, und das braucht ihr für die Reise.",".panel.p2 .btn.primary","Jetzt wiederholen"]]};
+    if(!g.c&&S.earned>0&&!Object.keys(S.quests).length) return {flag:"c",view:"home",i:0,steps:[[".hero","Schritt 3 · Ab in die Stadt","Du hast dein erstes Geld. Jetzt geht es nach "+CITIES[S.city].name+": Dort wartet die erste Szene auf Kroatisch.",".hero","In die Stadt"]]};
+    if(!g.e&&Object.keys(S.quests).length>0&&has(".panel.p3")) return {flag:"e",view:"home",i:0,steps:[[".panel.p3","Hausübung · Lieder","Baka hat ihre Lieblingslieder aufgeschrieben. Wer singen kann, zahlt in den Szenen weniger. Das ist freiwillig.",null,"Alles klar"]]};
+  }
+  if(view==="trip"&&!g.d&&has("#map")) return {flag:"d",view:"trip",i:0,steps:[
+    ["#map","Die Landkarte","25 Städte von Ilok bis Dubrovnik. Die Figur zeigt, wo ihr gerade seid. Jede Stadt ist eine Station.",null,"Weiter"],
+    ["#szene","Die Szenen","In jeder Stadt erlebt ihr ein paar Szenen auf Kroatisch: einkaufen, nach dem Weg fragen, arbeiten. Manche kosten Geld, manche bringen welches. Du brauchst dafür die Wörter dieser Stadt.",null,"Weiter"],
+    ["#ticket","Die Fahrkarte","Weiter geht es erst, wenn drei Dinge stimmen: alle Szenen geschafft, genug Wörter auf Bronze, genug Geld. Dann gibt es den Stempel und die Fahrkarte.",null,"Alles klar"]].filter(c=>has(c[0]))};
+  return null;
+}
+function coachClear(){ document.querySelectorAll(".coachring,.coachtip,.coachshade").forEach(x=>x.remove()); }
 function coachDraw(){
-  document.querySelectorAll(".coachring,.coachtip,.coachshade").forEach(x=>x.remove());
-  if(coachI==null||view!=="home") return;
-  const st=coachSteps(); if(coachI>=st.length){ coachI=null; return; }
-  const c=st[coachI], el=$app.querySelector(c[0]), last=coachI===st.length-1;
+  coachClear();
+  if(coach&&coach.view!==view) coach=null;
+  if(view!=="home") guideWait=false;
+  if(!coach) coach=guidePick();
+  if(!coach) return;
+  const c=coach.steps[coach.i], el=c&&$app.querySelector(c[0]); if(!el){ coach=null; return; }
   el.scrollIntoView({block:"center"});
   const b=el.getBoundingClientRect(), pad=6, top=b.top+scrollY-pad, left=Math.max(4,b.left-pad), w=Math.min(innerWidth-8,b.width+2*pad), h=b.height+2*pad;
   const sh=document.createElement("div"); sh.className="coachshade"; document.body.appendChild(sh);
   const ring=document.createElement("div"); ring.className="coachring"; ring.style.cssText=`top:${top}px;left:${left}px;width:${w}px;height:${h}px`; document.body.appendChild(ring);
   const below=b.top+b.height/2<innerHeight*0.55;
   const tip=document.createElement("div"); tip.className="coachtip "+(below?"below":"above");
-  tip.innerHTML=`<span class="coacharrow" style="left:${Math.max(18,Math.min(innerWidth-60,b.left+b.width/2-22))}px">${below?"☝":"👇"}</span><p class="eyebrow">${coachI+1} / ${st.length}</p><h2>${c[1]}</h2><p>${c[2]}</p><div class="row spread">${last?"<span></span>":`<button class="link" data-coach="skip">Überspringen</button>`}<button class="btn primary" data-coach="next">${last?"Alles klar":"Weiter"}</button></div>`;
+  tip.innerHTML=`<span class="coacharrow" style="left:${Math.max(18,Math.min(innerWidth-60,b.left+b.width/2-22))}px">${below?"☝":"👇"}</span>${coach.steps.length>1?`<p class="eyebrow">${coach.i+1} / ${coach.steps.length}</p>`:""}<h2>${c[1]}</h2><p>${c[2]}</p><div class="row spread"><button class="link" data-coach="skip">${c[3]?"Später":"Schließen"}</button><button class="btn primary" data-coach="next">${c[4]}</button></div>`;
   document.body.appendChild(tip);
   tip.style.top=(below?top+h+34:top-tip.offsetHeight-34)+"px";
   const t=tip.getBoundingClientRect(); if(t.bottom>innerHeight||t.top<0) window.scrollBy(0,t.bottom>innerHeight?t.bottom-innerHeight+10:t.top-10);
 }
-function coachNext(skip){ coachI=skip?99:coachI+1; if(coachI>=coachSteps().length){ coachI=null; S.coach=1; saveLocal(); pushRemote(); window.scrollTo(0,0); } coachDraw(); }
+function coachNext(skip){
+  if(!coach) return; const c=coach.steps[coach.i];
+  if(!skip&&coach.i<coach.steps.length-1){ coach.i++; coachDraw(); return; }
+  (S.g=S.g||{})[coach.flag]=1; saveLocal(); pushRemote();
+  const go=!skip&&c[3]&&$app.querySelector(c[3]);
+  coach=null; guideWait=true; coachClear();
+  if(go) go.click(); else window.scrollTo(0,0);
+}
 let goalInfo=null;   // Zielwahl ist ein Pop-up; goalInfo = Ziel, zu dem das zweite Pop-up "Mehr Infos" offen ist
 function vGoal(){
   const cur=goal(), dl=daysLeft(), nL=learned().length;
@@ -1285,10 +1299,10 @@ function render(){
   if(view==="trip"&&!S.av) view="avatar";   // vor dem Abenteuer sucht man sich seine Figur aus   // ohne Jahresziel geht es nicht los
   ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
   hrUI();
+  tapAll();
   langEverywhere();
   fitAll();
   twHide();
-  if(view==="home"&&goal()&&S.tour===2&&!S.coach&&coachI==null) coachI=0;
   coachDraw();
 }
 /* Die Flagge gibt es auf jeder Ansicht. Nur wo der Text ohnehin deutsch ist (Einstieg), fehlt sie. */
@@ -1322,7 +1336,7 @@ function vHome(){
       <h1>${esc(city.name)}</h1>
       <div class="route">${CITIES.map((c,i)=>`<i class="${i<=S.city?"on":""}"></i>`).join("")}</div>
       <p class="task">${nq?L(`Sljedeći zadatak (${esc(city.name)}): ${esc(tx(nq.title))} (${esc(tx(nq.place))})${nq.price?", stoji "+qPrice(nq)+" €":""}.${missing(nq).length?" Za to ti još nedostaje riječi: "+missing(nq).length+".":""}`,`Nächste Aufgabe in ${esc(city.name)}: ${esc(nq.title)} (${esc(nq.place)})${nq.price?", kostet "+qPrice(nq)+" €":""}.${missing(nq).length?" Dafür fehlen dir noch "+missing(nq).length+" Wörter.":""}`)
-        :next?L(`Sve scene (${esc(city.name)}) su gotove, pečat je u knjižici. Za kartu (${esc(next.name)}) trebaš ${next.price} € i ${need} ${kart(need)} u bronci. Imaš ${have}.`,`Alle Szenen in ${esc(city.name)} sind geschafft, der Stempel ist im Büchlein. Für das Ticket nach ${esc(next.name)} brauchst du ${next.price} € und ${need} Karten in Bronze. Du hast ${have}.`)
+        :next?L(`Sve scene (${esc(city.name)}) su gotove, pečat je u knjižici. Za kartu (${esc(next.name)}) trebaš ${tPrice()} € i ${need} ${kart(need)} u bronci. Imaš ${have}.`,`Alle Szenen in ${esc(city.name)} sind geschafft, der Stempel ist im Büchlein. Für das Ticket nach ${esc(next.name)} brauchst du ${tPrice()} € und ${need} Karten in Bronze. Du hast ${have}.`)
         :L(`U Dubrovniku ste, svi pečati su tu: ${hn()} dobiva bakinu kuću.`,`Ihr seid in Dubrovnik, alle Stempel sind da: ${hn()} bekommt Bakas Haus.`)}</p>
       <span class="go">In die Stadt gehen</span>
     </button>
@@ -1337,7 +1351,8 @@ function vHome(){
       <div class="step"><span class="n">1</span><h2>Neue Wörter</h2><img class="ic r" src="fig/ic_karte.webp" alt=""></div>
       ${left===0?`<p class="muted">Du hast alle Karten bis ${esc(city.name)} gelernt.${next?" Neue Wörter gibt es erst in "+esc(next.name)+". Dafür brauchst du das Ticket.":""}</p>`
         :quota>0?`<p class="muted">Für dein Ziel „${g.name}“ ${quota===1?"wartet heute 1 neue Karte":"warten heute "+quota+" neue Karten"} auf dich. Ganz in Ruhe, ohne Zeitdruck.</p>
-          <button class="btn sea" data-act="learn" data-n="${quota}">${quota} neue ${kk(quota)} lernen</button>`
+          <button class="btn sea" data-act="learn" data-n="${quota}">${Math.min(PACK,quota)} neue ${kk(Math.min(PACK,quota))} lernen</button>
+          ${quota>PACK?`<p class="small muted">In kleinen Päckchen zu je ${PACK}. Ein Päckchen dauert ein paar Minuten, heute sind es ${Math.ceil(quota/PACK)}.</p>`:""}`
         :`<p class="muted">Die neuen Wörter für heute sind geschafft.</p>
           <button class="link" data-act="learn" data-n="${Math.min(5,left)}">Trotzdem ${Math.min(5,left)} weitere lernen</button>`}
       ${pc.diffDays<=-2?`<p class="small muted">Du liegst ${-pc.diffDays} Tage hinter deinem Plan. Der Rückstand ist schon auf die restliche Zeit verteilt.</p>`
@@ -1406,7 +1421,7 @@ Object.assign(UI,{"Fortschritt wird in deinem Konto gespeichert.":"Napredak se s
  "Hier war nichts Neues für dich dabei. Hol dir gleich die nächsten.":"Ovdje nije bilo ništa novo za tebe. Uzmi odmah sljedeće.","Freies Üben bringt kein Geld.":"Slobodna vježba ne donosi novac.",
  "Kein einziger Fehler.":"Nijedna pogreška.","Kennst du schon. Die Karte wird übersprungen und in drei Tagen schriftlich geprüft.":"To već znaš. Kartica se preskače, a za tri dana ćeš je pisati.",
  "Weiter üben":"Vježbaj dalje","Dein Ruf":"Tvoj ugled","Unbekannt":"Nepoznat","Straßenmusiker":"Ulični svirač","Stadtbekannt":"Poznat u gradu","Publikumsliebling":"Miljenik publike","Star":"Zvijezda",
- "Eigene Lieder":"Vlastite pjesme","Eigenes Lied eintragen":"Upiši vlastitu pjesmu","Eigenes Lied":"Vlastita pjesma","löschen":"izbriši","Speichern":"Spremi","Titel":"Naslov",
+ "Eigene Lieder":"Vlastite pjesme","Eigenes Lied eintragen":"Upiši vlastitu pjesmu","Eigenes Lied":"Vlastita pjesma","löschen":"izbriši","Speichern":"Spremi<small>Speichern und los</small>","Titel":"Naslov",
  "Noch keines. Trag den Text eines Liedes ein, das du lernen willst. Die App macht daraus Lücken.":"Još nijedna. Upiši tekst pjesme koju želiš naučiti. Aplikacija će u njemu napraviti praznine.",
  "Text, eine Zeile pro Verszeile (höchstens 60 Zeilen)":"Tekst, jedan stih po retku (najviše 60 redaka)",
  "Der Text wird nur in deinem eigenen Fortschritt gespeichert. Die App nimmt in jeder Zeile ein Wort heraus, am liebsten eines, das du schon gelernt hast.":"Tekst se sprema samo u tvoj napredak. Aplikacija iz svakog retka vadi jednu riječ, najradije onu koju već znaš.",
@@ -1445,7 +1460,7 @@ function hrUI(){
   nodes.forEach(n=>{ const raw=n.nodeValue, t=raw.trim(); if(!t||t.length>400) return;
     if(n.parentElement.closest(".word,.trans,.opt,.li,.list,.say,input,.bub,.sline,.ov")) return;   // Karteninhalte nie anfassen
     let out=UI[t]; if(!out){ const sr=UISENT.find(r=>r[0].test(t)); out=sr?t.replace(sr[0],sr[1]):t.split(" · ").map(uiPart).join(" · "); }
-    if(out!==t) n.nodeValue=raw.replace(t,out); });
+    if(out!==t){ n.nodeValue=raw.replace(t,out); n._de=t; } });
 }
 /* ---------- Sprache im Abenteuer: alles auf Kroatisch. Der i-Knopf zeigt die deutsche Übersetzung. ---------- */
 const HR={"Versuch es auf Kroatisch. Grüß sie.": "Pokušaj na hrvatskom. Pozdravi je.", "Sag Ja.": "Potvrdi.", "Bedank dich.": "Zahvali se.", "Grüß zurück.": "Uzvrati pozdrav.", "Sag: Gut, danke.": "Reci da si dobro i zahvali se.", "Sag: Ja, ich bin Tourist.": "Potvrdi da si turist.", "Entschuldige dich.": "Ispričaj se.", "Sag Nein.": "Odgovori niječno.", "Wünsch ihm auch eine gute Nacht.": "Uzvrati pozdrav.", "Verabschiede dich.": "Pozdravi ga na odlasku.", "Sag: Ich habe keine.": "Reci da je nemaš.", "Sag: Ja, ich will.": "Reci da hoćeš.", "Sag: Ja, ich gehe.": "Reci da ideš.", "Sag: Ja, ich mag sie.": "Reci da je voliš.", "Sag: Ich esse und trinke.": "Reci da jedeš i piješ.", "Sag, dass du nicht verstehst.": "Reci da ne razumiješ.", "Sag: wenig.": "Reci da ne želiš puno.", "Sag: Gut, aber sehr scharf! (scharf = ljuto)": "Reci da je fino, no da baš peče.", "Sag: Ja, viel! Jetzt!": "Reci da hoćeš, i to mnogo i odmah.", "Sag: Freut mich.": "Reci da ti je drago.", "Sag: Wasser. Denk an „kavu, molim“.": "Reci što konji piju. Pazi na nastavak.", "Du willst ein Hufeisen als Andenken. Frag, wie viel es kostet.": "Želiš potkovu za uspomenu. Pitaj za cijenu.", "Sag: drei.": "Reci broj 3.", "Sag: Freitag.": "Reci: dan prije subote.", "Frag nach: fünf?": "Ponovi cijenu kao pitanje.", "Sag: Ich habe einen Bruder.": "Reci da imaš brata.", "Sag: manchmal.": "Reci: ne često, ali ni nikad.", "Sag: einen Tag.": "Reci da ostaješ najkraće.", "Sag: Nein, ich wohne in Österreich.": "Reci da živiš u Austriji.", "Sag: Ich lerne Kroatisch.": "Reci da učiš hrvatski.", "Zeig dein Foto und sag: Das ist meine Schwester.": "Pokaži svoju sliku i reci da je to tvoja sestra.", "Sag, dass du Käse brauchst. (Käse = sir)": "Reci da trebaš sir.", "Sag: Ja, ich möchte.": "Reci da želiš.", "Sag: Ich komme morgen.": "Reci da dolaziš sutra.", "Nimm den kleinen.": "Uzmi manjeg.", "Sag: Das ist billig!": "Reci da to nije skupo.", "Sag, dass du aus Österreich bist.": "Reci da si iz Austrije.", "Sag: Ich spreche ein bisschen Kroatisch.": "Reci da malo govoriš hrvatski.", "Sag: Kein Problem.": "Reci da je sve u redu.", "Sag: Es ist schön, aber teuer.": "Reci da ti se sviđa, ali da košta previše.", "Bestell ein Bier.": "Naruči pivo.", "Bestell Suppe und Salat.": "Naruči juhu i salatu.", "Sag: Nein, danke.": "Odbij pristojno.", "Sag: Ich kaufe Brot und Käse.": "Reci da kupuješ kruh i sir.", "Sag: bar.": "Reci da plaćaš novčanicama.", "Sag: Ich zahle.": "Reci da plaćaš.", "Sag: Ich esse kein Fleisch.": "Reci da ne jedeš meso.", "Sag: Ja, ich esse Fisch.": "Reci da jedeš ribu.", "Bestell ihm ein Wasser.": "Naruči mu vodu.", "Frag den Gast, was er möchte.": "Pitaj gosta što želi.", "Du bringst das Essen. Wünsch guten Appetit.": "Donosiš jelo. Poželi gostu ugodan obrok.", "Gib ihm die Rechnung: Bitte sehr.": "Daj mu račun i reci pristojnu riječ.", "Sag: Die Arena, bitte. Achte auf die Endung.": "Reci da želiš u Arenu. Pazi na nastavak.", "Du schaust hinunter. Sag: Dort ist der Hafen.": "Gledaš dolje i vidiš brodove. Reci što je tamo.", "Sag: Das ist ein Museum.": "Reci da je to zgrada sa starim stvarima.", "Frag, wo die Tafel von Baška ist.": "Pitaj gdje je Bašćanska ploča.", "Wiederhole: Links, dann geradeaus?": "Ponovi upute kao pitanje.", "Nimm das Fahrrad.": "Odaberi vozilo na dva kotača.", "Sag: Ich suche ein Zimmer.": "Reci da tražiš sobu.", "Frag, wo das Bad ist.": "Pitaj gdje se možeš oprati.", "Sie gibt dir etwas. Frag: Ist das der Schlüssel?": "Ona ti nešto daje. Pitaj otvara li to vrata sobe.", "Sag: Ich warte auf den Sonnenuntergang. (zalazak sunca)": "Reci da čekaš zalazak sunca.", "Sag: Ja, ich schlafe im Hotel.": "Potvrdi da spavaš u hotelu.", "Sag: Ja, wir können!": "Reci da možete.", "Sag: Ich suche die Kathedrale.": "Reci da tražiš katedralu.", "Sag: Ja, ich sehe sie.": "Reci da ih vidiš.", "Sag: Ich kann nicht, ich muss arbeiten.": "Reci da ne možeš jer moraš raditi.", "Bitte jemanden um Hilfe.": "Zamoli nekoga za pomoć.", "Sag: Ich weiß nicht, wo das Hotel ist.": "Reci da ne znaš gdje je hotel.", "Frag nach: Hinter der Kirche?": "Ponovi prvi dio kao pitanje.", "Sag: Ja, es ist warm!": "Potvrdi i reci da nije hladno.", "Sag: das Bein.": "Reci: ono čime hodaš.", "Sag: Nein, ich brauche ein Medikament.": "Reci da ne trebaš liječnika, nego nešto iz ljekarne.", "Sag, dass du Kopfweh hast.": "Reci da te boli glava.", "Nimm das blaue.": "Odaberi boju mora.", "Sag: Ja, ich habe ein Handy.": "Reci da imaš mobitel.", "Sag: Ich weiß es nicht, aber ich höre zu.": "Reci da ne znaš, ali da slušaš.", "Sag: Nein, ich schaue zu.": "Reci da ne plešeš, nego gledaš.", "Sag: Ja, ich schreibe meiner Familie.": "Reci da pišeš obitelji.", "Sag: Wir waren auf der Insel. Achte auf die Zeit.": "Reci da ste bili na otoku. Pazi na vrijeme.", "Sag: Ich werde auf den Stradun gehen.": "Reci da ćeš ići na Stradun.", "Sag: Ich werde wiederkommen.": "Reci da ćeš opet doći.", "Du versuchst es zuerst auf Deutsch.": "Prvo pokušavaš na njemačkom.", "Du zeigst ihr deine leere Geldbörse.": "Pokazuješ joj prazan novčanik.", "Ihr schneidet stundenlang Trauben. Die Sonne brennt.": "Satima berete grožđe. Sunce prži.", "Am Abend sind alle Kisten voll.": "Navečer su sve gajbe pune.", "Du greifst nach dem Brot und stößt ein Glas um.": "Posežeš za kruhom i prevrneš čašu.", "Kata lacht und schenkt dir nach.": "Kata se smije i toči ti još.", "Der Bruder führt dich durch den Kreuzgang.": "Fratar te vodi kroz klaustar.", "Am Morgen läuten die Glocken. Du packst deine Sachen.": "Ujutro zvone zvona. Pakiraš svoje stvari.", "Niemand versteht dich": "Nitko te ne razumije", "Die ersten Euro": "Prvi euri", "Abend im alten Keller": "Večer u starom podrumu", "Ein Bett im Kloster": "Krevet u samostanu", "Hinauf auf den Wasserturm": "Gore na vodotoranj", "Beim Trachtenfest": "Na smotri folklora", "Scharf, schärfer, Fiš-Paprikaš": "Ljuto, ljuće, fiš-paprikaš", "Bei den weißen Pferden": "Kod bijelih konja", "Im Haus der Märchen": "U Kući bajki", "Zu Gast bei einer slawonischen Familie": "U gostima kod slavonske obitelji", "Im Schloss der Grafen": "U dvorcu grofova", "Käse aus der Bilogora": "Sir s Bilogore", "Ein Engel für unterwegs": "Anđeo za put", "Die Kanone am Mittag": "Top u podne", "Ein Bier an vier Flüssen": "Pivo na četiri rijeke", "Eintritt in den Nationalpark": "Ulaz u nacionalni park", "Karneval mit den Glöcknern": "Karneval sa zvončarima", "Aushelfen in der Konoba": "Ispomoć u konobi", "In die Arena": "U Arenu", "Zur Tafel von Baška": "Do Bašćanske ploče", "Ein Zimmer bei der Spitzenklöpplerin": "Soba kod čipkarice", "Warten auf den Sonnenuntergang": "Čekanje zalaska sunca", "71 steinerne Köpfe": "71 kamena glava", "Verirrt in der Altstadt": "Lutanje starim gradom", "Picigin am Strand": "Picigin na plaži", "Lavendel gegen Kopfweh": "Lavanda protiv glavobolje", "Auf den Spuren von Marco Polo": "Tragom Marka Pola", "Am Ziel: auf der Stadtmauer": "Na cilju: na zidinama", "Hauptplatz": "Glavni trg", "Weinberg": "Vinograd", "Weinkeller": "Vinski podrum", "Franziskanerkloster": "Franjevački samostan", "Wasserturm": "Vodotoranj", "Festplatz": "Trg", "Gasthaus in der Tvrđa": "Gostionica u Tvrđi", "Lipizzaner-Gestüt": "Ergela lipicanaca", "Märchenhaus": "Kuća bajki", "Bauernhof": "Seosko imanje", "Schloss Pejačević": "Dvorac Pejačević", "Käsestand am Hauptplatz": "Štand sa sirom", "Engelladen": "Trgovina anđela", "Dolac-Markt": "Tržnica Dolac", "Brauereigasthaus": "Pivnica", "Parkeingang": "Ulaz u park", "Karnevalsstand am Korzo": "Štand na Korzu", "Konoba am Hafen": "Konoba u luci", "Fahrradverleih": "Najam bicikala", "Haus der Spitzenklöpplerin": "Kuća čipkarice", "Meeresorgel": "Morske orgulje", "Kathedrale": "Katedrala", "Gassen der Altstadt": "Uličice starog grada", "Strand Bačvice": "Plaža Bačvice", "Lavendelstand": "Štand s lavandom", "Haus des Marco Polo": "Kuća Marka Pola", "Stadtmauer": "Gradske zidine", "Frau am Platz": "Žena na trgu", "Winzer Mato": "Vinar Mato", "Bruder Ivan": "Fra Ivan", "Wärter": "Čuvar", "Tänzerin": "Plesačica", "Kellner Ivan": "Konobar Ivan", "Stallmeister Josip": "Konjušar Josip", "Vorleserin": "Pripovjedačica", "Gastgeberin": "Domaćica", "Museumsführerin": "Vodičica", "Käsehändler": "Sirar", "Händlerin": "Prodavačica", "Marktfrau": "Kumica", "Wirtin": "Gazdarica", "Rangerin": "Čuvarica parka", "Glöckner": "Zvončar", "Gast": "Gost", "Wärterin": "Čuvarica", "Verleiher": "Iznajmljivač", "Spitzenklöpplerin": "Čipkarica", "Spaziergängerin": "Šetačica", "Stadtführer": "Vodič", "Bäuerin": "Seljanka", "Führerin": "Vodičica", "Ankommen": "Dolazak", "Geld": "Novac", "Essen": "Hrana", "Schlafen": "Spavanje", "Verstehen": "Razumijevanje", "Staunen": "Divljenje", "Geschichten": "Priče", "Glück": "Sreća", "Andenken": "Uspomena", "Freunde": "Prijatelji", "Orientierung": "Snalaženje", "Hilfe": "Pomoć", "Gesundheit": "Zdravlje", "Familie": "Obitelj", "Ein Tipp: Arbeit im Weinberg": "Savjet: posao u vinogradu", "Lohn von der Weinlese": "Plaća od berbe", "Jause im Weinkeller": "Užina u podrumu", "Bett im Franziskanerkloster": "Krevet u franjevačkom samostanu", "Blick vom Wasserturm über die Donau": "Pogled s vodotornja na Dunav", "Festbändchen der Vinkovačke jeseni": "Narukvica Vinkovačkih jeseni", "Säckchen scharfer Paprika": "Vrećica ljute paprike", "Hufeisen aus dem Gestüt": "Potkova iz ergele", "Märchenbuch von Ivana Brlić-Mažuranić": "Knjiga bajki Ivane Brlić-Mažuranić", "Schlafplatz am Bauernhof": "Krevet na seoskom imanju", "Eintrittskarte Schloss Pejačević": "Ulaznica za dvorac Pejačević", "Stück Käse aus der Bilogora": "Komad sira s Bilogore", "Kleiner Engel aus Varaždin": "Mali anđeo iz Varaždina", "Licitar-Herz": "Licitarsko srce", "Bierdeckel aus der Brauerei": "Podmetač iz pivovare", "Eintrittskarte Plitvicer Seen": "Ulaznica za Plitvička jezera", "Morčić-Anhänger": "Privjesak morčić", "Trinkgeld": "Napojnica", "Eintrittskarte der Arena": "Ulaznica za Arenu", "Abdruck glagolitischer Buchstaben": "Otisak glagoljice", "Stück Spitze aus Pag": "Komad paške čipke", "Hotelzimmer mit Blick auf den Sonnenuntergang": "Hotelska soba s pogledom na zalazak sunca", "Foto der steinernen Köpfe": "Fotografija kamenih glava", "Ein neuer Bekannter: Marko": "Novi poznanik: Marko", "Salbe aus der Apotheke": "Mast iz ljekarne", "Lavendelsäckchen": "Vrećica lavande", "Postkarte mit Marco Polo": "Razglednica s Markom Polom", "Blick von der Stadtmauer von Dubrovnik": "Pogled sa zidina Dubrovnika"};
@@ -1455,7 +1470,19 @@ Object.assign(INTRO_HR,{"Arbeit am Fluss": "Na obali Dunava ribar krpa mreže. T
 let showDe=false; try{ showDe=localStorage.getItem("hk_de")==="1"; }catch(e){}
 function tx(de){ return showDe?de:(HR[de]||de); }
 function ti(q){ return showDe?q.intro:(INTRO_HR[q.title]||q.intro); }
-function L(hr,de){ return showDe?de:hr; }
+const LDE={};   // merkt sich zu jedem kroatischen Text der Oberfläche den deutschen, fürs Antippen
+function L(hr,de){ if(typeof hr==="string"&&hr!==de) LDE[hr]=de; return showDe?de:hr; }
+function tapAll(){
+  if(showDe||!goal()||!["home","trip","postavke","book","songs","done","avatar"].includes(view)) return;
+  const w=document.createTreeWalker($app,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n=>{ const t=n.nodeValue.trim(); if(!t||!/[a-zčćžšđ]{2}/i.test(t)) return;
+    if(n.parentElement.closest("button,a,input,textarea,.tw,.tws,.word,.trans,.opt,.letter,svg,.de,.dlg,.coachtip")) return;
+    const de=n._de||LDE[t]||"";
+    if(!de&&/[äöüß]|\b(der|die|das|und|ist|du|dein|nicht|für|mit|von|auf)\b/i.test(t)) return;   // deutscher Resttext bleibt, wie er ist
+    const sp=document.createElement("span"); sp.className="tws ui"; if(de) sp.dataset.sd=de;
+    sp.innerHTML=n.nodeValue.split(/(\s+)/).map(p=>/\S/.test(p)&&wClean(p)?`<span class="tw">${esc(p)}</span>`:esc(p)).join("");
+    n.replaceWith(sp); });
+}
 function flagSVG(k){ return k==="at"
   ?`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#ed2939"/><rect y="6.67" width="30" height="6.67" fill="#fff"/></svg>`
   :`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="6.67" fill="#e2483d"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#1d3c8f"/><g transform="translate(11.5,5.5)"><rect width="7" height="8" rx="1" fill="#fff" stroke="#e2483d" stroke-width=".6"/><path d="M0 0h1.75v2H0zM3.5 0h1.75v2H3.5zM1.75 2h1.75v2H1.75zM5.25 2H7v2H5.25zM0 4h1.75v2H0zM3.5 4h1.75v2H3.5zM1.75 6h1.75v2H1.75zM5.25 6H7v2H5.25z" fill="#e2483d"/></g></svg>`; }
@@ -1573,7 +1600,7 @@ function todoHTML(ci){
     head=L("Pečat za ","Stempel für ")+esc(city.name)+L(" je tu. Dalje: "," ist da. Weiter: ")+esc(next.name);
     rows+=`<div class="stampin">${stampHTML(ci,true,true)}</div>`+li(true,L("Pečat u knjižici","Stempel im Büchlein"),esc(city.name));
     rows+=li(have>=need,need+L(" kartica u bronci"," Karten in Bronze"),have+" / "+need);
-    rows+=li(wallet()>=next.price,L("Kupi kartu","Kauf die Fahrkarte")+" ("+esc(byL(next.by))+")",wallet()+" / "+next.price+" €");
+    rows+=li(wallet()>=tPrice(),L("Kupi kartu","Kauf die Fahrkarte")+" ("+esc(byL(next.by))+")",wallet()+" / "+tPrice()+" €");
   } else { head=L(`Svi pečati su tu. ${hn()} dobiva kuću.`,`Alle Stempel sind da. Das Haus gehört ${hn()}.`); rows+=`<div class="stampin">${stampHTML(ci,true,true)}</div>`+li(true,L("25 pečata","25 Stempel"),"Dubrovnik"); }
   return `<section class="panel"><p class="eyebrow">${L("Što sada?","Was jetzt?")}</p><p><b>${head}</b></p><div class="list">${rows}</div></section>`;
 }
@@ -1650,8 +1677,15 @@ document.addEventListener("error",e=>{ const t=e.target; if(t&&t.classList&&t.cl
 /* ---------- Abenteuer: Kroatien-Karte mit Route und Avatar, pro Station eine oder mehrere Szenen, Rucksack ---------- */
 function nextQuest(ci){ return CITIES[ci].quests.find(q=>!S.quests[q.id])||null; }
 function qDone(i){ return !nextQuest(i); }
+/* Wenn Geld fehlt: gleich die passenden Knöpfe anbieten, statt nur zu sagen, was fehlt. */
+function needHelp(){
+  const due=dueCards().length, left=unlearned().length;
+  return (due?`<button class="btn sea" data-act="quiz">${L("Ponovi "+Math.min(due,ROUND_MAX)+" "+kart(Math.min(due,ROUND_MAX))+" i zaradi","Jetzt "+Math.min(due,ROUND_MAX)+" Karten wiederholen und verdienen")}</button>`
+    :left?`<p class="small muted">${L("Danas više ništa ne čeka. Nauči nove riječi, sutra ih ponavljaš za novac.","Heute ist nichts mehr fällig. Lerne neue Wörter, morgen wiederholst du sie für Geld.")}</p><button class="btn sea" data-act="learn" data-n="${PACK}">${L("Nauči nove riječi","Neue Wörter lernen")}</button>`:"")
+    +(hitNow()?`<button class="btn" data-act="songs">${L("Zapjevaj pjesmu: scene su onda jeftinije","Ein Lied singen: Dann werden Szenen billiger")}</button>`:"");
+}
 function missing(q){ return q.req.map(h=>BY_HR[h]).filter(c=>c&&!S.cards[c.id]); }
-function canLeave(){ const next=CITIES[S.city+1]; return !!next&&qDone(S.city)&&cityCount(S.city,2)>=ticketNeed(S.city)&&wallet()>=next.price; }
+function canLeave(){ const next=CITIES[S.city+1]; return !!next&&qDone(S.city)&&cityCount(S.city,2)>=ticketNeed(S.city)&&wallet()>=tPrice(); }
 let tripNote="", Q=null, travelFrom=null;
 function vTrip(){
   const ci=S.city, city=CITIES[ci], next=CITIES[ci+1], qs=city.quests, done=qDone(ci), q=nextQuest(ci)||qs[qs.length-1], qn=qs.indexOf(q)+1;
@@ -1673,7 +1707,7 @@ function vTrip(){
       <p class="small muted"><b>${L("Jesi li znao?","Wusstest du?")}</b> ${esc(L(CITYHR[ci][1],city.fact))}</p>
       ${city.credits?`<p class="small muted">${esc(credL(city.credits))}</p>`:""}
     </section>
-    <section class="panel">
+    <section class="panel" id="szene">
       <div class="row spread"><p class="eyebrow">${L("Što se događa","Das passiert")} · ${qs.length>1?`${L("Scena","Szene")} ${qn}/${qs.length} · `:""}${esc(tx(q.need))}</p></div>
       ${done?"":`<div class="scene small">${bgSVG(q)}<div class="fig me">${myAvatar(questMood(q))}</div><div class="fig npc">${npcFig(q)}</div></div>`}
       <h2>${done?"✓ ":""}${esc(done&&qs.length>1?L("Sve scene su gotove","Alle Szenen geschafft"):tx(q.title))}</h2>
@@ -1685,9 +1719,10 @@ function vTrip(){
       <div class="list">
         <div class="li"><b>${done?"✓":"○"} ${L("Sve scene:","Alle Szenen in")} ${esc(city.name)}</b><span>${qs.filter(k=>S.quests[k.id]).length} / ${qs.length}</span></div>
         <div class="li"><b>${have>=need?"✓":"○"} ${need} ${L("kartica u bronci","Karten in Bronze")}</b><span>${have} / ${need}</span></div>
-        <div class="li"><b>${wallet()>=next.price?"✓":"○"} ${L("Karta","Ticket")} (${esc(byL(next.by))})</b><span>${wallet()} / ${next.price} €</span></div>
+        <div class="li"><b>${wallet()>=tPrice()?"✓":"○"} ${L("Karta","Ticket")} (${esc(byL(next.by))})</b><span>${wallet()} / ${tPrice()} €</span></div>
       </div>
-      <button class="btn ${done?"primary":""}" data-act="buy" ${canLeave()?"":"disabled"}>${L("Kupi kartu","Ticket kaufen")} · ${next.price} €</button>
+      ${done&&wallet()<tPrice()?`<p class="small muted">${L("Nedostaje ti "+(tPrice()-wallet())+" €.","Dir fehlen "+(tPrice()-wallet())+" €.")}</p>${needHelp()}`:""}
+      <button class="btn ${done?"primary":""}" data-act="buy" ${canLeave()?"":"disabled"}>${L("Kupi kartu","Ticket kaufen")} · ${tPrice()} €</button>
     </section>`:`<section class="panel"><h2>${L("Na cilju ste","Ihr seid am Ziel")}</h2><p class="muted">${L("Od Iloka do Dubrovnika, kroz cijelu zemlju. "+hn()+" dobiva kuću s plavim kapcima. Uskoro: drugi krug po otocima i zaleđu.","Von Ilok bis Dubrovnik, quer durchs ganze Land. Das Haus mit den blauen Fensterläden gehört "+hn()+". Als Nächstes kommt: "+COMING.join(", ")+".")}</p></section>`}
     <section class="panel">
       <h2><img class="ic" src="fig/ic_ruksak.webp" alt="">${L("Ruksak","Rucksack")}</h2>
@@ -1746,7 +1781,8 @@ function vQuest(){
           <div class="li"><b>${poor?"○":"✓"} ${q.pay?L("Besplatno, donosi ","Kostet nichts, bringt ")+q.pay+" €":q.price?L("Stoji ","Kostet ")+qPrice(q)+" €"+(fameOff()?L(" (popust za slavu)"," (Rabatt für deinen Ruf)"):""):L("Besplatno","Kostet nichts")}</b><span>${L("imaš","du hast")} ${wallet()} €</span></div>
         </div>
         ${miss.length?`<p class="small muted">${L("Prvo nauči nove riječi ovog grada. Nedostaju: ","Lerne zuerst die neuen Wörter dieser Stadt. Es fehlen noch: ")}${miss.map(c=>esc(showDe?c.de:c.hr)).join(", ")}.</p>`:""}
-        ${poor?`<p class="small muted">${L("Zaradi novac ponavljanjem kartica.","Verdiene das Geld beim Überprüfen deiner Karten.")}</p>`:""}
+        ${miss.length?`<button class="btn sea" data-act="learn" data-n="${PACK}">${L("Nauči nove riječi","Neue Wörter lernen")}</button>`:""}
+        ${poor?`<p class="small muted">${L("Nedostaje ti "+(qPrice(q)-wallet())+" €. Novac zarađuješ ponavljanjem.","Dir fehlen "+(qPrice(q)-wallet())+" €. Geld verdienst du beim Wiederholen.")}</p>${needHelp()}`:""}
       </section>
       <div class="grow"></div>
       <button class="btn primary" data-act="qstart" ${miss.length||poor?"disabled":""}>${L("Kreni","Los geht's")}</button>`;
@@ -1829,6 +1865,7 @@ function questNext(){
 /* Ruhige Lernrunde: erst ansehen und umdrehen, dann jede Karte einmal kurz prüfen. */
 function startLearn(n){
   const cand=unlearned(); if(!cand.length) return;
+  n=Math.min(n,PACK);
   R={kind:"learn",cards:[],known:[],cand,ci:0,want:n,phase:"pre",pre:null,i:0,flipped:false,queue:[],total:n*2,step:0};
   view="learn"; preNext();
 }
@@ -1864,8 +1901,8 @@ function nextQuestion(){
   const st=S.cards[item.c.id]?S.cards[item.c.id].s:0;
   // Stufe 1: erkennen. Stufe 2: ins Kroatische wählen. Ab Stufe 3: selbst schreiben.
   const quiz=R.kind==="quiz";
-  const type=quiz&&!R.practice&&st>=3?"write":"mc";
-  const dir=quiz&&st>=2?"de2hr":"hr2de";
+  const type=item.x==="write"||(quiz&&!R.practice&&st>=3&&!item.x)?"write":"mc";
+  const dir=item.x?"de2hr":quiz&&st>=2?"de2hr":"hr2de";
   R.q={item,dir,type,opts:type==="mc"?makeOptions(item.c,dir):[],picked:null,typed:""};
   render();
   if(dir==="hr2de") speak(item.c.hr);
@@ -1926,6 +1963,8 @@ function pick(i){
   if(R.kind==="quiz") score(q.item,ok);
   R.queue.shift();
   if(ok) R.step++; else R.queue.push({c,first:false});
+  // Gegenprobe in derselben Runde: erst erkannt, dann andersherum; andersherum gewusst, dann selbst schreiben
+  if(ok&&R.kind==="quiz"&&!R.practice&&q.item.first&&!q.item.x){ R.queue.push({c,first:false,x:q.dir==="hr2de"?"de2hr":"write"}); R.total++; }
   render();
   if(q.dir==="de2hr") speak(c.hr);
 }
@@ -2156,7 +2195,7 @@ function vDone(){
         <div class="list" style="width:100%;text-align:left">${R.cards.map(c=>`<div class="li"><b>${esc(c.hr)}</b><span>${esc(c.de)}</span></div>`).join("")}</div>
         <p class="muted">${R.cards.length?"Am besten überprüfst du sie gleich. Dann sitzen sie bis morgen.":"Hier war nichts Neues für dich dabei. Hol dir gleich die nächsten."}</p>
       </div>
-      ${R.cards.length?`<button class="btn primary" data-act="quiz">Jetzt überprüfen</button>`:unlearned().length?`<button class="btn primary" data-act="learn" data-n="${R.want}">Weitere neue Karten</button>`:""}
+      ${R.cards.length?`<button class="btn primary" data-act="quiz">Jetzt überprüfen</button>`:unlearned().length?`<button class="btn primary" data-act="learn" data-n="${PACK}">Nächstes Päckchen</button>`:""}
       <button class="btn" data-act="home">Zur Übersicht</button>
       <div class="grow"></div>`;
     return;
@@ -2209,7 +2248,7 @@ function endPlace(){
   const L=T.passed, now=Date.now(); let n=0;
   CARDS.forEach(c=>{ if(c.city<L&&c.lvl===1&&!S.cards[c.id]){ S.cards[c.id]={s:3,due:now+Math.floor(Math.random()*10*DAY),last:now}; n++; } });
   const to=Math.min(L,CITIES.length-1);
-  if(to>S.city){ for(let i=0;i<to;i++) CITIES[i].quests.forEach(q=>{ S.quests[q.id]=1; }); S.city=to; S.earned+=10; }
+  if(L>0) S.earned+=10;   // niemand überspringt Städte: bekannte Wörter sind abgehakt, Szenen und Fahrkarten kosten dort die Hälfte
   S.placed={t:now,level:L}; S.adapt=Math.max(S.adapt||0,L>0?0.6:0);
   if(S.goal) S.goal.base=learned().length-S.day.n;
   T.done=true; T.n=n; saveLocal(); pushRemote(); render(); window.scrollTo(0,0);
@@ -2219,7 +2258,7 @@ function vPlace(){
     $app.innerHTML=`
       <header><p class="eyebrow">Hrvatski</p></header>
       <h1>Kannst du schon etwas Kroatisch?</h1>
-      <p class="muted">Ein kurzer Test findet heraus, wo du einsteigst. Er geht Station für Station und hört auf, sobald es zu schwer wird. Was du schon kannst, musst du nicht noch einmal lernen.</p>
+      <p class="muted">Ein kurzer Test findet heraus, wo du einsteigst. Er geht Station für Station, pro Station vier Fragen. Beim zweiten Fehler in einer Station ist er zu Ende. „Weiß ich nicht“ zählt auch als Fehler. Was du schon kannst, musst du nicht noch einmal lernen.</p>
       <section class="panel">
         <p class="muted">Rate bitte nicht. Wenn du ein Wort nicht kennst, tippe auf „Weiß ich nicht“. Sonst startest du zu weit vorne.</p>
         <button class="btn sea" data-act="placestart">Test machen</button>
@@ -2236,7 +2275,7 @@ function vPlace(){
         <div class="big">${L}</div>
         <h2>${L===1?"Station":"Stationen"} schon gekonnt</h2>
         <p class="muted">${L===0?"Du fängst in Ilok ganz von vorne an. Das ist genau richtig."
-          :`Du steigst in ${esc(CITIES[S.city].name)} ein (Station ${S.city+1} von ${CITIES.length}). ${T.n} Karten gelten als bekannt. Sie kommen in den nächsten Tagen noch einmal zum Schreiben; was nicht sitzt, rutscht zurück.`}</p>
+          :`Die Reise beginnt trotzdem in Ilok, damit du nichts von der Geschichte verpasst. In ${L===1?"dieser Stadt":"diesen "+L+" Städten"} bist du aber schnell durch: ${T.n} Karten gelten als bekannt, und Szenen und Fahrkarten kosten dort nur die Hälfte. Sie kommen in den nächsten Tagen noch einmal zum Schreiben; was nicht sitzt, rutscht zurück.`}</p>
         <p class="small muted">${T.asked} Fragen beantwortet. Den Test kannst du später unter „Ziel ändern“ wiederholen.</p>
       </div>
       <button class="btn primary" data-act="placedone">Los geht's</button>
@@ -2255,9 +2294,10 @@ function vPlace(){
     <button class="btn" data-topt="-1">Weiß ich nicht</button>`;
 }
 /* Vorab-Frage bei neuen Karten: Wer das Wort schon kennt, überspringt es. */
+const PACK=5;   // neue Wörter kommen in kleinen Päckchen
 function adaptOn(){ return (S.adapt||0)>=0.2; }
 function preNext(){
-  while(R.cards.length<R.want&&R.ci<R.cand.length&&R.known.length<R.want*3){
+  while(R.cards.length<R.want&&R.ci<R.cand.length&&R.known.length<R.want){
     const c=R.cand[R.ci++];
     if(!(adaptOn()||Math.random()<0.2)){ R.cards.push(c); continue; }
     R.pre={c,opts:makeOptions(c,"hr2de"),picked:null,ok:false}; render(); speak(c.hr); return;
@@ -2279,6 +2319,7 @@ function vPre(){
   $app.innerHTML=`
     ${topBar()}
     <p class="eyebrow">Neue Karte · Kennst du das schon?</p>
+    <p class="small muted" style="margin:0">Päckchen: ${R.cards.length} von ${R.want} neuen Wörtern gefunden. Was du schon kennst, wird übersprungen (höchstens ${R.want}).</p>
     <div class="card" style="min-height:150px">
       <div class="word">${esc(c.hr)}</div>
       ${speakBtn(c.hr)}
@@ -2342,7 +2383,9 @@ function fame(){ return S.fame||0; }
 function rank(){ return RANKS.filter(r=>fame()>=r[0]).pop(); }
 function nextRank(){ return RANKS.find(r=>fame()<r[0])||null; }
 function fameOff(){ return rank()[2]; }
-function qPrice(q){ return q.price?Math.max(0,q.price-fameOff()):0; }
+function knownCity(){ return !!(S.placed&&S.placed.level>S.city); }   // Stadt, deren Wörter man laut Einstufung schon konnte
+function tPrice(){ const n=CITIES[S.city+1]; return n?(knownCity()?Math.ceil(n.price/2):n.price):0; }
+function qPrice(q){ return q.price?Math.max(0,(knownCity()?Math.ceil(q.price/2):q.price)-fameOff()):0; }
 function ownSongs(){ return Object.entries(S.songs||{}).filter(([id,v])=>v&&!v.gone&&!/^hit\d+$/.test(id)).sort((a,b)=>a[1].t-b[1].t).map(([id,v])=>({id,own:true,title:v.title,req:[],lines:v.lines.map(l=>[l,""])})); }
 function findSong(id){ if(/^hit\d+$/.test(id)) return hitSong(+id.slice(3)); return ownSongs().find(x=>x.id===id)||null; }
 function songMissing(sg){ return sg.req.map(h=>BY_HR[h]).filter(c=>c&&!S.cards[c.id]); }
@@ -2520,7 +2563,7 @@ function act(a,b){
   else if(a==="kmode"){ kMode=kMode==="up"?"in":"up"; kNote=""; render(); }
   else if(a==="kin"){ kontoDo("in"); } else if(a==="kup"){ kontoDo("up"); } else if(a==="kreset"){ kontoDo("reset"); } else if(a==="kout"){ kontoDo("out"); }
   else if(a==="postavke"){ view="postavke"; render(); window.scrollTo(0,0); }
-  else if(a==="tourgo"){ S.coach=0; coachI=null; view="home"; render(); window.scrollTo(0,0); }
+  else if(a==="tourgo"){ S.g={}; guideWait=false; coach=null; view="home"; render(); window.scrollTo(0,0); }
   else if(a==="kneu"){ if(confirm("Dieses Gerät abmelden und leeren? Du startest dann ganz von vorne.")) location.href=location.pathname+"?neu"; }
   else if(a==="kwipe1"){ kWipe=true; render(); } else if(a==="kwipe0"){ kWipe=false; render(); }
   else if(a==="kwipe2"){ kWipe=false; const t=Date.now(); S=blank(); S.resetAt=t; R=null; T=null; G=null; avDraft=null; introStep=0; saveLocal(); pushNow(); view="intro"; render(); window.scrollTo(0,0); }
@@ -2540,13 +2583,13 @@ function act(a,b){
   else if(a==="intronext"){ introStep++; if(introStep>6){ S.intro=1; S.tour=2; saveLocal(); pushRemote(); view=goal()?"home":"goal"; goalInfo=null; } render(); window.scrollTo(0,0); }
   else if(a==="introback"){ introStep=Math.max(1,introStep-1); render(); }
   else if(a==="de"){ showDe=!showDe; try{ localStorage.setItem("hk_de",showDe?"1":"0"); }catch(e){} render(); }
-  else if(a==="help"){ S.coach=0; introStep=6; view="intro"; render(); window.scrollTo(0,0); }
+  else if(a==="help"){ S.g={}; guideWait=false; introStep=6; view="intro"; render(); window.scrollTo(0,0); }
   else if(a==="qstart"){ Q.started=true; Q.mistakes=0; Q.coins=0; questTurn(); }
   else if(a==="qturn"){ questNext(); }
   else if(a==="check"){ checkWrite(); }
   else if(a==="buy"){
     const next=CITIES[S.city+1];
-    if(canLeave()){ travelFrom=S.city; S.spent+=next.price; S.city++; saveLocal(); pushRemote(); render(); window.scrollTo(0,0); }
+    if(canLeave()){ travelFrom=S.city; S.spent+=tPrice(); S.city++; saveLocal(); pushRemote(); render(); window.scrollTo(0,0); }
   }
   else if(a==="learn"){ startLearn(+b.dataset.n); }
   else if(a==="quiz"){ startRound(false); }
@@ -2655,7 +2698,7 @@ function vPostavke(){
   const all=avail(), nL=learned().length, g=goal(), total=goalCards(g), m=[0,0,0,0,0];
   CARDS.forEach(c=>{ m[medal(c.id)]++; });
   const H=S.hist||{}, now=Date.now(), td=H[today()]||{n:0,r:0,ok:0};
-  const days=[]; for(let i=6;i>=0;i--){ const t=now-i*DAY, h=H[dayKey(t)]||{n:0,r:0,ok:0}; days.push({l:["Ne","Po","Ut","Sr","Če","Pe","Su"][new Date(t).getDay()],n:h.n,r:h.r}); }
+  const days=[]; for(let i=6;i>=0;i--){ const t=now-i*DAY, h=H[dayKey(t)]||{n:0,r:0,ok:0}; days.push({l:["Ne<small>Abbrechen</small>","Po","Ut","Sr","Če","Pe","Su"][new Date(t).getDay()],n:h.n,r:h.r}); }
   const mx=Math.max(1,...days.map(d=>d.n+d.r));
   let streak=0; for(let i=0;i<400;i++){ const h=H[dayKey(now-i*DAY)]; if(h&&(h.n||h.r)) streak++; else if(i>0) break; }
   let R_=0,OK=0,act=0; Object.values(H).forEach(h=>{ R_+=h.r; OK+=h.ok; if(h.n||h.r) act++; });
@@ -2719,13 +2762,13 @@ function vKonto(){
       <label class="small muted" for="kmail"><span class='tw' data-de='E-Mail'>E-pošta</span></label><input class="answer" id="kmail" type="email" autocomplete="email" autocapitalize="off">
       <label class="small muted" for="kpw"><span class='tw' data-de='Passwort${up?" (mindestens 6 Zeichen)":""}'>Lozinka</span></label><input class="answer" id="kpw" type="password" autocomplete="${up?"new-password":"current-password"}">
       <p class="feedback no" aria-live="polite">${esc(kNote)}</p>
-      <button class="btn sea" data-act="${up?"kup":"kin"}">${up?"Registriraj se":"Prijavi se"}</button>
-      <button class="btn" data-act="kmode">${up?"Već imam račun":"Novi račun"}</button>
-      ${up?"":`<button class="btn" data-act="kreset">Zaboravljena lozinka</button>`}
+      <button class="btn sea" data-act="${up?"kup":"kin"}">${up?"Registriraj se<small>Konto anlegen</small>":"Prijavi se<small>Anmelden</small>"}</button>
+      <button class="btn" data-act="kmode">${up?"Već imam račun<small>Ich habe schon ein Konto</small>":"Novi račun<small>Neues Konto anlegen</small>"}</button>
+      ${up?"":`<button class="btn" data-act="kreset">Zaboravljena lozinka<small>Passwort vergessen</small></button>`}
     </section><section class="panel">
       <p class="eyebrow"><span class='tw' data-de='Neu starten ohne Konto'>Novi početak</span></p>
       <p class="small muted">Meldet dieses Gerät ab und leert es. Du startest wie jemand, der die App zum ersten Mal öffnet. Ein Konto wird dabei nicht gelöscht.</p>
-      <button class="btn" data-act="kneu">Kreni bez računa</button>
+      <button class="btn" data-act="kneu">Kreni bez računa<small>Ganz neu starten</small></button>
     </section>`;
     return;
   }
@@ -2735,17 +2778,17 @@ function vKonto(){
       <p><b>${esc(fbUser.displayName||"")}</b><br><span class="small muted">${esc(fbUser.email||"")}</span></p>
       <p class="small muted">${esc(syncNote)}</p>
       <p class="feedback no" aria-live="polite">${esc(kNote)}</p>
-      <button class="btn" data-act="kout">Odjava</button>
+      <button class="btn" data-act="kout">Odjava<small>Abmelden</small></button>
     </section>
     <section class="panel">
       <p class="eyebrow"><span class='tw' data-de='Alles von vorne'>Sve ispočetka</span></p>
       <p class="small muted">Löscht deinen ganzen Fortschritt: Wörter, Städte, Stempel, Figur. Dein Konto und dein Name bleiben. Das lässt sich nicht rückgängig machen.</p>
-      ${kWipe?`<button class="btn" data-act="kwipe2" style="background:#b3261e;color:#fff">Da, obriši sve</button><button class="btn" data-act="kwipe0">Ne</button>`:`<button class="btn" data-act="kwipe1">Kreni ispočetka</button>`}
+      ${kWipe?`<button class="btn" data-act="kwipe2" style="background:#b3261e;color:#fff">Da, obriši sve<small>Ja, alles löschen</small></button><button class="btn" data-act="kwipe0">Ne<small>Abbrechen</small></button>`:`<button class="btn" data-act="kwipe1">Kreni ispočetka<small>Von vorne anfangen</small></button>`}
     </section>
 <section class="panel">
       <p class="eyebrow"><span class='tw' data-de='Neu starten ohne Konto'>Novi početak</span></p>
       <p class="small muted">Meldet dieses Gerät ab und leert es. Du startest wie jemand, der die App zum ersten Mal öffnet. Ein Konto wird dabei nicht gelöscht.</p>
-      <button class="btn" data-act="kneu">Kreni bez računa</button>
+      <button class="btn" data-act="kneu">Kreni bez računa<small>Ganz neu starten</small></button>
     </section>
     <section class="panel">
       <p class="eyebrow"><span class='tw' data-de='Rangliste'>Ljestvica</span></p>
@@ -2754,7 +2797,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798471003";
+const BUILD="1798629278";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
