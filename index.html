@@ -1368,8 +1368,8 @@ function vHome(){
       <div class="step"><span class="n">1</span><h2>Neue Wörter</h2><img class="ic r" src="fig/ic_karte.webp" alt=""></div>
       ${left===0?`<p class="muted">Du hast alle Karten bis ${esc(city.name)} gelernt.${next?" Neue Wörter gibt es erst in "+esc(next.name)+". Dafür brauchst du das Ticket.":""}</p>`
         :quota>0?`<p class="muted">Für dein Ziel „${g.name}“ ${quota===1?"wartet heute 1 neue Karte":"warten heute "+quota+" neue Karten"} auf dich. Ganz in Ruhe, ohne Zeitdruck.</p>
-          <button class="btn sea" data-act="learn" data-n="${quota}">${Math.min(PACK,quota)} neue ${kk(Math.min(PACK,quota))} lernen</button>
-          ${quota>PACK?`<p class="small muted">In kleinen Päckchen zu je ${PACK}. Ein Päckchen dauert ein paar Minuten, heute sind es ${Math.ceil(quota/PACK)}.</p>`:""}`
+          <button class="btn sea" data-act="learn" data-n="${quota}">${quota} neue ${kk(quota)} lernen</button>
+          <p class="small muted">${L("Dva kruga: prvo pogledaj i okreni sve kartice, zatim ih prođi još jednom i razvrstaj što znaš.","Zwei Runden: erst alle Karten ansehen und umdrehen, dann noch einmal durchgehen und aussortieren, was sitzt.")}</p>`
         :`<p class="muted">Die neuen Wörter für heute sind geschafft.</p>
           <button class="link" data-act="learn" data-n="${Math.min(5,left)}">Trotzdem ${Math.min(5,left)} weitere lernen</button>`}
       ${pc.diffDays<=-2?`<p class="small muted">Du liegst ${-pc.diffDays} Tage hinter deinem Plan. Der Rückstand ist schon auf die restliche Zeit verteilt.</p>`
@@ -1490,11 +1490,13 @@ function ti(q){ return showDe?q.intro:(INTRO_HR[q.title]||q.intro); }
 const LDE={};   // merkt sich zu jedem kroatischen Text der Oberfläche den deutschen, fürs Antippen
 function L(hr,de){ if(typeof hr==="string"&&hr!==de) LDE[hr]=de; return showDe?de:hr; }
 function tapAll(){
-  if(showDe||!goal()||!["home","trip","postavke","book","songs","done","avatar"].includes(view)) return;
+  if(showDe||!goal()) return;
+  const free=["home","trip","postavke","book","songs","done","avatar"].includes(view);   // sonst nur Texte, deren deutsche Fassung bekannt ist
   const w=document.createTreeWalker($app,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n=>{ const t=n.nodeValue.trim(); if(!t||!/[a-zčćžšđ]{2}/i.test(t)) return;
-    if(n.parentElement.closest("button,a,input,textarea,.tw,.tws,.word,.trans,.opt,.letter,svg,.de,.dlg,.coachtip")) return;
-    const de=n._de||LDE[t]||"";
+    if(n.parentElement.closest("button,a,input,textarea,.tw,.tws,.word,.trans,.opt,.letter,svg,.de,.dlg,.coachtip,.gloss,.gap,.face,.sblock,.bin,.rword,.gpanel")) return;
+    const de=n._de||LDE[t]||""; if(!de&&!free) return;
+    if(!de&&n.parentElement.closest(".li span")) return;   // deutsche Spalte in Kartenlisten
     if(!de&&/[äöüß]|\b(der|die|das|und|ist|du|dein|nicht|für|mit|von|auf)\b/i.test(t)) return;   // deutscher Resttext bleibt, wie er ist
     const sp=document.createElement("span"); sp.className="tws ui"; if(de) sp.dataset.sd=de;
     sp.innerHTML=n.nodeValue.split(/(\s+)/).map(p=>/\S/.test(p)&&wClean(p)?`<span class="tw">${esc(p)}</span>`:esc(p)).join("");
@@ -1882,25 +1884,51 @@ function questNext(){
 /* Ruhige Lernrunde: erst ansehen und umdrehen, dann jede Karte einmal kurz prüfen. */
 function startLearn(n){
   const cand=unlearned(); if(!cand.length) return;
-  n=Math.min(n,PACK);
-  R={kind:"learn",cards:[],known:[],cand,ci:0,want:n,phase:"pre",pre:null,i:0,flipped:false,queue:[],total:n*2,step:0};
-  view="learn"; preNext();
+  n=Math.max(1,Math.min(n||PACK,cand.length));
+  R={kind:"learn",cards:cand.slice(0,n),known:[],cand,ci:n,phase:"show",i:0,flipped:false,queue:[],total:n*2,step:0};
+  view="learn"; render(); speak(R.cards[0].hr);
+}
+/* Lernen in zwei Runden, ohne Auswahlfragen: 1. Runde ansehen und umdrehen. 2. Runde noch einmal umdrehen und aussortieren:
+   Was sitzt, ist fertig; was noch nicht sitzt, kommt am Ende der Runde wieder. Die Auswahl aus vier gibt es erst im Quiz. */
+function learnCur(){ return R.phase==="sort"?R.queue[0]:R.cards[R.i]; }
+function learnNext(){
+  if(R.phase==="show"){ R.step++;
+    if(R.i<R.cards.length-1){ R.i++; R.flipped=false; render(); speak(R.cards[R.i].hr); return; }
+    return learnSort(); }
+}
+function learnSort(){
+  if(!R.cards.length) return finish();
+  R.phase="sort"; R.queue=shuffle(R.cards); R.flipped=false; R.step=R.cards.length; R.total=R.cards.length*2; render(); speak(R.queue[0].hr);
+}
+function learnKnow(ok){
+  if(R.phase!=="sort"||!R.flipped) return; const c=R.queue.shift();
+  if(ok) R.step++; else R.queue.push(c);
+  if(!R.queue.length) return finish();
+  R.flipped=false; render(); speak(R.queue[0].hr);
+}
+/* „Kenne ich schon“ in der ersten Runde: Karte gilt als bekannt, wird in zwei Tagen schriftlich geprüft, und eine andere rückt nach. */
+function learnSkip(){
+  if(R.phase!=="show") return; const c=R.cards[R.i], now=Date.now();
+  S.cards[c.id]={s:3,due:now+INTERVAL[3]*DAY,last:now}; R.known.push(c); R.cards.splice(R.i,1); saveLocal();
+  if(R.ci<R.cand.length) R.cards.push(R.cand[R.ci++]); else R.total-=2;
+  if(R.i>=R.cards.length) return learnSort();
+  R.flipped=false; render(); speak(R.cards[R.i].hr);
 }
 function vLearn(){
-  if(R.phase==="check"){ return vQuestion(); }
-  if(R.phase==="pre"){ return vPre(); }
-  const c=R.cards[R.i];
+  const sort=R.phase==="sort", c=learnCur();
   $app.innerHTML=`
     ${topBar()}
-    <p class="eyebrow">Neue Karte ${R.i+1} von ${R.cards.length}</p>
+    <p class="eyebrow">${sort?L(`2. krug · Razvrstaj · još ${R.queue.length}`,`2. Runde · Aussortieren · noch ${R.queue.length}`):L(`1. krug · Pogledaj · ${R.i+1} od ${R.cards.length}`,`1. Runde · Ansehen · ${R.i+1} von ${R.cards.length}`)}</p>
     <div class="card">
       <div class="word">${esc(c.hr)}</div>
       ${speakBtn(c.hr)}
-      ${R.flipped?`<div class="trans">${esc(c.de)}</div>`:`<p class="muted">Was könnte das heißen?</p>`}
+      ${R.flipped?`<div class="trans">${esc(c.de)}</div>`:`<p class="muted">${sort?L("Znaš li još?","Weißt du es noch?"):"Was könnte das heißen?"}</p>`}
     </div>
     ${R.flipped?reportBtn(c):""}
     <div class="grow"></div>
-    ${R.flipped?`<button class="btn sea" data-act="next">Weiter</button>`:`<button class="btn sea" data-act="flip">Umdrehen</button>`}`;
+    ${!R.flipped?`<button class="btn sea" data-act="flip">Umdrehen</button>${sort?"":`<button class="link" data-act="lskip">${L("Već znam","Kenne ich schon")}</button>`}`
+      :sort?`<div class="row" style="gap:10px"><button class="btn" style="flex:1" data-act="lno">${L("Još ne","Noch nicht")}</button><button class="btn sea" style="flex:1" data-act="lyes">${L("Znao sam","Gewusst")}</button></div>`
+      :`<button class="btn sea" data-act="next">Weiter</button><button class="link" data-act="lskip">${L("Već znam","Kenne ich schon")}</button>`}`;
 }
 
 function startQuiz(practice,only){
@@ -2239,7 +2267,7 @@ function vDone(){
         <div class="list" style="width:100%;text-align:left">${R.cards.map(c=>`<div class="li"><b>${esc(c.hr)}</b><span>${esc(c.de)}</span></div>`).join("")}</div>
         <p class="muted">${R.cards.length?"Am besten überprüfst du sie gleich. Dann sitzen sie bis morgen.":"Hier war nichts Neues für dich dabei. Hol dir gleich die nächsten."}</p>
       </div>
-      ${R.cards.length?`<button class="btn primary" data-act="quiz">Jetzt überprüfen</button>`:unlearned().length?`<button class="btn primary" data-act="learn" data-n="${PACK}">Nächstes Päckchen</button>`:""}
+      ${R.cards.length?`<button class="btn primary" data-act="quiz">Jetzt überprüfen</button>`:unlearned().length?`<button class="btn primary" data-act="learn" data-n="${PACK}">Weitere Wörter lernen</button>`:""}
       <button class="btn" data-act="home">Zur Übersicht</button>
       <div class="grow"></div>`;
     return;
@@ -2715,11 +2743,9 @@ function act(a,b){
   else if(a==="practice"){ startRound(true); }
   else if(a==="mode"){ S.mode=b.dataset.mode; saveLocal(); render(); }
   else if(a==="flip"){ R.flipped=true; render(); }
-  else if(a==="next"){
-    R.step++;
-    if(R.i<R.cards.length-1){ R.i++; R.flipped=false; render(); speak(R.cards[R.i].hr); }
-    else { R.phase="check"; R.queue=shuffle(R.cards).map(c=>({c,first:true})); nextQuestion(); }
-  }
+  else if(a==="next"){ learnNext(); }
+  else if(a==="lyes"||a==="lno"){ learnKnow(a==="lyes"); }
+  else if(a==="lskip"){ learnSkip(); }
   else if(a==="qnext"){ nextQuestion(); }
 }
 document.addEventListener("input",e=>{ if(e.target.id==="answer"&&R&&R.q) R.q.typed=e.target.value; });
@@ -2922,7 +2948,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798638489";
+const BUILD="1798638771";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
