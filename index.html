@@ -1370,6 +1370,8 @@ function vHome(){
 
     <section class="panel p1">
       <div class="step"><span class="n">1</span><h2>Neue Wörter</h2><img class="ic r" src="fig/ic_karte.webp" alt=""></div>
+      <p class="small" style="margin:0"><b>${L("Danas naučeno","Heute gelernt")}: ${S.day.n} ${L("od","von")} ${Math.max(pc.target,S.day.n)}</b></p>
+      <div class="pbar"><i style="width:${Math.min(100,Math.round(S.day.n/Math.max(1,pc.target,S.day.n)*100))}%"></i></div>
       ${left===0?`<p class="muted">Du hast alle Karten bis ${esc(city.name)} gelernt.${next?" Neue Wörter gibt es erst in "+esc(next.name)+". Dafür brauchst du das Ticket.":""}</p>`
         :quota>0?`<p class="muted">Für dein Ziel „${g.name}“ ${quota===1?"wartet heute 1 neue Karte":"warten heute "+quota+" neue Karten"} auf dich. Ganz in Ruhe, ohne Zeitdruck.</p>
           <button class="btn sea" data-act="learn" data-n="${quota}">${quota} neue ${kk(quota)} lernen</button>
@@ -1943,6 +1945,7 @@ function vLearn(){
   const sort=R.phase==="sort", c=learnCur();
   $app.innerHTML=`
     ${topBar()}
+    <p class="small muted" style="margin:0">${L("Danas naučeno","Heute gelernt")}: ${S.day.n} · ${L("u ovoj rundi","in dieser Runde")}: ${R.cards.length}</p>
     <p class="eyebrow">${sort?L(`2. krug · Razvrstaj · još ${R.queue.length}`,`2. Runde · Aussortieren · noch ${R.queue.length}`):L(`1. krug · Pogledaj · ${R.i+1} od ${R.cards.length}`,`1. Runde · Ansehen · ${R.i+1} von ${R.cards.length}`)}</p>
     <div class="card">
       <div class="word">${esc(c.hr)}</div>
@@ -2993,7 +2996,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798639519";
+const BUILD="1798639646";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
