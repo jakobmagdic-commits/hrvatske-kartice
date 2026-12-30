@@ -81,6 +81,10 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-o
 .song .gap.now{border-color:var(--sea);background:rgba(0,0,0,.05);letter-spacing:.12em;padding:0 .3em;font-variant-ligatures:none}
 .song .sline.dim{opacity:.45}.song .sline.cur{font-size:1.35rem}
 .lstage{position:relative;margin:6px 0}
+.song .gloss{display:block;font-size:.9rem;font-weight:400;color:var(--muted);margin-top:.35em;line-height:1.35}
+.song .gap.no{color:#c0392b;border-color:transparent;min-width:0}.song .speak{margin-top:6px}
+.tbar{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden;margin:8px 0}.tbar i{display:block;height:100%;background:var(--sea);animation:tbar 10s linear forwards}
+@keyframes tbar{from{width:100%}to{width:0}}
 .lb{position:absolute;width:54px;height:54px;margin-left:-27px;border-radius:50%;border:0;background:var(--sea);color:#fff;font:700 1.4rem/1 inherit;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer;animation:lbob 4s ease-in-out infinite;transition:opacity .25s,background .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lb.used{opacity:0;pointer-events:none}.lb.no{background:#d9534f}.lb.hint{box-shadow:0 0 0 4px #f7c934,0 4px 0 rgba(0,0,0,.18)}
 @keyframes lbob{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-9px)}50%{transform:translate(-6px,8px)}75%{transform:translate(-9px,-5px)}}
@@ -954,7 +958,13 @@ function twHide(){ document.querySelectorAll(".twpop").forEach(x=>x.remove()); d
 /* ---------- Kern: Fortschritt und Wiederholung ---------- */
 const KEY = "kroatisch-karten.v1";
 const DAY = 86400000;
-const INTERVAL = {2:1,3:2,4:4,5:10,6:30,7:90};   // Tage bis zur nächsten Abfrage je Stufe
+/* Wiederholungsmodell, angelehnt an die Lernforschung:
+   1. Abrufen statt Wiederlesen (Testeffekt): jede Wiederholung ist eine Abfrage.
+   2. Vier Stärken eines Wortes in fester Reihenfolge (Laufer & Goldstein 2004): erkennen HR→DE, erkennen DE→HR, erinnern HR→DE, erinnern DE→HR.
+      Diese Leiter wird in kurzen Abständen erklommen (1, 2, 3 Tage), solange das Wort frisch ist.
+   3. Erst wenn das Wort aktiv sitzt, wachsen die Abstände, jeweils etwa aufs Doppelte (7, 14, 30, 60, 120 Tage), wie bei SM-2/Anki, nur vorsichtiger.
+   4. Fehler: in derselben Runde noch einmal bis richtig, zwei Stufen zurück und am nächsten Tag wieder (wiederholtes Neulernen, Rawson & Dunlosky). */
+const INTERVAL = {2:1,3:2,4:3,5:7,6:14,7:30,8:60,9:120}, S_MAX=9;   // Tage bis zur nächsten Abfrage je Stufe
 const ROUND_MAX = 20;
 let S = load();          // {cards:{id:{s,due,last}}, perDay, day:{date,n}}
 let syncNote = "Fortschritt wird auf diesem Gerät gespeichert.";
@@ -1186,8 +1196,8 @@ const MEDAL_NAME=["Neu","Gelernt","Bronze","Silber","Gold"];
 function hist(k,n){ S.hist=S.hist||{}; const d=today(), h=S.hist[d]=S.hist[d]||{n:0,r:0,ok:0}; h[k]+=n==null?1:n; }
 function grade(id,ok){
   const p=S.cards[id]; const now=Date.now(); hist("r"); if(ok) hist("ok");
-  if(ok){ p.s=Math.min(7,p.s+1); p.due=now+INTERVAL[p.s]*DAY-6*3600000; }  // etwas früher fällig, damit es am Folgetag sicher dran ist
-  else { p.s=Math.max(1,p.s-2); p.due=now; }
+  if(ok){ p.s=Math.min(S_MAX,p.s+1); p.due=now+INTERVAL[p.s]*DAY-6*3600000; }  // etwas früher fällig, damit es am Folgetag sicher dran ist
+  else { const young=p.s<=2; p.s=Math.max(1,p.s-2); p.due=young?now:now+DAY-6*3600000; }   // ganz neue Wörter gleich noch einmal, ältere am nächsten Tag
   p.last=now; saveLocal();
 }
 
@@ -1905,7 +1915,7 @@ function vQuiz(){ vQuestion(); }
 /* Vier Abfragearten, nie zwei am selben Tag: Stufe 1 erkennen (HR→DE wählen), 2 andersherum wählen (DE→HR),
    3 auf Deutsch schreiben (HR→DE), 4 auf Kroatisch schreiben (DE→HR); danach wechseln sich die beiden Schreibarten ab. */
 const MODES=[["hr2de","mc","Erkennen"],["de2hr","mc","Andersherum wählen"],["hr2de","write","Auf Deutsch schreiben"],["de2hr","write","Auf Kroatisch schreiben"]];
-function modeIx(st){ return st<=1?0:st===2?1:st===3||st===5?2:3; }
+function modeIx(st){ return st<=1?0:st===2?1:st===3||st===6?2:3; }
 function modeFor(st){ const m=MODES[modeIx(st)]; return {dir:m[0],type:m[1]}; }
 function nextQuestion(){
   const item=R.queue[0];
@@ -2430,8 +2440,37 @@ function startSong(id){
   const sg=findSong(id); if(!sg||songMissing(sg).length) return;
   let gaps=[]; sg.lines.forEach((l,li)=>{ const m=l[0].match(GAP); if(m) gaps.push({li,word:m[1]}); });
   if(!gaps.length) return;
-  if(gaps.length>SONG_GAPS) gaps=shuffle(gaps).slice(0,SONG_GAPS).sort((a,b)=>a.li-b.li);   // lange Lieder: jedes Mal andere Lücken
-  G={sg,gaps,i:0,clean:0,slip:false,done:false,gain:0}; songLetters(); view="song"; render(); window.scrollTo(0,0);
+  G={sg,all:gaps,gaps:[],mode:null,i:0,clean:0,slip:false,done:false,gain:0}; view="song"; render(); window.scrollTo(0,0);
+}
+const fullLine=li=>G.sg.lines[li][0].replace(GAP,"$1");
+const sayDur=t=>Math.max(2200,t.split(/\s+/).length*520+900);
+/* Deutsch unter der Zeile: bei eigenen Texten Wort für Wort aus dem Wörterbuch der App. */
+function glossLine(li){ const l=G.sg.lines[li]; if(l[1]) return esc(l[1]);
+  return fullLine(li).split(/\s+/).map(w=>{ const d=wordDe(w); return d&&d.sure?esc(d.de.split(" / ")[0].replace(/\s*\([^)]*\)/g,"")):"…"; }).join(" · "); }
+function songMode(m){
+  if(!G||G.mode) return; G.mode=m; G.i=0; G.clean=0;
+  if(m==="slova"){ let g=G.all; if(g.length>SONG_GAPS) g=shuffle(g).slice(0,SONG_GAPS).sort((a,b)=>a.li-b.li);   // lange Lieder: jedes Mal andere Zeilen
+    G.gaps=g; songLetters(); render(); }
+  else { let g=G.all.filter((x,k)=>k%2===1); if(!g.length) g=G.all; G.gaps=g; G.li=0; runLine(); }
+  window.scrollTo(0,0);
+}
+/* Spiel 2: Das Lied läuft Zeile für Zeile von selbst. In jeder zweiten Zeile fehlt ein Wort, drei stehen zur Wahl. */
+function runLine(){
+  const me=G; clearTimeout(G.t);
+  if(G.li>=G.sg.lines.length){ endSong(); render(); return; }
+  const g=G.gaps.find(x=>x.li===G.li)||null, full=fullLine(G.li); G.cg=g; G.picked=null;
+  if(g){ const low=x=>x.toLowerCase(), out=[g.word];
+    const pool=shuffle(G.all.map(x=>x.word)).concat(shuffle(learned().map(c=>c.hr).filter(h=>!/[ ?…,]/.test(h))));
+    for(const w of pool){ if(out.length>=3) break; if(!out.some(o=>low(o)===low(w))) out.push(w); }
+    G.opts=shuffle(out); render(); G.t=setTimeout(()=>{ if(G===me&&view==="song") runPick(-1); },10000); }
+  else { render(); speak(full); G.t=setTimeout(()=>{ if(G===me&&view==="song"){ G.li++; runLine(); } },sayDur(full)); }
+}
+function runPick(i){
+  if(!G||G.mode!=="run"||G.done||!G.cg||G.picked!==null) return; const me=G, full=fullLine(G.li);
+  clearTimeout(G.t); G.picked=i; G.ok=G.opts[i]===G.cg.word; G.i++;
+  if(G.ok){ G.clean++; ding(); }
+  render(); speak(full);
+  G.t=setTimeout(()=>{ if(G===me&&view==="song"){ G.li++; runLine(); } },sayDur(full)+(G.ok?0:900));
 }
 /* Bewegter Lückentext: Die Buchstaben des fehlenden Wortes schweben durcheinander, man tippt sie in der richtigen Reihenfolge an. */
 function songLetters(){
@@ -2458,8 +2497,8 @@ function songTap(i){
   if(G.pos<w.length) return;
   G.busy=true; if(gp) gp.classList.add("ok");
   if(!G.slip) G.clean++;
-  ding(); speak(G.sg.lines[g.li][0].replace(GAP,"$1"));
-  setTimeout(()=>{ if(!G||G.gaps[G.i]!==g) return; G.i++; if(G.i>=G.gaps.length) endSong(); else songLetters(); if(view==="song") render(); },650);
+  ding(); speak(fullLine(g.li));
+  setTimeout(()=>{ if(!G||G.gaps[G.i]!==g) return; G.i++; if(G.i>=G.gaps.length) endSong(); else songLetters(); if(view==="song") render(); },Math.min(2600,sayDur(fullLine(g.li))));
 }
 function endSong(){
   const id=G.sg.id, first=!sungN(id), flawless=G.clean===G.gaps.length;
@@ -2471,8 +2510,35 @@ function endSong(){
   rec.n++; S.sung[id]=rec; S.fame=fame()+gain; G.gain=gain; G.done=true; G.before=fame()-gain;
   saveLocal(); pushRemote();
 }
+function vSongPlay(){
+  const sg=G.sg, head=`<div class="top"><button class="x" data-act="songs" aria-label="Zurück">←</button><h2 class="grow">${esc(sg.title)}</h2><span class="chip">★ ${fame()}</span></div>
+    <p class="eyebrow">${sg.own?L("Tvoja pjesma","Dein Lied"):L("Domaća zadaća","Hausübung")+" · "+esc(sg.artist)}</p>`;
+  if(!G.mode){ $app.innerHTML=`${head}
+    <section class="panel"><h2>${L("Kako želiš pjevati?","Wie willst du singen?")}</h2>
+      <button class="btn sea" data-act="smode" data-m="run">${L("Cijela pjesma","Das ganze Lied")}<small>Das Lied läuft, du setzt Wörter ein</small></button>
+      <button class="btn" data-act="smode" data-m="slova">${L("Složi riječ","Wort bauen")}<small>Eine Zeile, du baust das fehlende Wort</small></button>
+    </section>`; return; }
+  const gl=li=>`<span class="gloss">${glossLine(li)}</span>`;
+  if(G.mode==="slova"){ const g=G.gaps[G.i], n=G.let.length, cols=n<=4?Math.max(n,1):n<=8?4:5, rows=Math.ceil(n/cols);
+    $app.innerHTML=`${head}
+    <div class="pbar"><i style="width:${Math.round(G.i/G.gaps.length*100)}%"></i></div>
+    <section class="panel song"><p class="sline cur">${esc(sg.lines[g.li][0]).replace(GAP,()=>`<b class="gap now" id="sgap">${gapText()}</b>`)}${gl(g.li)}</p>${speakBtn(fullLine(g.li))}</section>
+    <p class="eyebrow">${L("Složi riječ: dodirni slova pravim redom","Bau das Wort: Tippe die Buchstaben in der richtigen Reihenfolge")} · ${G.i+1}/${G.gaps.length}</p>
+    <div class="lstage" style="height:${rows*70+12}px">${G.let.map((l,i)=>`<button class="lb ${l.used?"used":""}" data-lb="${i}" style="left:${((i%cols)+.5)/cols*100}%;top:${Math.floor(i/cols)*70+10}px;animation-duration:${l.d}s;animation-delay:-${l.dl}s" aria-label="${esc(l.ch)}">${esc(l.ch)}</button>`).join("")}</div>
+    <p class="feedback" id="sfb" aria-live="polite"></p>`; return; }
+  const li=G.li, g=G.cg, open=g&&G.picked===null;
+  const curHtml=esc(sg.lines[li][0]).replace(GAP,(m,w)=>!g?w:open?`<b class="gap now">&nbsp;</b>`:`<b class="gap ${G.ok?"ok":"no"}">${w}</b>`);
+  $app.innerHTML=`${head}
+    <div class="pbar"><i style="width:${Math.round(li/sg.lines.length*100)}%"></i></div>
+    <section class="panel song run">${[li-2,li-1].filter(k=>k>=0).map(k=>`<p class="sline dim">${esc(fullLine(k))}</p>`).join("")}
+      <p class="sline cur">${curHtml}${gl(li)}</p></section>
+    ${open?`<div class="tbar"><i></i></div><p class="eyebrow">${L("Koja riječ nedostaje?","Welches Wort fehlt?")}</p>
+      <div class="opts">${G.opts.map((o,i)=>`<button class="opt" data-sopt="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>`
+    :g?`<p class="feedback ${G.ok?"ok":"no"}" aria-live="polite">${G.ok?L("Točno!","Richtig!"):G.picked<0?L("Prekasno. Riječ je: ","Zu spät. Das Wort ist: ")+esc(g.word):L("Riječ je: ","Das Wort ist: ")+esc(g.word)}</p>`:`<p class="eyebrow">♪ ${L("Pjesma teče …","Das Lied läuft …")}</p>`}`;
+}
 function vSong(){
-  const sg=G.sg, cur=G.done?null:G.gaps[G.i];
+  if(!G.done) return vSongPlay();
+  const sg=G.sg, cur=null;
   const line=(l,li)=>{ const gi=G.gaps.findIndex(g=>g.li===li), filled=gi<0||gi<G.i||G.done, isCur=cur&&cur.li===li;
     const hr=esc(l[0]).replace(GAP,(m,w)=>filled?`<b class="gap ok">${w}</b>`:isCur?`<b class="gap now" id="sgap">${gapText()}</b>`:`<b class="gap">&nbsp;</b>`);
     return `<p class="sline ${isCur?"cur":cur?"dim":""}">${hr}${showDe&&l[1]?`<span class="de">${esc(l[1])}</span>`:""}</p>`; };
@@ -2590,6 +2656,7 @@ document.addEventListener("click",e=>{
   const ho=e.target.closest("[data-hopt]"); if(ho){ hearPick(+ho.dataset.hopt); return; }
   const qo=e.target.closest("[data-qopt]"); if(qo){ questPick(+qo.dataset.qopt); return; }
   const so=e.target.closest("[data-lb]"); if(so){ songTap(+so.dataset.lb); return; }
+  const ro=e.target.closest("[data-sopt]"); if(ro){ runPick(+ro.dataset.sopt); return; }
   const to=e.target.closest("[data-topt]"); if(to){ placePick(+to.dataset.topt); return; }
   const po=e.target.closest("[data-popt]"); if(po){ prePick(+po.dataset.popt); return; }
   const bo=e.target.closest("[data-bopt]"); if(bo){ move(+bo.dataset.bopt,true); return; }
@@ -2607,7 +2674,8 @@ function act(a,b){
   else if(a==="placedone"){ T=null; view="home"; render(); window.scrollTo(0,0); }
   else if(a==="prenext"){ preNext(); }
   else if(a==="song"){ startSong(b.dataset.id); }
-  else if(a==="songs"||a==="songadd"){ G=null; songFor=a==="songadd"?(b.dataset.for||null):null; view=a; render(); window.scrollTo(0,0); }
+  else if(a==="smode"){ songMode(b.dataset.m); }
+  else if(a==="songs"||a==="songadd"){ if(G) clearTimeout(G.t); G=null; songFor=a==="songadd"?(b.dataset.for||null):null; view=a; render(); window.scrollTo(0,0); }
   else if(a==="songsave"){ saveSong(); }
   else if(a==="konto"){ kNote=""; kMode="in"; view="konto"; render(); window.scrollTo(0,0); if(fbUser) loadRang(); }
   else if(a==="kmode"){ kMode=kMode==="up"?"in":"up"; kNote=""; render(); }
@@ -2659,7 +2727,8 @@ document.addEventListener("change",e=>{
   if(e.target.id==="perDay"){ S.perDay=+e.target.value; saveLocal(); pushRemote(); render(); }
 });
 document.addEventListener("keydown",e=>{
-  if(view==="song"&&G&&!G.done&&e.key.length===1&&!e.metaKey&&!e.ctrlKey){ const k=e.key.toLowerCase(), w=[...G.gaps[G.i].word], want=w[G.pos]&&w[G.pos].toLowerCase();
+  if(view==="song"&&G&&!G.done&&G.mode==="run"){ if(/^[1-3]$/.test(e.key)) runPick(+e.key-1); return; }
+  if(view==="song"&&G&&!G.done&&G.mode==="slova"&&e.key.length===1&&!e.metaKey&&!e.ctrlKey){ const k=e.key.toLowerCase(), w=[...G.gaps[G.i].word], want=w[G.pos]&&w[G.pos].toLowerCase();
     let i=G.let.findIndex(x=>!x.used&&x.ch===k); if(i<0&&want&&plain(want)===k) i=G.let.findIndex(x=>!x.used&&x.ch===want); if(i>=0) songTap(i); return; }
   if(!R) return;
   if(view==="runner"){
@@ -2758,7 +2827,7 @@ function vPostavke(){
   const pc=pace(), due=dueCards().length;
   const row=(a,b)=>`<div class="li"><b>${a}</b><span>${b}</span></div>`;
   const mc=[0,0,0,0]; Object.values(S.cards).forEach(p=>{ mc[modeIx(p.s)]++; });
-  const modes=`<p class="eyebrow">${L("Što slijedi","Was als Nächstes geprüft wird")}</p><div class="list">${[["HR → DE · biraj","Kroatisch → Deutsch, aus 4 wählen"],["DE → HR · biraj","Deutsch → Kroatisch, aus 4 wählen"],["HR → DE · piši","Kroatisch → Deutsch, schreiben"],["DE → HR · piši","Deutsch → Kroatisch, schreiben"]].map((m,i)=>row((i+1)+". "+L(m[0],m[1]),mc[i])).join("")}</div><p class="small muted">Jedes Wort geht durch alle vier Arten, jede an einem anderen Tag: nach 1, 2 und 4 Tagen, dann in immer größeren Abständen.</p>`;
+  const modes=`<p class="eyebrow">${L("Što slijedi","Was als Nächstes geprüft wird")}</p><div class="list">${[["HR → DE · biraj","Kroatisch → Deutsch, aus 4 wählen"],["DE → HR · biraj","Deutsch → Kroatisch, aus 4 wählen"],["HR → DE · piši","Kroatisch → Deutsch, schreiben"],["DE → HR · piši","Deutsch → Kroatisch, schreiben"]].map((m,i)=>row((i+1)+". "+L(m[0],m[1]),mc[i])).join("")}</div><p class="small muted">Jedes Wort geht durch alle vier Arten, jede an einem anderen Tag (nach 1, 2 und 3 Tagen). Sitzt es dann, verdoppeln sich die Abstände: 7, 14, 30, 60, 120 Tage. Bei einem Fehler geht es zwei Schritte zurück und kommt am nächsten Tag wieder.</p>`;
   const cities=CITIES.slice(0,S.city+1).map((c,i)=>{ const cc=cityCards(i).length, le=cityCount(i,1), br=cityCount(i,2); return `<div class="pcity"><b>${esc(c.name)}</b><span>${le} / ${cc}</span><i><u style="width:${cc?Math.round(le/cc*100):0}%"></u><u class="b" style="width:${cc?Math.round(br/cc*100):0}%"></u></i></div>`; }).join("");
   $app.innerHTML=`<div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">${L("Postavke","Einstellungen")}</h2></div>
     <section class="panel">
@@ -2853,7 +2922,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798636448";
+const BUILD="1798638489";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
