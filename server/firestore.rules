@@ -2,8 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Lernstand: nur das eigene Konto liest und schreibt
+    // Admin: Das Konto mit dieser UID darf zusätzlich den Lernstand aller lesen (Admin-Übersicht in der App, Link …/?admin).
+    // Die fertigen Regeln mit der richtigen UID zeigt die Admin-Seite der App an.
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == 'HIER_ADMIN_UID');
+      allow write: if request.auth != null && request.auth.uid == uid;
     }
     // Rangliste: Angemeldete lesen alles, jeder schreibt nur die eigene Zeile
     match /rang/{uid} {

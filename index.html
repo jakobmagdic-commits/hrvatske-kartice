@@ -1332,7 +1332,7 @@ function render(){
   else if(goal()&&view==="home"&&placeNeeded()){ T=null; view="place"; }
   else if(goal()&&view==="home"&&S.tour!==2){ view="intro"; introStep=1; }   // wer die Geschichte noch nie gesehen hat, bekommt sie einmal
   if(view==="trip"&&!S.av) view="avatar";   // vor dem Abenteuer sucht man sich seine Figur aus   // ohne Jahresziel geht es nicht los
-  ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,event:vEvent,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
+  ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,event:vEvent,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,admin:vAdmin,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
   hrUI();
   tapAll();
   langEverywhere();
@@ -1493,7 +1493,7 @@ const UISENT=[
  [/^Du hast (\d+) Fame\. (?:Jede Szene kostet dich (\d+) € weniger\.|Ab 10 Fame kosten dich die Szenen weniger\.) ?(?:Noch (\d+) bis „(.+?)“\.)?$/,(m,f,o,n,r)=>"Imaš "+f+" bodova slave. "+(o?"Svaka scena te stoji "+o+" € manje.":"Od 10 bodova scene te stoje manje.")+(n?" Još "+n+" do „"+(UI[r]||r)+"“.":"")]];
 function uiPart(t){ if(UI[t]) return UI[t]; for(const [rx,f] of UIRX){ if(rx.test(t)) return t.replace(rx,f); } return t; }
 function hrUI(){
-  if(showDe||view==="quest"||view==="song"||view==="konto"||view==="intro"||(view==="avatar"&&!goal())||(view==="place"&&!T)) return;   // Zielwahl und Test-Einstieg bleiben deutsch: da kann man noch kein Kroatisch
+  if(showDe||view==="quest"||view==="song"||view==="konto"||view==="admin"||view==="intro"||(view==="avatar"&&!goal())||(view==="place"&&!T)) return;   // Zielwahl und Test-Einstieg bleiben deutsch: da kann man noch kein Kroatisch
   const w=document.createTreeWalker($app,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n=>{ const raw=n.nodeValue, t=raw.trim(); if(!t||t.length>400) return;
     if(n.parentElement.closest(".word,.trans,.opt,.li,.list,.say,input,.bub,.sline,.ov")) return;   // Karteninhalte nie anfassen
@@ -1511,7 +1511,7 @@ function ti(q){ return showDe?q.intro:(INTRO_HR[q.title]||q.intro); }
 const LDE={};   // merkt sich zu jedem kroatischen Text der Oberfläche den deutschen, fürs Antippen
 function L(hr,de){ if(typeof hr==="string"&&hr!==de) LDE[hr]=de; return showDe?de:hr; }
 function tapAll(){
-  if(showDe||!goal()) return;
+  if(showDe||!goal()||view==="admin") return;
   const free=["home","trip","postavke","book","songs","done","avatar"].includes(view);   // sonst nur Texte, deren deutsche Fassung bekannt ist
   const w=document.createTreeWalker($app,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n=>{ const t=n.nodeValue.trim(); if(!t||!/[a-zčćžšđ]{2}/i.test(t)) return;
@@ -2914,6 +2914,8 @@ function act(a,b){
   else if(a==="evnext"){ evNext(); }
   else if(a==="songs"||a==="songadd"){ if(G) clearTimeout(G.t); G=null; songFor=a==="songadd"?(b.dataset.for||null):null; view=a; render(); window.scrollTo(0,0); }
   else if(a==="songsave"){ saveSong(); }
+  else if(a==="admin"){ view="admin"; render(); window.scrollTo(0,0); loadAdmin(); }
+  else if(a==="admcopy"){ const t=el("admrules"); if(t){ t.select(); try{ navigator.clipboard.writeText(t.value); }catch(e){ try{ document.execCommand("copy"); }catch(e2){} } b.textContent="Kopiert"; } }
   else if(a==="konto"){ kNote=""; kMode="in"; view="konto"; render(); window.scrollTo(0,0); if(fbUser) loadRang(); }
   else if(a==="kmode"){ kMode=kMode==="up"?"in":"up"; kNote=""; render(); }
   else if(a==="kin"){ kontoDo("in"); } else if(a==="kup"){ kontoDo("up"); } else if(a==="kreset"){ kontoDo("reset"); } else if(a==="kout"){ kontoDo("out"); }
@@ -3036,9 +3038,83 @@ async function fbStart(){
     remoteReady=true; saveLocal(); syncNote="Fortschritt wird in deinem Konto gespeichert.";
     if((view==="goal"||view==="intro"||view==="avatar")&&goal()&&!R) view="home";
     if(view==="place"&&!T&&!placeNeeded()) view="home";
+    if(ADM_URL&&!adm&&goal()){ view="admin"; render(); loadAdmin(); }
     if(["home","goal","konto"].includes(view)) render();
     pushRemote(); if(view==="konto") loadRang();
   }catch(e){ syncNote="Der Server ist gerade nicht erreichbar. Der Fortschritt bleibt auf diesem Gerät."; if(view==="home"||view==="konto") render(); }
+}
+/* ---------- Admin-Übersicht: nur über den Link …/?admin. Was sie zeigt, entscheidet der Server:
+   Ohne Sonderregel gibt es nur die Zeilen der Rangliste. Den Lernstand der anderen gibt Firestore nur an das Konto heraus, das in den Regeln als Admin eingetragen ist. */
+const ADM_URL=/[?&#]admin\b/.test(location.search+location.hash);
+if(ADM_URL){ try{ localStorage.setItem("hrvatski_adm","1"); }catch(e){} }
+function admFlag(){ try{ return localStorage.getItem("hrvatski_adm")==="1"; }catch(e){ return false; } }
+let adm=null;
+function admStats(st){
+  const H=st.hist||{}, now=Date.now(), td=H[today()]||{n:0,r:0,ok:0};
+  let streak=0; for(let i=0;i<400;i++){ const h=H[dayKey(now-i*DAY)]; if(h&&(h.n||h.r)) streak++; else if(i>0) break; }
+  let week=0; for(let i=0;i<7;i++){ const h=H[dayKey(now-i*DAY)]; if(h&&(h.n||h.r)) week++; }
+  let act=0,rev=0,ok=0; Object.values(H).forEach(h=>{ if(h.n||h.r) act++; rev+=h.r||0; ok+=h.ok||0; });
+  const k=st.eco===2?1:.1, cs=Object.values(st.cards||{});
+  return {n:td.n||0,r:td.r||0,streak,week,act,pct:rev?Math.round(ok/rev*100):null,learned:cs.length,bronze:cs.filter(c=>c.s>=3).length,gold:cs.filter(c=>c.s>=6).length,
+    city:st.city||0,money:Math.max(0,r2(((st.earned||0)-(st.spent||0))*k)),fame:st.fame||0,scenes:Object.keys(st.quests||{}).length,me:st.me||""};
+}
+async function loadAdmin(){
+  if(!fbUser||!fbDb) return; adm={rows:null,full:false};
+  const by={};
+  try{ const q=await fbDb.collection("rang").limit(300).get(); q.docs.forEach(d=>{ const x=d.data(); by[d.id]={id:d.id,name:x.name,t:x.t||0,learned:x.learned||0,gold:x.gold||0,city:x.city||0,fame:x.fame||0}; }); }catch(e){}
+  try{ const q=await fbDb.collection("users").get(); adm.full=true;
+    q.docs.forEach(d=>{ const x=d.data(); let st=null; try{ st=JSON.parse(x.json); }catch(e){} if(!st) return;
+      const a=admStats(st), r=by[d.id]=by[d.id]||{id:d.id,name:a.me||"?",t:0}; r.t=Math.max(r.t||0,x.t||0); r.s=a; if(!r.name||r.name==="?") r.name=a.me||"?"; });
+  }catch(e){ adm.full=false; }
+  adm.rows=Object.values(by).sort((a,b)=>(b.t||0)-(a.t||0)); if(view==="admin") render();
+}
+function admAgo(t){ if(!t) return "nie"; const d=Math.floor((Date.now()-t)/DAY), dt=new Date(t), hm=String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0");
+  return dayKey(t)===today()?"heute "+hm:dayKey(t)===dayKey(Date.now()-DAY)?"gestern "+hm:"vor "+Math.max(2,d)+" Tagen"; }
+function admRules(uid){ return `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == '${uid}');
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /rang/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','learned','fame','city','gold','t'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 24
+        && request.resource.data.learned is int && request.resource.data.fame is int
+        && request.resource.data.city is int && request.resource.data.gold is int && request.resource.data.t is int;
+    }
+  }
+}`; }
+function vAdmin(){
+  const top=`<div class="top"><button class="x" data-act="konto" aria-label="Zurück">←</button><h2 class="grow">Admin <small class="muted">· Übersicht</small></h2></div>`;
+  if(!fbUser){ $app.innerHTML=top+`<section class="panel"><p class="muted">Melde dich zuerst mit deinem Konto an.</p><button class="btn sea" data-act="konto">Zum Konto</button></section>`; return; }
+  if(!adm||!adm.rows){ $app.innerHTML=top+`<section class="panel"><p class="muted">Lädt …</p></section>`; return; }
+  const me=fbUser.uid, rows=adm.rows, act7=rows.filter(r=>Date.now()-(r.t||0)<7*DAY).length, today_=rows.filter(r=>r.t&&dayKey(r.t)===today()).length;
+  const city=i=>esc((CITIES[i]||CITIES[0]).name);
+  $app.innerHTML=top+`<section class="panel">
+      <p class="eyebrow">Alle Konten</p>
+      <p><b>${rows.length}</b> Konten · <b>${today_}</b> heute aktiv · <b>${act7}</b> in den letzten 7 Tagen</p>
+      <p class="small muted">${adm.full?"Voller Einblick: Lernstand aller Konten.":"Eingeschränkt: Du siehst nur, was in der Rangliste steht. Wie du den vollen Einblick freischaltest, steht unten."}</p>
+      <button class="btn" data-act="admin">Neu laden</button>
+    </section>
+    ${rows.map(r=>{ const a=r.s; return `<section class="panel adm">
+      <p style="margin:0"><b>${esc(r.name||"?")}${r.id===me?" ★":""}</b> <span class="small muted">· zuletzt ${admAgo(r.t)}</span></p>
+      ${a?`<p class="small" style="margin:6px 0 0">Heute: <b>${a.n}</b> neu, <b>${a.r}</b> wiederholt · Serie: <b>${a.streak}</b> ${a.streak===1?"Tag":"Tage"} · letzte 7 Tage: <b>${a.week}</b> aktiv</p>
+      <p class="small" style="margin:4px 0 0">Karten: <b>${a.learned}</b> (Bronze ${a.bronze}, Gold ${a.gold}) · richtig: ${a.pct==null?"–":a.pct+" %"} · Lerntage gesamt: ${a.act}</p>
+      <p class="small" style="margin:4px 0 0">${city(a.city)} (${a.city+1}/25) · Szenen: ${a.scenes} · Geld: ${eur(a.money)} · Fame: ${a.fame}</p>`
+      :`<p class="small" style="margin:6px 0 0">Karten: <b>${r.learned||0}</b> (Gold ${r.gold||0}) · ${city(r.city)} (${(r.city||0)+1}/25) · Fame: ${r.fame||0}</p>`}
+    </section>`; }).join("")}
+    ${adm.full?"":`<section class="panel">
+      <p class="eyebrow">Vollen Einblick freischalten</p>
+      <p class="small muted">Der Lernstand der anderen ist am Server gesperrt. Nur du als Besitzer des Firebase-Projekts kannst ihn für dein Konto öffnen:</p>
+      <ol class="small muted" style="padding-left:20px;margin:6px 0"><li>console.firebase.google.com öffnen, Projekt „hrvatske-kartice".</li><li>Links „Firestore Database", dann oben „Regeln".</li><li>Alles dort löschen und den Text unten einfügen.</li><li>„Veröffentlichen" drücken, dann hier „Neu laden".</li></ol>
+      <textarea id="admrules" readonly rows="8" style="width:100%;font:12px/1.35 monospace;border-radius:10px;border:2px solid var(--line);padding:8px">${esc(admRules(me))}</textarea>
+      <button class="btn sea" data-act="admcopy">Regeln kopieren</button>
+      <p class="small muted">Die Regeln sind dieselben wie bisher, nur darf dein Konto zusätzlich den Lernstand aller lesen. Schreiben kann weiterhin jeder nur den eigenen.</p>
+    </section>`}`;
 }
 async function loadRang(){ if(!fbUser||!fbDb) return;
   try{ const q=await fbDb.collection("rang").orderBy("learned","desc").limit(50).get(); rang=q.docs.map(d=>Object.assign({id:d.id},d.data())); }catch(e){ rang=[]; }
@@ -3137,6 +3213,7 @@ function vKonto(){
       <p class="small muted">${esc(syncNote)}</p>
       <p class="feedback no" aria-live="polite">${esc(kNote)}</p>
       <button class="btn" data-act="kout">Odjava<small>Abmelden</small></button>
+      ${admFlag()?`<button class="btn" data-act="admin">Admin<small>Fortschritt der anderen</small></button>`:""}
     </section>
     <section class="panel">
       <p class="eyebrow"><span class='tw' data-de='Alles von vorne'>Sve ispočetka</span></p>
@@ -3151,7 +3228,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798722571";
+const BUILD="1798722930";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
