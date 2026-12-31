@@ -3089,7 +3089,7 @@ async function fbStart(){
     if(snap.exists&&snap.data().json) mergeIn(JSON.parse(snap.data().json));
     if(signupMe){ S.me=signupMe; signupMe=null; }
     localStorage.setItem(UID_KEY,u.uid);
-    remoteDoc={ set:async o=>{ await ref.set({json:JSON.stringify(o),t:Date.now()}); try{ await fbDb.collection("rang").doc(u.uid).set(rangRow()); }catch(e){} } };
+    remoteDoc={ set:async o=>{ await ref.set({json:JSON.stringify(o),t:Date.now()},{merge:true}); try{ await fbDb.collection("rang").doc(u.uid).set(rangRow()); }catch(e){} } };
     remoteReady=true; saveLocal(); syncNote="Fortschritt wird in deinem Konto gespeichert.";
     if((view==="goal"||view==="intro"||view==="avatar")&&goal()&&!R) view="home";
     if(view==="place"&&!T&&!placeNeeded()) view="home";
@@ -3284,7 +3284,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798732023";
+const BUILD="1798733785";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
