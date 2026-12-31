@@ -1105,7 +1105,7 @@ async function startDo(){
   }
   if(fbAuth&&!fbUser&&(mail||pw)){
     kBusy=true; meNote="";
-    try{ signupMe=n; const c=await fbAuth.createUserWithEmailAndPassword(mail,pw); await c.user.updateProfile({displayName:n}); fbUser=fbAuth.currentUser; }
+    try{ signupMe=n; const c=await fbAuth.createUserWithEmailAndPassword(mail,pw); await c.user.updateProfile({displayName:n}); try{ await c.user.sendEmailVerification(); }catch(e){} fbUser=fbAuth.currentUser; }
     catch(e){ signupMe=null; kBusy=false; meNote=FB_ERR[e.code]||"Das hat nicht geklappt. Versuch es noch einmal."; render(); return; }
     kBusy=false;
   }
@@ -1343,6 +1343,32 @@ let view="home", R=null;   // R = laufende Runde
 
 /* Ohne Konto kein Zutritt: Wer nicht angemeldet ist, landet bei Anmeldung oder Registrierung. Ohne Netz kommt nur hinein, wer auf diesem Gerät schon angemeldet war. */
 let authKnown=false, fbTried=false, gateSent=false;
+/* E-Mail-Bestätigung: Neue Konten kommen erst hinein, wenn der Link aus der Bestätigungs-Mail angeklickt wurde. Konten von vor der Einführung sind ausgenommen. */
+const VERIFY_FROM=1798725637021;
+let vNote="", vBusy=false;
+function needVerify(){ if(!fbUser||fbUser.emailVerified) return false; const c=Date.parse((fbUser.metadata&&fbUser.metadata.creationTime)||""); return !(c<VERIFY_FROM); }
+async function verifyDo(what,quiet){
+  if(!fbUser||vBusy) return; vBusy=true; if(!quiet) vNote="";
+  try{
+    if(what==="send"){ await fbUser.sendEmailVerification(); vNote="Die Mail ist noch einmal unterwegs. Schau auch im Spam-Ordner nach."; }
+    else{ await fbUser.reload(); fbUser=fbAuth.currentUser;
+      if(fbUser&&fbUser.emailVerified){ vBusy=false; vNote=""; try{ await fbUser.getIdToken(true); }catch(e){} view="home"; render(); fbStart(); return; }
+      if(!quiet) vNote="Noch nicht bestätigt. Öffne die Mail und tippe auf den Link darin, dann komm hierher zurück."; }
+  }catch(e){ if(!quiet) vNote=e&&e.code==="auth/too-many-requests"?"Zu viele Versuche. Warte ein paar Minuten.":"Das hat nicht geklappt. Hast du Internet?"; }
+  vBusy=false; if(view==="verify") render();
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&view==="verify") verifyDo("check",true); });
+function vVerify(){
+  $app.innerHTML=`<header class="start"><img class="logo" src="icon-192.png" alt=""><h1>Hrvatski</h1></header>
+    <section class="panel"><p class="eyebrow">Potvrdi e-poštu · E-Mail bestätigen</p>
+      <p>Wir haben eine Mail an <b>${esc(fbUser.email||"")}</b> geschickt. Tippe auf den Link darin, dann geht es los.</p>
+      <p class="small muted">Keine Mail da? Schau im Spam-Ordner nach. Der Absender ist „noreply@hrvatske-kartice.firebaseapp.com".</p>
+      <p class="feedback no" aria-live="polite">${esc(vNote)}</p></section>
+    <div class="grow"></div>
+    <button class="btn primary" data-act="vcheck">Potvrdio sam<small>Ich habe bestätigt</small></button>
+    <button class="btn" data-act="vsend">Pošalji ponovno<small>Mail noch einmal senden</small></button>
+    <button class="link" data-act="kout">Falsche Adresse? Abmelden</button>`;
+}
 function gate(){
   if(!fbTried||fbUser||(window.claude&&window.claude.use)) return false;
   if(!fbAuth){ try{ return !localStorage.getItem(UID_KEY); }catch(e){ return true; } }
@@ -1350,12 +1376,14 @@ function gate(){
 }
 function render(){
   rollDay();
+  if(needVerify()){ R=null; Q=null; G=null; E=null; view="verify"; }
+  else if(view==="verify") view="home";
   if(gate()&&S.me&&view!=="konto"){ R=null; Q=null; G=null; E=null; if(!gateSent){ gateSent=true; kMode="up"; kNote=""; } view="konto"; }
   if(!goal()&&view==="home") view=S.intro?"goal":"intro";
   else if(goal()&&view==="home"&&placeNeeded()){ T=null; view="place"; }
   else if(goal()&&view==="home"&&S.tour!==2){ view="intro"; introStep=1; }   // wer die Geschichte noch nie gesehen hat, bekommt sie einmal
   if(view==="trip"&&!S.av) view="avatar";   // vor dem Abenteuer sucht man sich seine Figur aus   // ohne Jahresziel geht es nicht los
-  ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,event:vEvent,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,admin:vAdmin,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
+  ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,event:vEvent,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,verify:vVerify,admin:vAdmin,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
   hrUI();
   tapAll();
   langEverywhere();
@@ -1516,7 +1544,7 @@ const UISENT=[
  [/^Du hast (\d+) Fame\. (?:Jede Szene kostet dich (\d+) € weniger\.|Ab 10 Fame kosten dich die Szenen weniger\.) ?(?:Noch (\d+) bis „(.+?)“\.)?$/,(m,f,o,n,r)=>"Imaš "+f+" bodova slave. "+(o?"Svaka scena te stoji "+o+" € manje.":"Od 10 bodova scene te stoje manje.")+(n?" Još "+n+" do „"+(UI[r]||r)+"“.":"")]];
 function uiPart(t){ if(UI[t]) return UI[t]; for(const [rx,f] of UIRX){ if(rx.test(t)) return t.replace(rx,f); } return t; }
 function hrUI(){
-  if(showDe||view==="quest"||view==="song"||view==="konto"||view==="admin"||view==="intro"||(view==="avatar"&&!goal())||(view==="place"&&!T)) return;   // Zielwahl und Test-Einstieg bleiben deutsch: da kann man noch kein Kroatisch
+  if(showDe||view==="quest"||view==="song"||view==="konto"||view==="admin"||view==="verify"||view==="intro"||(view==="avatar"&&!goal())||(view==="place"&&!T)) return;   // Zielwahl und Test-Einstieg bleiben deutsch: da kann man noch kein Kroatisch
   const w=document.createTreeWalker($app,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n=>{ const raw=n.nodeValue, t=raw.trim(); if(!t||t.length>400) return;
     if(n.parentElement.closest(".word,.trans,.opt,.li,.list,.say,input,.bub,.sline,.ov")) return;   // Karteninhalte nie anfassen
@@ -1534,7 +1562,7 @@ function ti(q){ return showDe?q.intro:(INTRO_HR[q.title]||q.intro); }
 const LDE={};   // merkt sich zu jedem kroatischen Text der Oberfläche den deutschen, fürs Antippen
 function L(hr,de){ if(typeof hr==="string"&&hr!==de) LDE[hr]=de; return showDe?de:hr; }
 function tapAll(){
-  if(showDe||!goal()||view==="admin") return;
+  if(showDe||!goal()||view==="admin"||view==="verify") return;
   const free=["home","trip","postavke","book","songs","done","avatar"].includes(view);   // sonst nur Texte, deren deutsche Fassung bekannt ist
   const w=document.createTreeWalker($app,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n=>{ const t=n.nodeValue.trim(); if(!t||!/[a-zčćžšđ]{2}/i.test(t)) return;
@@ -2937,6 +2965,8 @@ function act(a,b){
   else if(a==="evnext"){ evNext(); }
   else if(a==="songs"||a==="songadd"){ if(G) clearTimeout(G.t); G=null; songFor=a==="songadd"?(b.dataset.for||null):null; view=a; render(); window.scrollTo(0,0); }
   else if(a==="songsave"){ saveSong(); }
+  else if(a==="vcheck"){ verifyDo("check"); }
+  else if(a==="vsend"){ verifyDo("send"); }
   else if(a==="admin"){ view="admin"; render(); window.scrollTo(0,0); loadAdmin(); }
   else if(a==="admcopy"){ const t=el("admrules"); if(t){ t.select(); try{ navigator.clipboard.writeText(t.value); }catch(e){ try{ document.execCommand("copy"); }catch(e2){} } b.textContent="Kopiert"; } }
   else if(a==="konto"){ kNote=""; kMode="in"; view="konto"; render(); window.scrollTo(0,0); if(fbUser) loadRang(); }
@@ -3038,16 +3068,17 @@ function fbInit(){
   try{
     fbTried=true;
     if(!window.firebase||(window.claude&&window.claude.use)){ if(gate()) render(); return; }
-    firebase.initializeApp(FB_CFG); fbAuth=firebase.auth(); fbDb=firebase.firestore();
+    firebase.initializeApp(FB_CFG); fbAuth=firebase.auth(); fbDb=firebase.firestore(); fbAuth.languageCode="de";
     if(view==="goal"||view==="avatar"||(view==="intro"&&!S.me)) render();
     if(/[?&#]neu\b/.test(location.search+location.hash)){   // …/?neu : abmelden, Gerät leeren, ganz von vorne (das alte Konto bleibt unberührt)
       fbAuth.signOut().catch(()=>{}).then(()=>{ try{ localStorage.clear(); }catch(e){} location.replace(location.pathname); }); return; }
-    fbAuth.onAuthStateChanged(u=>{ fbUser=u; authKnown=true; if(u) fbStart(); else { if(S.me&&view!=="konto") render(); remoteDoc=null; remoteReady=false; rang=null; syncNote="Fortschritt wird nur auf diesem Gerät gespeichert. Melde dich an, damit er gesichert ist."; if(view==="home"||view==="konto") render(); } });
+    fbAuth.onAuthStateChanged(u=>{ fbUser=u; authKnown=true; if(u) fbStart(); else { if((S.me&&view!=="konto")||view==="verify") render(); remoteDoc=null; remoteReady=false; rang=null; syncNote="Fortschritt wird nur auf diesem Gerät gespeichert. Melde dich an, damit er gesichert ist."; if(view==="home"||view==="konto") render(); } });
   }catch(e){}
 }
 function rangRow(){ let gold=0; for(const id in S.cards) if(S.cards[id].s>=6) gold++;
   return {name:String((fbUser&&fbUser.displayName)||"?").slice(0,24),learned:Object.keys(S.cards).length,fame:S.fame||0,city:S.city||0,gold,t:Date.now()}; }
 async function fbStart(){
+  if(needVerify()){ render(); return; }   // unbestätigte Konten: nichts laden, nichts speichern, nicht in die Rangliste
   const u=fbUser, ref=fbDb.collection("users").doc(u.uid);
   try{
     const snap=await Promise.race([ref.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),12000))]);
@@ -3150,7 +3181,7 @@ async function kontoDo(what){
   const mail=val("kmail").trim(), pw=val("kpw"), name=val("kname").trim();
   if(kBusy) return; kBusy=true; kNote="";
   try{
-    if(what==="up"){ if(noNew()){ throw {code:"x/closed"}; } if(!name){ throw {code:"x/name"}; } const c=await fbAuth.createUserWithEmailAndPassword(mail,pw); await c.user.updateProfile({displayName:name.slice(0,24)}); fbUser=fbAuth.currentUser; pushRemote(); }
+    if(what==="up"){ if(noNew()){ throw {code:"x/closed"}; } if(!name){ throw {code:"x/name"}; } const c=await fbAuth.createUserWithEmailAndPassword(mail,pw); await c.user.updateProfile({displayName:name.slice(0,24)}); try{ await c.user.sendEmailVerification(); }catch(e){} fbUser=fbAuth.currentUser; pushRemote(); }
     else if(what==="in"){ await fbAuth.signInWithEmailAndPassword(mail,pw); }
     else if(what==="reset"){ if(!mail) throw {code:"auth/invalid-email"}; await fbAuth.sendPasswordResetEmail(mail); kNote="Wenn es zu dieser Adresse ein Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen. Schau auch im Spam nach."; }
     else if(what==="out"){ await pushNow(); await fbAuth.signOut(); }
@@ -3253,7 +3284,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798725319";
+const BUILD="1798725664";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
