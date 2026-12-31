@@ -83,7 +83,7 @@ textarea{width:100%;height:150px;font:12px monospace;border:1px solid var(--line
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=5"></script>
+<script src="data.js?v=6"></script>
 <script src="games.js?v=4"></script>
 <script>
 "use strict";
@@ -107,9 +107,13 @@ const AB=[["א","Alef","stumm (trägt den Vokal)"],["בּ","Bet","b"],["ב","Wet
 const AB_G=5, AB_N=Math.ceil(AB.length/AB_G);
 
 /* ---------- Zustand ---------- */
-function blank(){return{name:"",f:false,o:{nik:true,tr:true},ab:0,c:{},m:0,place:0,sc:{},know:{},ev:null,evSeen:{},ps:{},psDone:{},coins:false,hi:0,pt:0,ts:0,st:{d:0,n:0,r:0,run:0,last:0},earned:0,tot:{r:0,w:0}};}
+function blank(){return{name:"",f:false,o:{nik:true,tr:true},ab:0,c:{},m:0,place:0,sc:{},sd:{},know:{},ev:null,evSeen:{},ps:{},psDone:{},coins:false,hi:0,pt:0,ts:0,st:{d:0,n:0,r:0,run:0,last:0},earned:0,tot:{r:0,w:0}};}
 let S=blank();
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S=Object.assign(blank(),j);}catch(e){}roll();}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S=Object.assign(blank(),j);}catch(e){}mig();roll();}
+function mig(){if(!S.sd)S.sd={};for(const n in S.sc)S.sd[n+"-1"]=1;for(const k of Object.keys(S.know))if(/^\d+:\d+$/.test(k)){const t=KMIG[k];delete S.know[k];if(t)S.know[k.split(":")[0]+"|"+t]=1;}}
+const NSC=p=>1+((p.more||[]).length);
+function scn(p,k){return k>1&&p.more&&p.more[k-2]?Object.assign({},p,p.more[k-2],{k}):Object.assign({},p,{k:1});}
+const scDone=(p,k)=>!!S.sd[p.n+"-"+k];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}push();}
 function roll(){const t=today();if(S.st.d!==t){if(S.st.d&&S.st.last===t-1){}else if(S.st.last!==t-1&&S.st.last!==t)S.st.run=0;S.st.d=t;S.st.n=0;S.st.r=0;S.earned=0;}}
 function active(){S.ts=Date.now();const t=today();if(S.st.last!==t){S.st.run=(S.st.last===t-1?S.st.run:0)+1;S.st.last=t;}}
@@ -206,7 +210,7 @@ A.hi=el=>{S.hi=1;if(el.dataset.v==="place")A.placego();else go("alef");};
 
 function nextHint(){const p=PLACES[S.place];
  if(S.ab<AB_N)return "Zuerst die Buchstaben. Dann lesen wir zusammen.";
- if(!S.sc[p.n])return `In ${esc(p.de)} wartet etwas auf dich. Geh hin.`;
+ if(!S.sc[p.n]){let k=1;while(k<NSC(p)&&scDone(p,k))k++;return k===1?`In ${esc(p.de)} wartet etwas auf dich. Geh hin.`:`In ${esc(p.de)} geht es weiter: ${esc(scn(p,k).title||"")}.`;}
  if(dueIds().length)return "Wiederhole, was fällig ist. Was man nicht übt, verliert man.";
  const nx=PLACES[S.place+1];
  if(nx){const need=PER_STOP*(S.place+1)-learnedN();if(need>0)return `Noch ${need} neue Wörter, dann ziehen wir weiter nach ${esc(nx.de)}.`;if(S.m<nx.cost)return `Für den Weg nach ${esc(nx.de)} fehlt noch Silber. Üben bringt welches.`;return `Wir können aufbrechen nach ${esc(nx.de)}.`;}
@@ -318,7 +322,7 @@ V.trip=()=>{const p=PLACES[S.place],done=!!S.sc[p.n],nx=PLACES[S.place+1];
  <div class="card"><div class="note">Ort ${p.n} · ${esc(p.era)} · ${esc(p.ref)}</div><div>${PN(p)}</div><div class="tr">${esc(p.de)}${bib(p)}</div><img class="photo" loading="lazy" src="${ART}bg${img2(p.n)}.webp${AV}" alt=""><p>${esc(p.about)}</p>
  ${p.verse?`<div class="know"><div class="k">Vers · ${esc(p.verse.ref)}</div>${sent(p.verse.he,p.verse.de)}</div>`:""}
  <p><b>${L("Dein Anliegen")}:</b> ${esc(p.problem)}</p>
- <button class="btn ${done?"sec":""}" data-a="scene">${done?"Noch einmal erleben":"Hingehen · "+esc(p.who)}</button></div>`;
+ </div><div class="card"><h3>${L("Erlebnisse")} · ${[...Array(NSC(p))].filter((_,i)=>scDone(p,i+1)).length}/${NSC(p)}</h3>${[...Array(NSC(p))].map((_,i)=>{const k=i+1,q=scn(p,k),dn=scDone(p,k),open=k===1||scDone(p,k-1)||done;return `<div class="pl ${dn?"done":open?"cur":"lock"}"><div class="n">${dn?"✓":k}</div><div style="flex:1"><b>${esc(k===1?"Ankunft":q.title)}</b><br><span class="note">${esc(q.problem)}</span>${open?`<br><button class="btn sm ${dn?"sec":""}" data-a="scene" data-v="${k}">${dn?"Noch einmal erleben":"Hingehen · "+esc(q.who)}</button>`:""}</div></div>`;}).join("")}</div>`;
  if(nx){const need=PER_STOP*(S.place+1)-learnedN();const ok=done&&need<=0&&S.m>=nx.cost;
   h+=`<div class="card"><h3>Weiter nach ${esc(nx.de)} · ${esc(nx.era)}</h3><p>${done?"✓":"○"} Siegel von ${esc(p.de)}<br>${need<=0?"✓":"○"} ${PER_STOP*(S.place+1)} Wörter gelernt ${need>0?`(noch ${need})`:""}<br>${S.m>=nx.cost?"✓":"○"} Weggeld: ${money(nx.cost)}</p><button class="btn grn" data-a="travel" ${ok?"":"disabled"}>${L("Aufbrechen")}</button></div>`;}
  else if(done)h+=raf("Du bist angekommen. Die ganze Reise liegt in deinem Reisebuch.");
@@ -334,8 +338,8 @@ ${raf("Sobald wir wieder in eine ältere Zeit kommen, wiegt man dein Geld wieder
 
 /* ----- Szene ----- */
 let Q=null;
-A.scene=()=>{const p=PLACES[S.place];Q={p,i:0,miss:0,kind:"scene"};stepPrep();go("scene");};
-function stepPrep(){const t=Q.p.turns[Q.i];if(t&&t.t==="s"){bStart(g(t),t.x);B.done=()=>{Q.miss+=B.miss;};}else B=null;if(t&&t.t==="k")S.know[Q.p.n+":"+Q.i]=1;if(t&&t.t==="p")setTimeout(()=>speak(HE(g(t))),200);}
+A.scene=el=>{const k=+(el&&el.dataset&&el.dataset.v)||1;const p=scn(PLACES[S.place],k);Q={p,i:0,miss:0,kind:"scene"};stepPrep();go("scene");};
+function stepPrep(){const t=Q.p.turns[Q.i];if(t&&t.t==="s"){bStart(g(t),t.x);B.done=()=>{Q.miss+=B.miss;};}else B=null;if(t&&t.t==="k")S.know[Q.p.n+"|"+t.title]=1;if(t&&t.t==="p")setTimeout(()=>speak(HE(g(t))),200);}
 function turnHTML(t,cur){
  if(t.t==="n")return `<p class="nar">${esc(t.de)}</p>`;
  if(t.t==="r")return `<div class="who">${pic("raf",64)}<div>${raf(esc(t.de))}</div></div>`;
@@ -345,14 +349,15 @@ function turnHTML(t,cur){
  return "";}
 V.scene=()=>{const p=Q.p,ts=p.turns;if(Q.i>=ts.length)return sceneEnd();
  const t=ts[Q.i],wait=t.t==="s"&&B&&B.k<B.gp.length;
- return `<div class="top">${back("trip","Abbrechen")}<span class="note">${esc(p.de)} · ${esc(p.era)}</span></div><div class="bar"><i style="width:${Q.i/ts.length*100}%"></i></div>${stage(p,curSp())}
+ return `<div class="top">${back("trip","Abbrechen")}<span class="note">${esc(p.de)}${p.k>1?" · "+esc(p.title):""}</span></div><div class="bar"><i style="width:${Q.i/ts.length*100}%"></i></div>${stage(p,curSp())}
  <div class="log">${ts.slice(Math.max(0,Q.i-3),Q.i).map(x=>turnHTML(x,false)).join("")}${turnHTML(t,true)}</div>
  ${wait?"":`<button class="btn" data-a="snext">${L("Weiter")}</button>`}`;};
 A.showde=()=>{const e=document.getElementById("tde");if(e)e.style.display="block";};
 A.snext=()=>{Q.i++;stepPrep();render();};
 function sceneEnd(){const p=Q.p;if(!Q.quiz){Q.quiz=true;Q.qi=0;Q.qr=0;}
  if(Q.qi<p.quiz.length){const q=p.quiz[Q.qi];Q.lock=false;return `<h2>${L("Was hast du mitgenommen?")}</h2><div class="bar"><i style="width:${Q.qi/p.quiz.length*100}%"></i></div><div class="card"><b>${esc(q.q)}</b></div><div class="opts">${q.a.map((a,i)=>`<button data-a="kpick" data-i="${i}">${esc(a)}</button>`).join("")}</div>`;}
- const first=!S.sc[p.n];if(first){S.sc[p.n]=1;earn(10+Q.qr*5);}active();
+ const P=PLACES.find(x=>x.n===p.n),newSc=!S.sd[p.n+"-"+p.k];S.sd[p.n+"-"+p.k]=1;const all=[...Array(NSC(P))].every((_,i)=>scDone(P,i+1));const first=all&&!S.sc[p.n];if(first){S.sc[p.n]=1;earn(10+Q.qr*5);}else if(newSc)earn(5+Q.qr*3);active();
+ if(!first&&!(all&&S.sc[p.n]&&p.k===NSC(P)))return `<h1>${esc(p.k===1?"Angekommen":p.title)}</h1><div class="card"><p>Fehler beim Sprechen: ${Q.miss}</p><p>Wissensfragen: ${Q.qr} von ${p.quiz.length}</p>${newSc?`<p>Dazu bekommen: <b>${money(5+Q.qr*3)}</b></p>`:""}<p>${L("Erlebnisse")} in ${esc(p.de)}: ${[...Array(NSC(P))].filter((_,i)=>scDone(P,i+1)).length} von ${NSC(P)}${S.sc[p.n]?"":" · das Siegel gibt es nach dem letzten"}</p></div>${raf(Q.miss<=2?"Du hast es selbst geschafft. Darum geht es.":"Es war holprig, aber du hast es selbst gesagt. Beim nächsten Mal geht es leichter.")}<button class="btn" data-a="go" data-v="trip">Weiter</button>`;
  return `<h1>Siegel von ${esc(p.de)}</h1><div style="text-align:center;margin:14px"><span class="seal" style="width:90px;height:90px;font-size:15px"><span class="he" style="font-size:1.6em">${esc(hv(p.he))}</span></span></div>
  <div class="card"><p>Fehler beim Sprechen: ${Q.miss}</p><p>Wissensfragen: ${Q.qr} von ${p.quiz.length}</p>${first?`<p>Dazu bekommen: <b>${money(10+Q.qr*5)}</b></p>`:""}</div>
  ${raf(Q.miss<=2?"Du hast es selbst geschafft. Darum geht es.":"Es war holprig, aber du hast es selbst gesagt. Beim nächsten Mal geht es leichter.")}<button class="btn" data-a="go" data-v="trip">Weiter</button>`;}
@@ -377,8 +382,8 @@ A.evnext=()=>{if(B&&E.i>=0)E.miss+=B.miss;E.i++;const s=E.e.steps[E.i];if(s){bSt
 V.book=()=>{let h=`${back()}<h1>${L("Reisebuch")}</h1><div>${PLACES.map(p=>`<span class="seal ${S.sc[p.n]?"":"off"}">${p.n}</span>`).join("")}</div>`;
  const ks=Object.keys(S.know);if(!ks.length)return h+raf("Noch leer. Was du unterwegs erfährst, steht dann hier.");
  if(Object.keys(S.sc).length)h+=`<button class="btn sec" data-a="bookq">${L("Wissen wiederholen")}</button>`;
- PLACES.forEach(p=>{const mine=p.turns.map((t,i)=>({t,i})).filter(x=>x.t.t==="k"&&S.know[p.n+":"+x.i]);if(!mine.length)return;Q=Q||{};h+=`<h2>${esc(p.de)} <span class="note">${esc(p.era)}</span></h2>`+mine.map(x=>turnHTML(x.t,false)).join("");});return h;};
-A.bookq=()=>{const qs=[];PLACES.forEach(p=>{if(S.sc[p.n])p.quiz.forEach(q=>qs.push(q));});Q={kind:"book",qs:shuffle(qs).slice(0,5),qi:0,qr:0};go("bookq");};
+ PLACES.forEach(p=>{const mine=[p].concat(p.more||[]).flatMap(sc=>sc.turns).map((t,i)=>({t,i})).filter(x=>x.t.t==="k"&&S.know[p.n+"|"+x.t.title]);if(!mine.length)return;Q=Q||{};h+=`<h2>${esc(p.de)} <span class="note">${esc(p.era)}</span></h2>`+mine.map(x=>turnHTML(x.t,false)).join("");});return h;};
+A.bookq=()=>{const qs=[];PLACES.forEach(p=>{[p].concat(p.more||[]).forEach((sc,i)=>{if(S.sd[p.n+"-"+(i+1)]||S.sc[p.n])sc.quiz.forEach(q=>qs.push(q));});});Q={kind:"book",qs:shuffle(qs).slice(0,5),qi:0,qr:0};go("bookq");};
 V.bookq=()=>{if(Q.qi>=Q.qs.length){if(!Q.paid){Q.paid=true;earn(Q.qr*2);active();}return `<h1>Wissen</h1><div class="card"><p>${Q.qr} von ${Q.qs.length} richtig.</p></div><button class="btn" data-a="go" data-v="book">Weiter</button>`;}
  const q=Q.qs[Q.qi];Q.lock=false;return `${back("book")}<div class="bar"><i style="width:${Q.qi/Q.qs.length*100}%"></i></div><div class="card"><b>${esc(q.q)}</b></div><div class="opts">${q.a.map((a,i)=>`<button data-a="kpick" data-i="${i}">${esc(a)}</button>`).join("")}</div>`;};
 
@@ -465,7 +470,7 @@ async function fbStart(){if(needVerify()){render();return;}const u=fbUser,ref=fb
   let last=null,rem=null;try{last=localStorage.getItem(UID_KEY);}catch(e){}
   try{const d=snap.exists&&snap.data().ivrit;if(d)rem=JSON.parse(d);}catch(e){}
   if(last&&last!==u.uid){const keep={name:S.name,f:S.f};S=rem?Object.assign(blank(),rem):Object.assign(blank(),keep);}
-  else if(rem&&((rem.ts||0)>(S.ts||0)||!prog(S)))S=Object.assign(blank(),rem);
+  else if(rem&&((rem.ts||0)>(S.ts||0)||!prog(S))){S=Object.assign(blank(),rem);mig();}
   if(!S.name)S.name=(u.displayName||"Gast").slice(0,20);
   try{localStorage.setItem(UID_KEY,u.uid);}catch(e){}
   remoteOK=true;syncNote="Dein Stand wird in deinem Konto gespeichert.";if(kBusy||view==="verify"||(view==="konto"&&kGate)){kGate=false;view="home";}kBusy=false;render();
