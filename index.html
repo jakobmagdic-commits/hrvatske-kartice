@@ -2680,7 +2680,7 @@ function vSongPlay(){
   $app.innerHTML=`${head}
     <div class="pbar"><i style="width:${Math.round(li/sg.lines.length*100)}%"></i></div>
     <section class="panel song run">${[li-2,li-1].filter(k=>k>=0).map(k=>`<p class="sline dim">${esc(fullLine(k))}</p>`).join("")}
-      <p class="sline cur">${curHtml}${open?"":gl(li)}</p>${open?speakBtn(fullLine(li)):""}</section>
+      <p class="sline cur">${curHtml}${g&&!open?gl(li):""}</p>${open?speakBtn(fullLine(li)):""}</section>
     ${open?`<div class="tbar"><i></i></div><p class="eyebrow">${L("Koja riječ nedostaje?","Welches Wort fehlt?")}</p>
       <div class="opts">${G.opts.map((o,i)=>`<button class="opt" data-sopt="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>`
     :g?`<p class="feedback ${G.ok?"ok":"no"}" aria-live="polite">${G.ok?L("Točno!","Richtig!"):G.picked<0?L("Prekasno. Riječ je: ","Zu spät. Das Wort ist: ")+esc(g.word):L("Riječ je: ","Das Wort ist: ")+esc(g.word)}</p>`:`<p class="eyebrow">♪ ${L("Pjesma teče …","Das Lied läuft …")}</p>`}`;
@@ -3079,7 +3079,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798694843";
+const BUILD="1798695821";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
