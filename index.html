@@ -1346,7 +1346,7 @@ let authKnown=false, fbTried=false, gateSent=false;
 /* E-Mail-Bestätigung: Neue Konten kommen erst hinein, wenn der Link aus der Bestätigungs-Mail angeklickt wurde. Konten von vor der Einführung sind ausgenommen. */
 const VERIFY_FROM=1798725637021;
 let vNote="", vBusy=false;
-function needVerify(){ if(!fbUser||fbUser.emailVerified) return false; const c=Date.parse((fbUser.metadata&&fbUser.metadata.creationTime)||""); return !(c<VERIFY_FROM); }
+function needVerify(){ return false; /* Sperre aus: Bestätigungs-Link kam bei vielen kaputt an */ if(!fbUser||fbUser.emailVerified) return false; const c=Date.parse((fbUser.metadata&&fbUser.metadata.creationTime)||""); return !(c<VERIFY_FROM); }
 async function verifyDo(what,quiet){
   if(!fbUser||vBusy) return; vBusy=true; if(!quiet) vNote="";
   try{
@@ -3284,7 +3284,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798733785";
+const BUILD="1798740764";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });

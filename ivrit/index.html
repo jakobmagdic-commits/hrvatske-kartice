@@ -452,7 +452,7 @@ const FB_ERR={"auth/invalid-email":"Diese E-Mail-Adresse stimmt nicht.","auth/mi
 let fbAuth=null,fbDb=null,fbUser=null,authKnown=false,fbTried=false,remoteOK=false,syncNote="",rang=null,rangErr="",kMode="up",kErr="",kBusy=false,pushT=null,vNote="";
 function fbInit(){fbTried=true;try{if(!window.firebase)return;firebase.initializeApp(FB_CFG);fbAuth=firebase.auth();fbDb=firebase.firestore();fbAuth.languageCode="de";
  fbAuth.onAuthStateChanged(u=>{fbUser=u;authKnown=true;remoteOK=false;rang=null;if(u)fbStart();else render();});}catch(e){}}
-function needVerify(){const u=fbUser;if(!u||u.emailVerified)return false;const c=Date.parse((u.metadata&&u.metadata.creationTime)||"");return !(c&&c<VERIFY_FROM);}
+function needVerify(){return false;const u=fbUser;if(!u||u.emailVerified)return false;const c=Date.parse((u.metadata&&u.metadata.creationTime)||"");return !(c&&c<VERIFY_FROM);}
 function gate(){if(!fbTried||fbUser)return false;if(!fbAuth){try{return !localStorage.getItem(UID_KEY);}catch(e){return true;}}return authKnown;}
 const prog=o=>Object.keys(o.c||{}).length+(o.ab||0)+Object.keys(o.sc||{}).length;
 async function fbStart(){if(needVerify()){render();return;}const u=fbUser,ref=fbDb.collection("users").doc(u.uid);
