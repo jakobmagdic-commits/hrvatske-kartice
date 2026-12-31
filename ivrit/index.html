@@ -66,11 +66,12 @@ input[type=text]{width:100%;padding:12px;border:1.5px solid var(--line);border-r
 svg.map{width:100%;height:auto;background:#cfe3ea;border-radius:14px;border:1px solid var(--line)}
 audio{width:100%;margin:6px 0}
 .he.ui{font-size:1.15em;line-height:1.3}.btn .w,.tile2 b .w,.pill .w,.back .w,h1 .w,h2 .w,h3 .w{border-bottom:0}
-.stage{position:relative;height:150px;border-radius:14px;background:linear-gradient(#d9e6ea 0 55%,#d8c391 55%);background-size:cover;background-position:center;overflow:hidden;margin:8px 0;border:1px solid var(--line)}
+.stage{position:relative;height:200px;border-radius:14px;background:linear-gradient(#d9e6ea 0 55%,#d8c391 55%);background-size:cover;background-position:center;overflow:hidden;margin:8px 0;border:1px solid var(--line)}
 .stage:after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(transparent,rgba(58,42,26,.45))}
-.stage svg{position:absolute;bottom:2px;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.stage svg,.stage img{position:absolute;bottom:2px;z-index:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.who img{flex:none;height:64px;width:auto}
 .photo{width:100%;border-radius:12px;display:block;margin:8px 0 2px}.cred{font-size:11px;color:var(--mut)}
-.who{display:flex;gap:8px;align-items:flex-start}.who svg{flex:none}.who>div{flex:1;min-width:0}
+.who{display:flex;gap:8px;align-items:flex-start}.who svg{flex:none}.who img.pic{flex:none}.who>div{flex:1;min-width:0}
 input[type=email],input[type=password]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;background:#fff;margin:5px 0}
 .err{color:var(--bad);font-weight:600}.rk{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.rk b{flex:1}
 textarea{width:100%;height:150px;font:12px monospace;border:1px solid var(--line);border-radius:8px}
@@ -166,9 +167,11 @@ const LOOK={1:{f:1,r:"#a8623c",hd:"veil",hc:"#d8c9a3",staff:1},2:{r:"#b08a5a",hd
  11:{r:"#7a4a3a",b:1},12:{r:"#b5562f",hd:"scarf",hc:"#e3c887",b:1},13:{f:1,r:"#9c5a4a",hd:"veil",hc:"#dcd0b4"},14:{f:1,r:"#4f6a8a",hd:"veil",hc:"#efe6d0"},15:{r:"#9a8a5a",b:1,staff:1},
  16:{r:"#5a3f7a",m:"#c9a24a",b:1},17:{r:"#a07a4a",m:"#7a5a35",b:1,staff:1},18:{r:"#d8cdb0",m:"#8a5a3a",b:2,h:"#bdb6aa",staff:1},19:{r:"#7a3f3f",hd:"scarf",hc:"#e3c887",b:1},20:{r:"#b08a5a",staff:1},
  21:{r:"#3f5a7a",hd:"scarf",hc:"#c9b48a",b:1},22:{f:1,r:"#a8804a",hd:"veil",hc:"#e9dcc0"},23:{f:1,r:"#7a5a6a",hd:"veil",hc:"#e6dcc6"},24:{r:"#6f7f3f",b:2,h:"#bdb6aa",hd:"scarf"},25:{r:"#6a2f4f",m:"#c9a24a",b:1,hd:"crown"}};
+const ART="art/",AV="?v=1";const pid=n=>"p"+String(n).padStart(2,"0");const myPic=()=>S.f?"me_f":"me_m";
+const pic=(n,h,st)=>`<img class="pic" src="${ART}${n}.webp${AV}" alt="" style="height:${h}px;${st||""}">`;
 const hasImg=n=>typeof CRED!=="undefined"&&CRED[n];
 const img2=n=>String(n).padStart(2,"0");
-function stage(p){return `<div class="stage" ${hasImg(p.n)?`style="background-image:url(img/${img2(p.n)}.jpg)"`:""}>${fig(me(),112,"left:8px")}${fig(RAF,122,"left:66px")}${fig(LOOK[p.n],p.n===16?100:118,"right:14px")}</div>`;}
+function stage(p){return `<div class="stage" style="background-image:url(${ART}bg${img2(p.n)}.webp${AV})">${pic(myPic(),172,"left:2%")}${pic("raf",178,"left:24%")}${pic(pid(p.n),174,"right:3%")}</div>`;}
 
 /* ---------- Ansichten ---------- */
 let view="home", X={};
@@ -310,7 +313,7 @@ function mapSVG(){const land=[[35.10,33.35],[35.10,33.09],[35.07,32.92],[34.96,3
  const c=XY[S.place];const lf=+mx(c[0])>55;h+=`<text x="${+mx(c[0])+(lf?-3.5:3.5)}" y="${+my(c[1])+1.5}" text-anchor="${lf?"end":"start"}" font-size="5" fill="#3a2a1a" font-weight="700">${esc(PLACES[S.place].de)}</text></svg>`;return h;}
 V.trip=()=>{const p=PLACES[S.place],done=!!S.sc[p.n],nx=PLACES[S.place+1];
  let h=`<div class="top">${back()}${purse()}</div>${mapSVG()}
- <div class="card"><div class="note">Ort ${p.n} · ${esc(p.era)} · ${esc(p.ref)}</div><div>${PN(p)}</div><div class="tr">${esc(p.de)}${bib(p)}</div>${hasImg(p.n)?`<img class="photo" loading="lazy" src="img/${img2(p.n)}.jpg" alt=""><div class="cred">${esc(CRED[p.n].what||"")} · Foto: ${esc(CRED[p.n].author)}, ${esc(CRED[p.n].license)}, Wikimedia Commons</div>`:""}<p>${esc(p.about)}</p>
+ <div class="card"><div class="note">Ort ${p.n} · ${esc(p.era)} · ${esc(p.ref)}</div><div>${PN(p)}</div><div class="tr">${esc(p.de)}${bib(p)}</div><img class="photo" loading="lazy" src="${ART}bg${img2(p.n)}.webp${AV}" alt=""><p>${esc(p.about)}</p>
  ${p.verse?`<div class="know"><div class="k">Vers · ${esc(p.verse.ref)}</div>${sent(p.verse.he,p.verse.de)}</div>`:""}
  <p><b>${L("Dein Anliegen")}:</b> ${esc(p.problem)}</p>
  <button class="btn ${done?"sec":""}" data-a="scene">${done?"Noch einmal erleben":"Hingehen · "+esc(p.who)}</button></div>`;
@@ -333,8 +336,8 @@ A.scene=()=>{const p=PLACES[S.place];Q={p,i:0,miss:0,kind:"scene"};stepPrep();go
 function stepPrep(){const t=Q.p.turns[Q.i];if(t&&t.t==="s"){bStart(g(t),t.x);B.done=()=>{Q.miss+=B.miss;};}else B=null;if(t&&t.t==="k")S.know[Q.p.n+":"+Q.i]=1;if(t&&t.t==="p")setTimeout(()=>speak(HE(g(t))),200);}
 function turnHTML(t,cur){
  if(t.t==="n")return `<p class="nar">${esc(t.de)}</p>`;
- if(t.t==="r")return `<div class="who">${fig(RAF,46)}<div>${raf(esc(t.de))}</div></div>`;
- if(t.t==="p")return `<div class="who"><div><div class="npc"><div class="note"><b>${esc(t.who||Q.p.who)}</b></div>${sent(g(t),cur?"":t.de)}${cur?`<button class="btn sm sec" data-a="showde">${L("Übersetzung zeigen")}</button><div class="de" id="tde" style="display:none">${esc(t.de)}</div>`:""}</div></div>${fig(LOOK[Q.p.n],46)}</div>`;
+ if(t.t==="r")return `<div class="who">${pic("raf",64)}<div>${raf(esc(t.de))}</div></div>`;
+ if(t.t==="p")return `<div class="who"><div><div class="npc"><div class="note"><b>${esc(t.who||Q.p.who)}</b></div>${sent(g(t),cur?"":t.de)}${cur?`<button class="btn sm sec" data-a="showde">${L("Übersetzung zeigen")}</button><div class="de" id="tde" style="display:none">${esc(t.de)}</div>`:""}</div></div>${pic(pid(Q.p.n),64)}</div>`;
  if(t.t==="k")return `<div class="know"><div class="k">${L({alltag:"Alltag damals",bezug:"Zusammenhang",wort:"Im Wort verborgen"}[t.kind]||"Wissenskarten")}</div><b>${esc(t.title)}</b><br>${esc(t.text)}<div class="src">${esc(t.src||"")}</div></div>`;
  if(t.t==="s")return cur?`<div class="me"><div class="note"><b>${L("Du willst sagen")}:</b> ${esc(t.de)}</div>${bHTML()}${B.k>=B.gp.length&&S.o.tr?`<div class="tr">${esc(TR(B.str))}</div>`:""}</div>`:`<div class="me">${sent(g(t),t.de)}</div>`;
  return "";}
