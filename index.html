@@ -2598,7 +2598,7 @@ function glossLine(li){ const l=G.sg.lines[li]; if(l[1]) return esc(l[1]);
 function songMode(m){
   if(!G||G.mode) return; G.mode=m; G.i=0; G.clean=0;
   if(m==="slova"){ let g=G.all; if(g.length>SONG_GAPS) g=shuffle(g).slice(0,SONG_GAPS).sort((a,b)=>a.li-b.li);   // lange Lieder: jedes Mal andere Zeilen
-    G.gaps=g; songLetters(); render(); }
+    G.gaps=g; songLetters(); render(); speak(fullLine(G.gaps[0].li)); }
   else { let g=G.all.filter((x,k)=>k%2===1); if(!g.length) g=G.all; G.gaps=g; G.li=0; runLine(); }
   window.scrollTo(0,0);
 }
@@ -2610,13 +2610,13 @@ function runLine(){
   if(g){ const low=x=>x.toLowerCase(), out=[g.word];
     const pool=shuffle(G.all.map(x=>x.word)).concat(shuffle(learned().map(c=>c.hr).filter(h=>!/[ ?…,]/.test(h))));
     for(const w of pool){ if(out.length>=3) break; if(!out.some(o=>low(o)===low(w))) out.push(w); }
-    G.opts=shuffle(out); render(); G.t=setTimeout(()=>{ if(G===me&&view==="song") runPick(-1); },10000); }
+    G.opts=shuffle(out); render(); speak(full); G.t=setTimeout(()=>{ if(G===me&&view==="song") runPick(-1); },10000); }
   else { render(); speak(full); G.t=setTimeout(()=>{ if(G===me&&view==="song"){ G.li++; runLine(); } },sayDur(full)); }
 }
 function runPick(i){
   if(!G||G.mode!=="run"||G.done||!G.cg||G.picked!==null) return; const me=G, full=fullLine(G.li);
   clearTimeout(G.t); G.picked=i; G.ok=G.opts[i]===G.cg.word; G.i++;
-  if(G.ok){ G.clean++; ding(); }
+  if(G.ok){ G.clean++; ding(); } else G.bad=(G.bad||0)+1;
   render(); speak(full);
   G.t=setTimeout(()=>{ if(G===me&&view==="song"){ G.li++; runLine(); } },sayDur(full)+(G.ok?0:900));
 }
@@ -2643,16 +2643,16 @@ function songTap(i){
   const gp=el("sgap"); if(gp) gp.innerHTML=gapText();
   const fb=el("sfb"); if(fb){ fb.className="feedback"; fb.textContent=""; }
   if(G.pos<w.length) return;
-  G.busy=true; if(gp) gp.classList.add("ok");
-  if(!G.slip) G.clean++;
-  ding(); speak(fullLine(g.li));
-  setTimeout(()=>{ if(!G||G.gaps[G.i]!==g) return; G.i++; if(G.i>=G.gaps.length) endSong(); else songLetters(); if(view==="song") render(); },Math.min(2600,sayDur(fullLine(g.li))));
+  G.busy=true;
+  if(!G.slip) G.clean++; else G.bad=(G.bad||0)+1;
+  ding(); render(); speak(fullLine(g.li));
+  setTimeout(()=>{ if(!G||G.gaps[G.i]!==g) return; G.i++; if(G.i>=G.gaps.length) endSong(); else songLetters(); if(view==="song"){ render(); if(!G.done) speak(fullLine(G.gaps[G.i].li)); } },Math.min(3200,sayDur(fullLine(g.li))+500));
 }
 function endSong(){
   const id=G.sg.id, first=!sungN(id), flawless=G.clean===G.gaps.length;
   if(!S.sung) S.sung={}; const rec=S.sung[id]||{n:0,day:""};
   let gain=0;
-  if(first){ gain=G.clean+(G.sg.own?0:3); rec.t=Date.now(); }
+  if(first){ gain=Math.max(0,G.clean-(G.bad||0))+(G.sg.own?0:3); rec.t=Date.now(); }   // jede falsche Lücke kostet 1 Fame
   else if(flawless&&rec.day!==today()) gain=1;
   if(gain) rec.day=today();
   rec.n++; S.sung[id]=rec; S.fame=fame()+gain; G.gain=gain; G.done=true; G.before=fame()-gain;
@@ -2670,7 +2670,8 @@ function vSongPlay(){
   if(G.mode==="slova"){ const g=G.gaps[G.i], n=G.let.length, cols=n<=4?Math.max(n,1):n<=8?4:5, rows=Math.ceil(n/cols);
     $app.innerHTML=`${head}
     <div class="pbar"><i style="width:${Math.round(G.i/G.gaps.length*100)}%"></i></div>
-    <section class="panel song"><p class="sline cur">${esc(sg.lines[g.li][0]).replace(GAP,()=>`<b class="gap now" id="sgap">${gapText()}</b>`)}${gl(g.li)}</p>${speakBtn(fullLine(g.li))}</section>
+    <section class="panel song"><p class="sline cur">${esc(sg.lines[g.li][0]).replace(GAP,()=>`<b class="gap ${G.busy?"ok":"now"}" id="sgap">${gapText()}</b>`)}${G.busy?gl(g.li):""}</p>${speakBtn(fullLine(g.li))}
+      ${G.busy?"":`<p class="small muted" style="margin:6px 0 0">${L("Poslušaj redak. Prijevod vidiš kad pogodiš riječ.","Hör dir die Zeile an. Die Übersetzung siehst du, wenn du das Wort hast.")}</p>`}</section>
     <p class="eyebrow">${L("Složi riječ: dodirni slova pravim redom","Bau das Wort: Tippe die Buchstaben in der richtigen Reihenfolge")} · ${G.i+1}/${G.gaps.length}</p>
     <div class="lstage" style="height:${rows*70+12}px">${G.let.map((l,i)=>`<button class="lb ${l.used?"used":""}" data-lb="${i}" style="left:${((i%cols)+.5)/cols*100}%;top:${Math.floor(i/cols)*70+10}px;animation-duration:${l.d}s;animation-delay:-${l.dl}s" aria-label="${esc(l.ch)}">${esc(l.ch)}</button>`).join("")}</div>
     <p class="feedback" id="sfb" aria-live="polite"></p>`; return; }
@@ -2679,7 +2680,7 @@ function vSongPlay(){
   $app.innerHTML=`${head}
     <div class="pbar"><i style="width:${Math.round(li/sg.lines.length*100)}%"></i></div>
     <section class="panel song run">${[li-2,li-1].filter(k=>k>=0).map(k=>`<p class="sline dim">${esc(fullLine(k))}</p>`).join("")}
-      <p class="sline cur">${curHtml}${gl(li)}</p></section>
+      <p class="sline cur">${curHtml}${open?"":gl(li)}</p>${open?speakBtn(fullLine(li)):""}</section>
     ${open?`<div class="tbar"><i></i></div><p class="eyebrow">${L("Koja riječ nedostaje?","Welches Wort fehlt?")}</p>
       <div class="opts">${G.opts.map((o,i)=>`<button class="opt" data-sopt="${i}"><kbd>${i+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>`
     :g?`<p class="feedback ${G.ok?"ok":"no"}" aria-live="polite">${G.ok?L("Točno!","Richtig!"):G.picked<0?L("Prekasno. Riječ je: ","Zu spät. Das Wort ist: ")+esc(g.word):L("Riječ je: ","Das Wort ist: ")+esc(g.word)}</p>`:`<p class="eyebrow">♪ ${L("Pjesma teče …","Das Lied läuft …")}</p>`}`;
@@ -2702,7 +2703,7 @@ function vSong(){
       <section class="panel" style="text-align:center">
         <div class="big">${G.gain?"+"+G.gain+" ★":"♪"}</div>
         <h2>${G.gain?L("Pljesak!","Applaus!"):L("Lijepo otpjevano","Schön gesungen")}</h2>
-        <p class="muted">${G.gain?`${G.clean} von ${G.gaps.length} Lücken auf Anhieb. Du hast jetzt ${fame()} Fame und bist „${rank()[1]}“.`:sungN(sg.id)>1&&G.clean<G.gaps.length?"Für Fame bei einer Wiederholung musst du alle Lücken auf Anhieb treffen.":"Für dieses Lied gab es heute schon Fame. Morgen wieder."}</p>
+        <p class="muted">${G.gain?`${G.clean} von ${G.gaps.length} Lücken auf Anhieb${G.bad?", "+G.bad+" falsch (je −1 Fame)":""}. Du hast jetzt ${fame()} Fame und bist „${rank()[1]}“.`:sungN(sg.id)>1&&G.clean<G.gaps.length?"Für Fame bei einer Wiederholung musst du alle Lücken auf Anhieb treffen.":"Für dieses Lied gab es heute schon Fame. Morgen wieder."}</p>
         <p class="small muted">${fameOff()?`Man kennt dich: Jede Szene kostet dich ${fameOff()} € weniger.`:""} ${nr?`Noch ${nr[0]-fame()} Fame bis „${nr[1]}“.`:""}</p>
       </section>
       <div class="grow"></div>
@@ -3078,7 +3079,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798693866";
+const BUILD="1798694843";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
