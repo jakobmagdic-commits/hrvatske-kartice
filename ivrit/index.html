@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3e9d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
+<title>Ivrit</title>
+<style>
+:root{--bg:#f3e9d6;--card:#fffaf0;--ink:#3a2a1a;--mut:#8a765c;--acc:#9a4b23;--acc2:#5f6b2d;--line:#e2d3b5;--gold:#b98a1f;--bad:#b3261e;--ok:#3f7d3a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:12px 14px 90px;min-height:100vh}
+h1{font-size:22px;margin:6px 0 10px}h2{font-size:18px;margin:14px 0 8px}h3{font-size:15px;margin:10px 0 4px;color:var(--mut);font-weight:600}
+p{margin:6px 0}
+.he{font-family:"SBL Hebrew","Ezra SIL","Noto Serif Hebrew","Times New Roman",serif;font-size:1.55em;line-height:1.7;direction:rtl;unicode-bidi:isolate}
+.he.big{font-size:3em;line-height:1.4}.he.sm{font-size:1.25em}
+.w{cursor:pointer;border-bottom:1px dotted #c9b48e;padding:0 1px}.w.on{background:#f6dfa8;border-radius:4px}
+.tr{color:var(--acc2);font-style:italic;font-size:.95em}
+.de{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 1px 0 #e8dcc2}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px 14px;margin:8px 0;background:var(--acc);color:#fff;font-size:16px;font-weight:600;text-align:center;cursor:pointer}
+.btn.sec{background:#e9dcc0;color:var(--ink)}.btn.grn{background:var(--acc2)}.btn:disabled{opacity:.45}
+.btn.sm{display:inline-block;width:auto;padding:7px 12px;font-size:14px;margin:4px 4px 4px 0}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.pill{background:#eadbb9;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.back{background:none;border:0;font-size:15px;color:var(--acc);padding:6px 0;cursor:pointer}
+.raf{background:#eef0dc;border:1px solid #d5dab0;border-radius:14px 14px 14px 4px;padding:10px 12px;margin:10px 0;position:relative}
+.raf b{color:var(--acc2)}
+.npc{background:#fff;border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:10px 12px;margin:10px 0}
+.me{background:#f6e3c9;border:1px solid #e6c9a0;border-radius:14px 14px 14px 4px;padding:10px 12px;margin:10px 0}
+.nar{color:var(--mut);font-style:italic;margin:10px 2px}
+.know{background:#fff6dc;border:1px solid #e8cf86;border-left:5px solid var(--gold);border-radius:10px;padding:10px 12px;margin:12px 0}
+.know .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);font-weight:700}
+.know .src{font-size:12.5px;color:var(--mut);margin-top:4px}
+.opts button{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:7px 0;font-size:16px;color:var(--ink);cursor:pointer}
+.opts button.ok{border-color:var(--ok);background:#e3f1df}.opts button.no{border-color:var(--bad);background:#f8dedb}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;direction:rtl;margin:10px 0}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:5px 12px;cursor:pointer}
+.tile.used{visibility:hidden}.tile.bad{animation:sh .3s;border-color:var(--bad)}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.built{min-height:56px;border-bottom:2px solid var(--line);direction:rtl;text-align:right;padding:4px 2px;margin:6px 0}
+.gap{display:inline-block;min-width:44px;border-bottom:2px solid var(--acc);margin:0 3px;color:transparent}
+.bar{height:8px;background:#e6d8b8;border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;text-align:center}
+.tile2 .he{display:block;font-size:1.5em;line-height:1.3}.tile2 small{color:var(--mut)}
+.kb{display:flex;flex-direction:column;gap:5px;direction:rtl;margin:8px 0}.kb div{display:flex;gap:4px;justify-content:center}
+.kb button{flex:1;max-width:38px;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:21px;font-family:"SBL Hebrew","Times New Roman",serif;color:var(--ink);padding:0}
+.inp{min-height:52px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:6px 12px;direction:rtl;text-align:right}
+#pop{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(94vw,500px);background:#2f2316;color:#fff;border-radius:14px;padding:11px 14px;display:none;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#pop .he{font-size:1.5em}#pop .tr{color:#e9d58a}#pop button{float:left;background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+.seal{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin:2px}
+.seal.off{background:#e3d6b8;color:#a8946e}
+.pl{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl .n{width:28px;height:28px;border-radius:50%;background:#e3d6b8;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.pl.done .n{background:var(--acc2);color:#fff}.pl.cur .n{background:var(--acc);color:#fff}.pl.lock{opacity:.5}
+.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e0d2b2;margin-right:3px}.dots i.on{background:var(--acc2)}
+input[type=text]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;background:#fff}
+.note{font-size:13.5px;color:var(--mut)}
+.spk{background:none;border:0;font-size:19px;cursor:pointer;padding:2px 6px;vertical-align:middle}
+svg.map{width:100%;height:auto;background:#cfe3ea;border-radius:14px;border:1px solid var(--line)}
+audio{width:100%;margin:6px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="pop"></div>
+<script src="data.js?v=1"></script>
+<script>
+"use strict";
+const BUILD="0";
+const KEY="ivrit.v1", DAY=86400000;
+const INTERVAL={2:1,3:2,4:3,5:7,6:14,7:30,8:60,9:120}, S_MAX=9, PACK=5, PER_STOP=20;
+const NIK=/[֑-ׇ]/g;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/DAY);
+
+/* ---------- Alef-Bet ---------- */
+const AB=[["א","Alef","stumm (trägt den Vokal)"],["בּ","Bet","b"],["ב","Wet","w"],["ג","Gimel","g"],["ד","Dalet","d"],
+["ה","He","h"],["ו","Waw","w, oder Vokal o/u"],["ז","Zajin","z (stimmhaftes s)"],["ח","Chet","ch wie in Bach"],["ט","Tet","t"],
+["י","Jod","j, oder Vokal i"],["כּ","Kaf","k"],["כ","Chaf","ch wie in Bach"],["ל","Lamed","l"],["מ","Mem","m"],
+["נ","Nun","n"],["ס","Samech","s (scharf)"],["ע","Ajin","stumm (Kehllaut)"],["פּ","Pe","p"],["פ","Fe","f"],
+["צ","Tsade","ts"],["ק","Kof","k"],["ר","Resch","r"],["שׁ","Schin","sch"],["שׂ","Sin","s"],["ת","Taw","t"],
+["ך","Chaf am Wortende","ch"],["ם","Mem am Wortende","m"],["ן","Nun am Wortende","n"],["ף","Fe am Wortende","f"],["ץ","Tsade am Wortende","ts"],
+["בַ","Patach (Strich)","a → ba"],["בָ","Kamats (T-Form)","a → ba"],["בֶ","Segol (drei Punkte)","e → be"],["בֵ","Tsere (zwei Punkte)","e → be"],
+["בִ","Chirik (ein Punkt)","i → bi"],["בֹ","Cholam (Punkt oben)","o → bo"],["בוֹ","Cholam mit Waw","o → bo"],["בֻ","Kubuts (drei schräge Punkte)","u → bu"],["בוּ","Schuruk (Waw mit Punkt)","u → bu"],["בְ","Schwa (zwei Punkte senkrecht)","kurzes e oder stumm"]];
+const AB_G=5, AB_N=Math.ceil(AB.length/AB_G);
+
+/* ---------- Zustand ---------- */
+function blank(){return{name:"",f:false,o:{nik:true,tr:true},ab:0,c:{},m:0,place:0,sc:{},know:{},ev:null,evSeen:{},ps:{},psDone:{},coins:false,st:{d:0,n:0,r:0,run:0,last:0},earned:0,tot:{r:0,w:0}};}
+let S=blank();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S=Object.assign(blank(),j);}catch(e){}roll();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function roll(){const t=today();if(S.st.d!==t){if(S.st.d&&S.st.last===t-1){}else if(S.st.last!==t-1&&S.st.last!==t)S.st.run=0;S.st.d=t;S.st.n=0;S.st.r=0;S.earned=0;}}
+function active(){const t=today();if(S.st.last!==t){S.st.run=(S.st.last===t-1?S.st.run:0)+1;S.st.last=t;}}
+
+/* ---------- Geld: Silber nach Gewicht, in der Zeit Jesu Münzen ---------- */
+// innere Einheit: 1 = ein Zehntel Gera. 20 Gera = 1 Schekel = 200 Einheiten ≈ 11,4 g Silber.
+// Münzen (nach der Mischna): 1 Schekel Silber ≈ 1 Sela = 4 Dinar; 1 Dinar = 192 Prutot.
+function silver(u){u=Math.max(0,Math.round(u));const s=Math.floor(u/200),g=(u%200)/10;return (s?s+" Schekel ":"")+(g||!s?String(g).replace(".",",")+" Gera":"").trim();}
+function coins(u){const p=Math.max(0,Math.round(u*3.84)),d=Math.floor(p/192),r=p%192;return (d?d+" Dinar ":"")+(r||!d?r+" Prutot":"").trim();}
+function coinTime(){return !!(PLACES[S.place]&&PLACES[S.place].coins);}
+function money(u){return coinTime()?coins(u):silver(u);}
+function earn(n){S.m+=n;S.earned+=n;}
+function learnedN(){return Object.keys(S.c).length;}
+function dueIds(){const t=today();return Object.keys(S.c).filter(i=>S.c[i].d<=t).map(Number);}
+
+/* ---------- Hebräisch anzeigen ---------- */
+const hv=h=>S.o.nik?h:h.replace(NIK,"");
+const parts=str=>String(str||"").trim().split(/\s+/).filter(Boolean).map(t=>{const a=t.split("=");return{h:a[0],tr:a[1]||"",d:(a[2]||"").replace(/_/g," ")};});
+const W=(h,tr,d)=>`<span class="w" data-h="${esc(h)}" data-tr="${esc(tr)}" data-d="${esc(d)}">${esc(hv(h))}</span>`;
+const T=(str,cls)=>`<span class="he ${cls||""}">${parts(str).map(p=>W(p.h,p.tr,p.d)).join(" ")}</span>`;
+const PN=p=>`<span class="he big">${W(p.he,p.tr,p.de)}</span>`;
+const TR=str=>parts(str).map(p=>p.tr).join(" ");
+const HE=str=>parts(str).map(p=>p.h).join(" ");
+const g=o=>(S.f&&o.hef)?o.hef:o.he;
+const spkBtn=h=>canSpeak()?`<button class="spk" data-a="say" data-h="${esc(h)}" aria-label="Vorlesen">🔊</button>`:"";
+function sent(str,de){return `<div>${T(str)} ${spkBtn(HE(str))}</div>${S.o.tr?`<div class="tr">${esc(TR(str))}</div>`:""}${de?`<div class="de">${esc(de)}</div>`:""}`;}
+let voice=null;
+function findVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^he|^iw/i.test(x.lang))||null;}catch(e){}}
+function canSpeak(){return !!voice;}
+function speak(h,rate){if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(h.replace(/[.,!?:;]/g," "));u.voice=voice;u.lang=voice.lang;u.rate=rate||.8;speechSynthesis.speak(u);}catch(e){}}
+function pop(h,tr,d){const p=document.getElementById("pop");p.innerHTML=`<button data-a="popx">✕</button><span class="he">${esc(h)}</span> ${spkBtn(h)}<br><span class="tr">${esc(tr)}</span> = <b>${esc(d)}</b>`;p.style.display="block";}
+
+/* ---------- Ansichten ---------- */
+let view="home", X={};
+const V={}, A={};
+function go(v,x){view=v;X=x||{};render();window.scrollTo(0,0);}
+function render(){roll();if(!S.name)view="start";document.getElementById("app").innerHTML=V[view]();save();const l=document.querySelector(".log");if(l)window.scrollTo(0,document.body.scrollHeight);}
+const back=(v,t)=>`<button class="back" data-a="go" data-v="${v||"home"}">‹ ${t||"Zurück"}</button>`;
+const raf=t=>`<div class="raf"><b>Rafael:</b> ${t}</div>`;
+const purse=()=>`<span class="pill" data-a="go" data-v="purse">${coinTime()?"🪙":"⚖️"} ${money(S.m)}</span>`;
+
+V.start=()=>`<h1><span class="he">עִבְרִית</span> · Ivrit</h1>
+<div class="card"><p>Du brichst auf zu einer Reise durch das Heilige Land. Jeder Ort liegt in seiner eigenen Zeit: bei Avraham am Brunnen, bei David im Tal, bei Schimon am See.</p>
+<p>Niemand dort spricht Deutsch. Ein Reisegefährte schließt sich dir an. Er kennt die Wege und die Sprache, aber gehen und sprechen musst du selbst.</p></div>
+<h3>Wie heißt du?</h3><input type="text" id="nm" maxlength="20" placeholder="Dein Name">
+<h3>Wie sollen dich die Leute ansprechen?</h3>
+<div class="row"><button class="btn sec" data-a="start" data-f="0">als Mann</button><button class="btn sec" data-a="start" data-f="1">als Frau</button></div>
+<p class="note">Im Hebräischen ändern sich Anrede und Verben je nachdem.</p>`;
+A.start=el=>{const n=document.getElementById("nm").value.trim();if(!n)return;S.name=n;S.f=el.dataset.f==="1";go("hello");};
+V.hello=()=>`<h1>Der Reisegefährte</h1>
+${raf(`Schalom, ${esc(S.name)}. Ich bin Rafael und gehe denselben Weg. Ich kenne das Land von Dan bis Beer Scheva.`)}
+${raf("Ich übersetze dir nicht alles. Ich zeige dir, wie es geht, und du machst es selbst. So lernst du es wirklich.")}
+${raf("Zuerst die Buchstaben. Ohne sie kannst du hier kein Schild und keinen Namen lesen. Tippe später auf jedes hebräische Wort, dann siehst du Aussprache und Bedeutung.")}
+<div class="card note">Vorbild ist das Buch Tobit: Dort begleitet der Engel Rafael den jungen Tobias auf seiner Reise, ohne dass dieser weiß, wer er ist. Das Buch steht in der katholischen Bibel.</div>
+<button class="btn" data-a="go" data-v="alef">Zu den Buchstaben</button>`;
+
+function nextHint(){const p=PLACES[S.place];
+ if(S.ab<AB_N)return "Zuerst die Buchstaben. Dann lesen wir zusammen.";
+ if(!S.sc[p.n])return `In ${esc(p.de)} wartet etwas auf dich. Geh hin.`;
+ if(dueIds().length)return "Wiederhole, was fällig ist. Was man nicht übt, verliert man.";
+ const nx=PLACES[S.place+1];
+ if(nx){const need=PER_STOP*(S.place+1)-learnedN();if(need>0)return `Noch ${need} neue Wörter, dann ziehen wir weiter nach ${esc(nx.de)}.`;if(S.m<nx.cost)return `Für den Weg nach ${esc(nx.de)} fehlt noch Silber. Üben bringt welches.`;return `Wir können aufbrechen nach ${esc(nx.de)}.`;}
+ return "Du bist am Ziel. Übe weiter, damit es bleibt.";}
+V.home=()=>{const p=PLACES[S.place],due=dueIds().length,ln=learnedN();
+ return `<div class="top"><div><b>${esc(S.name)}</b> · <span class="note">${S.st.run||0} Tage in Folge</span></div>${purse()}</div>
+<div class="card" data-a="go" data-v="trip" style="cursor:pointer"><div class="note">Ort ${p.n} von ${PLACES.length} · ${esc(p.era)}</div><div>${PN(p)}</div><div class="tr">${esc(p.de)}</div></div>
+${raf(nextHint())}
+${evPanel()}
+<div class="grid">
+${S.ab<AB_N?`<div class="tile2" data-a="go" data-v="alef"><span class="he">אָלֶף־בֵּית</span><b>Buchstaben</b><br><small>${S.ab} von ${AB_N} Gruppen</small></div>`:""}
+<div class="tile2" data-a="learn"><span class="he">חָדָשׁ</span><b>Neue Wörter</b><br><small>${ln} von ${CARDS.length} gelernt</small></div>
+<div class="tile2" data-a="quiz"><span class="he">חֲזָרָה</span><b>Wiederholen</b><br><small>${due?due+" fällig":"nichts fällig"}</small></div>
+<div class="tile2" data-a="go" data-v="trip"><span class="he">דֶּרֶךְ</span><b>Reise</b><br><small>${Object.keys(S.sc).length} Siegel</small></div>
+<div class="tile2" data-a="go" data-v="psalms"><span class="he">תְּהִלִּים</span><b>Psalmen</b><br><small>${Object.keys(S.psDone).length} auswendig</small></div>
+<div class="tile2" data-a="go" data-v="book"><span class="he">סֵפֶר</span><b>Reisebuch</b><br><small>${Object.keys(S.know).length} Wissenskarten</small></div>
+<div class="tile2" data-a="go" data-v="set"><span class="he">הַגְדָּרוֹת</span><b>Einstellungen</b><br><small>Schrift, Umschrift</small></div>
+</div>
+<p class="note" style="text-align:center">Heute: ${S.st.n} Antworten, ${S.st.r} richtig</p>`;};
+
+/* ----- Beutel ----- */
+V.purse=()=>`${back()}<h1>Dein Beutel</h1>
+<div class="card"><h3>Abgewogenes Silber</h3><div style="font-size:20px"><b>${silver(S.m)}</b></div><div class="note">das sind etwa ${(S.m*.057).toFixed(1).replace(".",",")} Gramm</div>
+<h3>In Münzen der Zeit Jeschuas</h3><div style="font-size:20px"><b>${coins(S.m)}</b></div></div>
+${raf("In der Zeit von Avraham und David gibt es keine Münzen. Man wiegt Silberstücke auf der Waage, gegen Steingewichte. Schekel heißt einfach „Gewicht“.")}
+<div class="know"><div class="k">Gewichte</div>20 Gera = 1 Schekel (etwa 11 Gramm Silber). 50 Schekel = 1 Mine. 3000 Schekel = 1 Kikkar, das „Talent“ (etwa 34 Kilo).<div class="src">Exodus 30,13; 38,25–26</div></div>
+<div class="know"><div class="k">Münzen</div>Zur Zeit Jeschuas zahlt man mit Münzen. Die kleinste Kupfermünze heißt auf Hebräisch <b>Pruta</b> (פְּרוּטָה), auf Griechisch Lepton: das „Scherflein“ der Witwe. Der <b>Dinar</b> (דִּינָר) ist der römische Denar aus Silber, ein Tageslohn im Weinberg. 192 Prutot = 1 Dinar, 4 Dinar = 1 Sela. Ein Sela wiegt ungefähr so viel wie der alte Schekel.<div class="src">Markus 12,42; Matthäus 20,2; Mischna Kidduschin 1,1</div></div>
+<p class="note">Silber bekommst du nur durchs Lernen: ein Zehntel Gera für jede richtige Antwort, das Doppelte fürs Schreiben. An Orten aus der Zeit Jeschuas zeigt der Beutel Münzen, sonst Gewicht. Der Wert bleibt gleich.</p>`;
+
+/* ----- Buchstaben ----- */
+V.alef=()=>{let h=`${back()}<h1><span class="he">אָלֶף־בֵּית</span> Buchstaben</h1>${raf("Hebräisch liest man von rechts nach links. Die Buchstaben sind fast nur Mitlaute. Die Punkte und Striche darunter sind die Selbstlaute.")}`;
+ for(let i=0;i<AB_N;i++){const gset=AB.slice(i*AB_G,i*AB_G+AB_G),open=i<=S.ab;
+  h+=`<div class="card" style="${open?"":"opacity:.5"}"><div class="he" style="font-size:2em">${gset.map(x=>x[0]).join("  ")}</div><div class="note">${gset.map(x=>x[1]).join(", ")}</div>${open?`<button class="btn sm ${i<S.ab?"sec":""}" data-a="abgo" data-i="${i}">${i<S.ab?"Noch einmal":"Lernen"}</button>`:""}</div>`;}
+ if(S.ab<AB_N)h+=`<button class="btn sec" data-a="abskip">Ich kann schon lesen</button>`;
+ return h;};
+A.abskip=()=>{S.ab=AB_N;go("home");};
+A.abgo=el=>{const i=+el.dataset.i;go("abshow",{g:i,k:0});};
+V.abshow=()=>{const a=AB[X.g*AB_G+X.k];if(!a||X.k>=AB_G){return abQuizStart();}
+ return `${back("alef")}<div class="card" style="text-align:center"><div class="he big" style="font-size:5em">${a[0]}</div><h2>${a[1]}</h2><p>Laut: <b>${a[2]}</b></p></div><button class="btn" data-a="abnext">Weiter</button>`;};
+A.abnext=()=>{X.k++;render();};
+function abQuizStart(){const ids=[];for(let k=0;k<AB_G;k++)if(AB[X.g*AB_G+k])ids.push(X.g*AB_G+k);X.q=shuffle(ids.concat(ids));X.qi=0;X.miss=0;view="abq";return V.abq();}
+V.abq=()=>{if(X.qi>=X.q.length){if(X.g>=S.ab)S.ab=X.g+1;earn(5);return `<h1>Geschafft</h1>${raf(S.ab>=AB_N?"Jetzt kannst du lesen. Langsam, aber du kannst es. Gehen wir.":"Gut. Die nächsten.")}<button class="btn" data-a="go" data-v="${S.ab>=AB_N?"home":"alef"}">Weiter</button>`;}
+ const id=X.q[X.qi],a=AB[id],rev=X.qi%2===1;const pool=shuffle(AB.map((x,i)=>i).filter(i=>i!==id&&AB[i][2]!==a[2])).slice(0,3).concat(id);X.opt=shuffle(pool);X.ans=id;X.lock=false;
+ return `${back("alef")}<div class="bar"><i style="width:${X.qi/X.q.length*100}%"></i></div>
+ <div class="card" style="text-align:center">${rev?`<p>Welches Zeichen ist</p><h2>${a[1]} · ${a[2]}</h2>`:`<div class="he big" style="font-size:4.5em">${a[0]}</div><p>Wie klingt das?</p>`}</div>
+ <div class="opts">${X.opt.map(i=>`<button data-a="abpick" data-i="${i}">${rev?`<span class="he" style="font-size:2em">${AB[i][0]}</span>`:`${AB[i][1]} · ${AB[i][2]}`}</button>`).join("")}</div>`;};
+A.abpick=el=>{if(X.lock)return;const i=+el.dataset.i;if(i===X.ans){X.lock=true;el.classList.add("ok");setTimeout(()=>{X.qi++;render();},450);}else{el.classList.add("no");X.q.push(X.ans);}};
+
+/* ----- Neue Wörter ----- */
+const card=i=>{const c=CARDS[i];return{i,h:c[0],tr:c[1],de:c[2],ex:c[3],exde:c[4]};};
+A.learn=()=>{if(S.ab<1){go("alef");return;}const ids=[];for(let i=0;i<CARDS.length&&ids.length<PACK;i++)if(!S.c[i])ids.push(i);if(!ids.length){go("msg",{t:"Du hast alle Wörter dieser Ausgabe gelernt.",v:"home"});return;}go("show",{ids,k:0});};
+V.show=()=>{const c=card(X.ids[X.k]);return `${back()}<div class="bar"><i style="width:${X.k/X.ids.length*100}%"></i></div>
+<div class="card" style="text-align:center"><div>${W(c.h,c.tr,c.de).replace('class="w"','class="w he big"')} ${spkBtn(c.h)}</div><div class="tr" style="font-size:1.2em">${esc(c.tr)}</div><h2>${esc(c.de)}</h2></div>
+<div class="card">${sent(c.ex,c.exde)}</div>
+<button class="btn" data-a="shownext">${X.k<X.ids.length-1?"Weiter":"Jetzt prüfen"}</button>`;};
+A.shownext=()=>{X.k++;if(X.k>=X.ids.length){startQ(X.ids,true);}else render();};
+
+/* ----- Abfrage ----- */
+A.quiz=()=>{let ids=dueIds();if(!ids.length){const all=Object.keys(S.c).map(Number);if(!all.length){A.learn();return;}ids=shuffle(all).slice(0,10);X.free=true;}startQ(shuffle(ids).slice(0,20),false);};
+function startQ(ids,fresh){view="q";X={q:ids.slice(),qi:0,fresh,right:0,n:ids.length,first:{}};render();window.scrollTo(0,0);}
+function mcOpts(i,field){const c=CARDS[i];const pool=shuffle(CARDS.map((x,k)=>k).filter(k=>k!==i&&CARDS[k][2]!==c[2]&&CARDS[k][0]!==c[0]&&(S.c[k]||Math.abs(k-i)<40))).slice(0,3);return shuffle(pool.concat(i));}
+const strip=h=>h.replace(NIK,"").replace(/[^א-ת]/g,"").replace(/ך/g,"כ").replace(/ם/g,"מ").replace(/ן/g,"נ").replace(/ף/g,"פ").replace(/ץ/g,"צ");
+V.q=()=>{if(X.qi>=X.q.length)return `<h1>Runde fertig</h1><div class="card"><p>${X.right} von ${X.n} beim ersten Versuch richtig.</p><p>Im Beutel: <b>${money(S.m)}</b></p></div>${raf(X.right===X.n?"Sauber.":"Was falsch war, kommt bald wieder.")}<button class="btn" data-a="go" data-v="home">Weiter</button>`;
+ const i=X.q[X.qi],c=card(i),st=X.fresh?1:(S.c[i]?S.c[i].s:1);X.lock=false;X.cur=i;
+ const head=`${back()}<div class="bar"><i style="width:${X.qi/X.q.length*100}%"></i></div>`;
+ if(st>=6){X.mode="w";X.typed=X.typed||"";return `${head}<div class="card" style="text-align:center"><p class="note">Schreib auf Hebräisch (ohne Punkte)</p><h2>${esc(c.de)}</h2><div class="tr">${esc(c.tr)}</div></div><div class="inp"><span class="he">${esc(X.typed)}</span></div>${kb()}<button class="btn" data-a="wcheck">Prüfen</button>`;}
+ if(st>=4){X.mode="d";X.opt=mcOpts(i);return `${head}<div class="card" style="text-align:center"><p class="note">Wie heißt das auf Hebräisch?</p><h2>${esc(c.de)}</h2></div><div class="opts">${X.opt.map(k=>`<button data-a="qpick" data-i="${k}"><span class="he">${esc(hv(CARDS[k][0]))}</span></button>`).join("")}</div>`;}
+ X.mode="h";X.opt=mcOpts(i);return `${head}<div class="card" style="text-align:center"><div class="he big">${esc(hv(c.h))}</div>${spkBtn(c.h)}${S.o.tr&&st<3?`<div class="tr">${esc(c.tr)}</div>`:""}</div><div class="opts">${X.opt.map(k=>`<button data-a="qpick" data-i="${k}">${esc(CARDS[k][2])}</button>`).join("")}</div>`;};
+const kb=()=>`<div class="kb">${["קראטוןםפ","שדגכעיחלךף","זסבהנמצתץ"].map(r=>`<div>${[...r].map(ch=>`<button data-a="key" data-k="${ch}">${ch}</button>`).join("")}</div>`).join("")}<div><button data-a="key" data-k="del" style="max-width:90px;font-size:15px">⌫ löschen</button></div></div>`;
+A.key=el=>{const k=el.dataset.k;X.typed=k==="del"?(X.typed||"").slice(0,-1):(X.typed||"")+k;document.querySelector(".inp .he").textContent=X.typed;};
+function answer(ok,w){const i=X.cur,t=today();S.st.n++;active();
+ if(X.first[i]===undefined){X.first[i]=ok;if(ok){X.right++;S.st.r++;S.tot.r++;earn(w?2:1);}else S.tot.w++;}
+ if(X.fresh){if(ok){if(!S.c[i])S.c[i]={s:2,d:t+1};}else X.q.push(i);}
+ else if(!X.free){const c=S.c[i];if(ok){if(X.first[i]){c.s=Math.min(S_MAX,c.s+1);c.d=t+INTERVAL[c.s];}else c.d=t+1;}else{c.s=Math.max(2,c.s-2);X.q.push(i);}}
+ else if(!ok)X.q.push(i);}
+A.qpick=el=>{if(X.lock)return;X.lock=true;const k=+el.dataset.i,ok=k===X.cur;answer(ok);el.classList.add(ok?"ok":"no");const c=card(X.cur);
+ if(!ok)document.querySelectorAll(".opts button").forEach(b=>{if(+b.dataset.i===X.cur)b.classList.add("ok");});
+ if(X.mode==="d"||!ok)pop(c.h,c.tr,c.de);speak(c.h);
+ setTimeout(()=>{X.qi++;render();},ok?700:2200);};
+A.wcheck=()=>{if(X.lock)return;X.lock=true;const c=card(X.cur),ok=strip(X.typed||"")===strip(c.h);answer(ok,true);pop(c.h,c.tr,(ok?"✓ ":"✗ ")+c.de);speak(c.h);X.typed="";setTimeout(()=>{X.qi++;render();},ok?900:2600);};
+V.msg=()=>`<div class="card"><p>${X.t}</p></div><button class="btn" data-a="go" data-v="${X.v||"home"}">Weiter</button>`;
+
+/* ----- Satzbau aus Kacheln ----- */
+let B=null;
+function bStart(str,xs,gaps){const w=parts(str);const gp=gaps||w.map((_,i)=>i);const pool=shuffle(gp.map(i=>({p:w[i],i})).concat((xs||[]).map(x=>({p:parts(x)[0],i:-1}))));B={w,gp,k:0,pool,miss:0,help:false,str};}
+function bHTML(){const fill=new Set(B.gp.slice(0,B.k)),gs=new Set(B.gp);
+ return `<div class="built"><span class="he">${B.w.map((p,i)=>(!gs.has(i)||fill.has(i))?W(p.h,p.tr,p.d):`<span class="gap">__</span>`).join(" ")}</span></div>
+ ${B.k>=B.gp.length?"":`<div class="tiles">${B.pool.map((t,j)=>`<span class="tile he sm ${t.u?"used":""}" data-a="btap" data-j="${j}">${esc(hv(t.p.h.replace(/[.,!?:;]/g,"")))}</span>`).join("")}</div>
+ <button class="btn sm sec" data-a="bhelp" ${B.help?"disabled":""}>Rafael fragen</button>`}`;}
+A.btap=el=>{const t=B.pool[+el.dataset.j],want=B.w[B.gp[B.k]];if(t.u)return;
+ if(t.p.h.replace(/[.,!?:;]/g,"")===want.h.replace(/[.,!?:;]/g,"")){t.u=true;B.k++;if(B.k>=B.gp.length){speak(HE(B.str));if(B.done)B.done();}render();}
+ else{B.miss++;el.classList.add("bad");pop(t.p.h,t.p.tr,t.p.d);setTimeout(()=>el.classList.remove("bad"),350);}};
+A.bhelp=()=>{const want=B.w[B.gp[B.k]];B.help=true;pop(want.h,want.tr,want.d+" (das nächste Wort)");render();};
+
+/* ----- Reise ----- */
+const XY=[[35.65,33.25],[35.57,33.02],[35.57,32.88],[35.52,32.83],[35.34,32.75],[35.30,32.70],[35.39,32.69],[35.33,32.61],[35.33,32.56],[35.05,32.67],[35.18,32.58],[35.24,32.41],[35.28,32.21],[35.29,32.05],[35.22,31.93],[35.46,31.87],[35.55,31.84],[34.79,31.25],[35.10,31.53],[34.95,31.69],[34.75,32.05],[35.20,31.70],[35.26,31.77],[35.245,31.778],[35.23,31.78]];
+const mx=l=>((l-34.35)/1.55*100).toFixed(1), my=l=>((33.35-l)/2.25*150).toFixed(1);
+function mapSVG(){const land=[[35.10,33.35],[35.10,33.09],[35.07,32.92],[34.96,32.83],[34.92,32.6],[34.85,32.3],[34.75,32.05],[34.6,31.75],[34.45,31.5],[34.3,31.3],[34.35,31.1],[35.9,31.1],[35.9,33.35]];
+ let h=`<svg class="map" viewBox="0 0 100 150"><polygon points="${land.map(p=>mx(p[0])+","+my(p[1])).join(" ")}" fill="#ead9b0"/>
+ <ellipse cx="${mx(35.59)}" cy="${my(32.82)}" rx="2.2" ry="4.2" fill="#8fb8c9"/><ellipse cx="${mx(35.48)}" cy="${my(31.5)}" rx="2.6" ry="11" fill="#8fb8c9"/>
+ <path d="M${mx(35.63)} ${my(33.2)} L${mx(35.6)} ${my(32.88)} M${mx(35.57)} ${my(32.76)} L${mx(35.55)} ${my(31.76)}" stroke="#8fb8c9" stroke-width="1" fill="none"/>
+ <polyline points="${XY.slice(0,S.place+1).map(p=>mx(p[0])+","+my(p[1])).join(" ")}" fill="none" stroke="#9a4b23" stroke-width=".8" stroke-dasharray="1.5 1"/>`;
+ XY.forEach((p,i)=>{if(i>=PLACES.length)return;const c=i===S.place?"#9a4b23":i<S.place?"#5f6b2d":"#b9a57c";h+=`<circle cx="${mx(p[0])}" cy="${my(p[1])}" r="${i===S.place?2.4:1.5}" fill="${c}"/>`;});
+ const c=XY[S.place];const lf=+mx(c[0])>55;h+=`<text x="${+mx(c[0])+(lf?-3.5:3.5)}" y="${+my(c[1])+1.5}" text-anchor="${lf?"end":"start"}" font-size="5" fill="#3a2a1a" font-weight="700">${esc(PLACES[S.place].de)}</text></svg>`;return h;}
+V.trip=()=>{const p=PLACES[S.place],done=!!S.sc[p.n],nx=PLACES[S.place+1];
+ let h=`<div class="top">${back()}${purse()}</div>${mapSVG()}
+ <div class="card"><div class="note">Ort ${p.n} · ${esc(p.era)} · ${esc(p.ref)}</div><div>${PN(p)}</div><p>${esc(p.about)}</p>
+ ${p.verse?`<div class="know"><div class="k">Vers · ${esc(p.verse.ref)}</div>${sent(p.verse.he,p.verse.de)}</div>`:""}
+ <p><b>Dein Anliegen:</b> ${esc(p.problem)}</p>
+ <button class="btn ${done?"sec":""}" data-a="scene">${done?"Noch einmal erleben":"Hingehen · "+esc(p.who)}</button></div>`;
+ if(nx){const need=PER_STOP*(S.place+1)-learnedN();const ok=done&&need<=0&&S.m>=nx.cost;
+  h+=`<div class="card"><h3>Weiter nach ${esc(nx.de)} · ${esc(nx.era)}</h3><p>${done?"✓":"○"} Siegel von ${esc(p.de)}<br>${need<=0?"✓":"○"} ${PER_STOP*(S.place+1)} Wörter gelernt ${need>0?`(noch ${need})`:""}<br>${S.m>=nx.cost?"✓":"○"} Weggeld: ${money(nx.cost)}</p><button class="btn grn" data-a="travel" ${ok?"":"disabled"}>Aufbrechen</button></div>`;}
+ else if(done)h+=raf("Du bist angekommen. Die ganze Reise liegt in deinem Reisebuch.");
+ h+=`<h3>Der Weg</h3>`+PLACES.map((q,i)=>`<div class="pl ${i<S.place?"done":i===S.place?"cur":"lock"}"><div class="n">${q.n}</div><div><b>${esc(q.de)}</b> <span class="he sm">${esc(hv(q.he))}</span><br><span class="note">${esc(q.era)} · ${esc(q.who)}</span></div></div>`).join("");
+ return h;};
+A.travel=()=>{const nx=PLACES[S.place+1];if(!nx||S.m<nx.cost)return;const was=coinTime();S.m-=nx.cost;S.place++;if(nx.coins&&!S.coins){S.coins=true;go("changer");}else go("trip");};
+V.changer=()=>`<h1>Beim Geldwechsler</h1><p class="nar">Am Stadttor sitzt ein Mann hinter einem kleinen Tisch mit Waage. Hier zahlt niemand mehr mit Silberbrocken.</p>
+${raf("Wir sind in der Zeit der Römer. Hier zählt man Münzen. Gib ihm dein Silber, er wiegt es und zahlt dich aus.")}
+<div class="card"><p>Dein Silber: <b>${silver(S.m)}</b></p><p>Der Wechsler zählt dir hin: <b>${coins(S.m)}</b></p></div>
+<div class="know"><div class="k">Alltag damals</div>Die kleinste Münze ist die <b>Pruta</b> (פְּרוּטָה), griechisch Lepton. Der <b>Dinar</b> (דִּינָר) ist ein römischer Silberdenar, dafür arbeitet ein Tagelöhner einen ganzen Tag. 192 Prutot sind ein Dinar. Geldwechsler nehmen für den Tausch einen kleinen Aufschlag; wir lassen ihn hier weg.<div class="src">Matthäus 20,2; Markus 12,42; Mischna Schekalim 1,6–7</div></div>
+${raf("Sobald wir wieder in eine ältere Zeit kommen, wiegt man dein Geld wieder. Der Wert bleibt derselbe.")}
+<button class="btn" data-a="go" data-v="trip">Weiter</button>`;
+
+/* ----- Szene ----- */
+let Q=null;
+A.scene=()=>{const p=PLACES[S.place];Q={p,i:0,miss:0,kind:"scene"};stepPrep();go("scene");};
+function stepPrep(){const t=Q.p.turns[Q.i];if(t&&t.t==="s"){bStart(g(t),t.x);B.done=()=>{Q.miss+=B.miss;};}else B=null;if(t&&t.t==="k")S.know[Q.p.n+":"+Q.i]=1;if(t&&t.t==="p")setTimeout(()=>speak(HE(g(t))),200);}
+function turnHTML(t,cur){
+ if(t.t==="n")return `<p class="nar">${esc(t.de)}</p>`;
+ if(t.t==="r")return raf(esc(t.de));
+ if(t.t==="p")return `<div class="npc"><div class="note"><b>${esc(t.who||Q.p.who)}</b></div>${sent(g(t),cur?"":t.de)}${cur?`<button class="btn sm sec" data-a="showde">Übersetzung zeigen</button><div class="de" id="tde" style="display:none">${esc(t.de)}</div>`:""}</div>`;
+ if(t.t==="k")return `<div class="know"><div class="k">${{alltag:"Alltag damals",bezug:"Zusammenhang",wort:"Im Wort verborgen"}[t.kind]||"Wissen"}</div><b>${esc(t.title)}</b><br>${esc(t.text)}<div class="src">${esc(t.src||"")}</div></div>`;
+ if(t.t==="s")return cur?`<div class="me"><div class="note"><b>Du willst sagen:</b> ${esc(t.de)}</div>${bHTML()}${B.k>=B.gp.length&&S.o.tr?`<div class="tr">${esc(TR(B.str))}</div>`:""}</div>`:`<div class="me">${sent(g(t),t.de)}</div>`;
+ return "";}
+V.scene=()=>{const p=Q.p,ts=p.turns;if(Q.i>=ts.length)return sceneEnd();
+ const t=ts[Q.i],wait=t.t==="s"&&B&&B.k<B.gp.length;
+ return `<div class="top">${back("trip","Abbrechen")}<span class="note">${esc(p.de)} · ${esc(p.era)}</span></div><div class="bar"><i style="width:${Q.i/ts.length*100}%"></i></div>
+ <div class="log">${ts.slice(Math.max(0,Q.i-3),Q.i).map(x=>turnHTML(x,false)).join("")}${turnHTML(t,true)}</div>
+ ${wait?"":`<button class="btn" data-a="snext">Weiter</button>`}`;};
+A.showde=()=>{const e=document.getElementById("tde");if(e)e.style.display="block";};
+A.snext=()=>{Q.i++;stepPrep();render();};
+function sceneEnd(){const p=Q.p;if(!Q.quiz){Q.quiz=true;Q.qi=0;Q.qr=0;}
+ if(Q.qi<p.quiz.length){const q=p.quiz[Q.qi];Q.lock=false;return `<h2>Was hast du mitgenommen?</h2><div class="bar"><i style="width:${Q.qi/p.quiz.length*100}%"></i></div><div class="card"><b>${esc(q.q)}</b></div><div class="opts">${q.a.map((a,i)=>`<button data-a="kpick" data-i="${i}">${esc(a)}</button>`).join("")}</div>`;}
+ const first=!S.sc[p.n];if(first){S.sc[p.n]=1;earn(10+Q.qr*5);}active();
+ return `<h1>Siegel von ${esc(p.de)}</h1><div style="text-align:center;margin:14px"><span class="seal" style="width:90px;height:90px;font-size:15px"><span class="he" style="font-size:1.6em">${esc(hv(p.he))}</span></span></div>
+ <div class="card"><p>Fehler beim Sprechen: ${Q.miss}</p><p>Wissensfragen: ${Q.qr} von ${p.quiz.length}</p>${first?`<p>Dazu bekommen: <b>${money(10+Q.qr*5)}</b></p>`:""}</div>
+ ${raf(Q.miss<=2?"Du hast es selbst geschafft. Darum geht es.":"Es war holprig, aber du hast es selbst gesagt. Beim nächsten Mal geht es leichter.")}<button class="btn" data-a="go" data-v="trip">Weiter</button>`;}
+A.kpick=el=>{const src=Q.kind==="book"?Q.qs[Q.qi]:Q.p.quiz[Q.qi];if(Q.lock)return;Q.lock=true;const ok=+el.dataset.i===src.c;if(ok)Q.qr++;el.classList.add(ok?"ok":"no");document.querySelectorAll(".opts button")[src.c].classList.add("ok");setTimeout(()=>{Q.qi++;render();},ok?650:1900);};
+
+/* ----- Tagesereignis ----- */
+function tier(){return S.place<10?1:S.place<16?2:3;}
+function evToday(){if(!S.earned&&!(S.ev&&S.ev.d===today()))return null;if(!S.ev||S.ev.d!==today()){const pool=EVENTS.filter(e=>e.lv===tier());if(!pool.length)return null;const min=Math.min(...pool.map(e=>S.evSeen[e.id]||0));const c=pool.filter(e=>(S.evSeen[e.id]||0)===min&&(!S.ev||e.id!==S.ev.id));S.ev={d:today(),id:(c[0]||pool[0]).id,done:false};}return S.ev.done?null:EVENTS.find(e=>e.id===S.ev.id);}
+function evPanel(){const e=evToday();if(!e)return "";return `<div class="card" style="border-color:#d9a05b;background:#fdf1dc"><b>Unterwegs: ${esc(e.title)}</b><p>${esc(e.sit)}</p><button class="btn sm" data-a="evgo">Darum kümmern</button></div>`;}
+let E=null;
+A.evgo=()=>{const e=evToday();if(!e)return;E={e,i:-1,miss:0};go("event");};
+V.event=()=>{const e=E.e;let h=`<div class="top">${back()}${purse()}</div><h2>${esc(e.title)}</h2><p class="nar">${esc(e.sit)}</p>`;
+ if(E.i<0)return h+`<div class="npc"><div class="note"><b>${esc(e.who)}</b></div>${sent(g(e.p),e.p.de)}</div>${e.raf?raf(esc(e.raf)):""}<button class="btn" data-a="evnext">Antworten</button>`;
+ if(E.i>=e.steps.length){const dear=E.miss>e.steps.length,cost=Math.round(e.cost*(dear?1.5:1));
+  if(!E.paid){E.paid=true;S.m=Math.max(0,S.m-cost);S.ev.done=true;S.evSeen[e.id]=(S.evSeen[e.id]||0)+1;active();}
+  return h+`<div class="card"><p>Du bekommst: <b>${esc(e.item)}</b></p><p>Bezahlt: <b>${money(cost)}</b>${dear?" (Preis für Fremde, weil es zu holprig war)":""}</p></div><button class="btn" data-a="go" data-v="home">Weiter</button>`;}
+ const s=e.steps[E.i],wait=B.k<B.gp.length;
+ return h+`<div class="me"><div class="note"><b>Du willst sagen:</b> ${esc(s.de)}</div>${bHTML()}${!wait&&S.o.tr?`<div class="tr">${esc(TR(B.str))}</div>`:""}</div>${wait?"":`<button class="btn" data-a="evnext">Weiter</button>`}`;};
+A.evnext=()=>{if(B&&E.i>=0)E.miss+=B.miss;E.i++;const s=E.e.steps[E.i];if(s){bStart(g(s),s.x);}render();};
+
+/* ----- Reisebuch ----- */
+V.book=()=>{let h=`${back()}<h1>Reisebuch</h1><div>${PLACES.map(p=>`<span class="seal ${S.sc[p.n]?"":"off"}">${p.n}</span>`).join("")}</div>`;
+ const ks=Object.keys(S.know);if(!ks.length)return h+raf("Noch leer. Was du unterwegs erfährst, steht dann hier.");
+ if(Object.keys(S.sc).length)h+=`<button class="btn sec" data-a="bookq">Wissen wiederholen</button>`;
+ PLACES.forEach(p=>{const mine=p.turns.map((t,i)=>({t,i})).filter(x=>x.t.t==="k"&&S.know[p.n+":"+x.i]);if(!mine.length)return;Q=Q||{};h+=`<h2>${esc(p.de)} <span class="note">${esc(p.era)}</span></h2>`+mine.map(x=>turnHTML(x.t,false)).join("");});return h;};
+A.bookq=()=>{const qs=[];PLACES.forEach(p=>{if(S.sc[p.n])p.quiz.forEach(q=>qs.push(q));});Q={kind:"book",qs:shuffle(qs).slice(0,5),qi:0,qr:0};go("bookq");};
+V.bookq=()=>{if(Q.qi>=Q.qs.length){if(!Q.paid){Q.paid=true;earn(Q.qr*2);active();}return `<h1>Wissen</h1><div class="card"><p>${Q.qr} von ${Q.qs.length} richtig.</p></div><button class="btn" data-a="go" data-v="book">Weiter</button>`;}
+ const q=Q.qs[Q.qi];Q.lock=false;return `${back("book")}<div class="bar"><i style="width:${Q.qi/Q.qs.length*100}%"></i></div><div class="card"><b>${esc(q.q)}</b></div><div class="opts">${q.a.map((a,i)=>`<button data-a="kpick" data-i="${i}">${esc(a)}</button>`).join("")}</div>`;};
+
+/* ----- Psalmen ----- */
+const PST=["Hören","Ordnen","Lücken","Anfangsbuchstaben","Auswendig"];
+const pst=(n,v)=>(S.ps[n]&&S.ps[n][v])||0;
+V.psalms=()=>`${back()}<h1><span class="he">תְּהִלִּים</span> Psalmen</h1>${raf("Einen Psalm lernt man Vers für Vers. Erst hören und verstehen, dann ordnen, dann verschwindet der Text Stück für Stück. Am Ende sagst du ihn ganz auf.")}
+<p>Saiten auf Davids Leier: ${PSALMS.map(p=>`<span class="seal ${S.psDone[p.n]?"":"off"}">${p.n}</span>`).join("")}</p>
+${PSALMS.map(p=>{const d=p.verses.filter(v=>pst(p.n,v.v)>=5).length;return `<div class="card" data-a="ps" data-n="${p.n}" style="cursor:pointer"><b>Psalm ${p.n}</b> · ${esc(p.title)}<div class="note">${p.verses.length} Verse · ${d} auswendig</div><div class="bar"><i style="width:${d/p.verses.length*100}%"></i></div></div>`;}).join("")}
+<p class="note">Die Sprache der Psalmen ist älter als das Hebräisch auf deinen Karten. Tippe auf ein Wort, dann siehst du Aussprache und Bedeutung.</p>`;
+const psal=n=>PSALMS.find(p=>p.n===+n);
+A.ps=el=>go("psalm",{n:+el.dataset.n});
+V.psalm=()=>{const p=psal(X.n),all=p.verses.every(v=>pst(p.n,v.v)>=5);
+ return `${back("psalms","Psalmen")}<h1>Psalm ${p.n}</h1><p><b>${esc(p.title)}</b></p><p>${esc(p.about)}</p>${p.hint?`<p class="note">Merkhilfe: ${esc(p.hint)}</p>`:""}
+ ${p.audio?`<div class="card"><b>Ganzen Psalm anhören</b> <span class="note">gelesen, nicht gesungen · Mechon Mamre</span><audio controls preload="none" src="${esc(p.audio)}"></audio></div>`:""}
+ <div class="card"><a class="btn sm sec" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent("תהילים "+p.n+" שיר")}">Vertonungen suchen</a><span class="note"> öffnet YouTube mit hebräischer Suche</span></div>
+ <button class="btn ${all?"grn":"sec"}" data-a="pswhole" ${all?"":"disabled"}>${S.psDone[p.n]?"✓ ":""}Ganzen Psalm aufsagen</button>
+ ${p.verses.map(v=>{const s=pst(p.n,v.v);return `<div class="card"><div class="top"><b>Vers ${v.v}</b><span class="dots">${PST.map((_,i)=>`<i class="${i<s?"on":""}"></i>`).join("")}</span></div>${sent(v.he)}<button class="btn sm" data-a="psv" data-v="${v.v}">${s>=5?"Wiederholen":PST[s]}</button></div>`;}).join("")}`;};
+A.psv=el=>{const p=psal(X.n),v=p.verses.find(x=>x.v===+el.dataset.v);let s=Math.min(4,pst(p.n,v.v));const x={n:p.n,v:v.v,s,shown:false};
+ if(s===1)bStart(v.he);if(s===2){const w=parts(v.he),k=Math.max(1,Math.round(w.length*.5));bStart(v.he,null,shuffle(w.map((_,i)=>i)).slice(0,k).sort((a,b)=>a-b));}
+ go("psv",x);if(s===0)speak(HE(v.he),.7);};
+function psUp(){const o=S.ps[X.n]=S.ps[X.n]||{};o[X.v]=Math.max(o[X.v]||0,X.s+1);earn(2);active();}
+V.psv=()=>{const p=psal(X.n),v=p.verses.find(x=>x.v===X.v),w=parts(v.he);
+ let h=`${back("psalm","Psalm "+p.n).replace('data-v="psalm"','data-v="psalm" data-n="'+p.n+'"')}<h2>Psalm ${p.n}, Vers ${v.v} · ${PST[X.s]}</h2>`;
+ if(X.s===0)return h+`<div class="card">${sent(v.he,v.de)}<p><button class="btn sm sec" data-a="say" data-h="${esc(HE(v.he))}" data-r=".55">Langsam vorlesen</button>${recHTML()}</p></div>${raf("Lies laut mit. Tippe auf jedes Wort, das du nicht kennst. Dann sprich den Vers selbst.")}<button class="btn" data-a="psok">Verstanden, weiter</button>`;
+ if(X.s===1||X.s===2){const done=B.k>=B.gp.length;return h+`<div class="card">${bHTML()}${done?`<div class="tr">${esc(TR(v.he))}</div><div class="de">${esc(v.de)}</div>`:""}</div>${done?`<button class="btn" data-a="psok">Weiter</button>`:""}`;}
+ const cue=X.s===3?`<div class="he" style="font-size:1.7em">${w.map(q=>esc(hv(q.h).replace(NIK,"").slice(0,1))+"…").join(" ")}</div>`:`<p class="note">Kein Text. Sag den Vers auswendig.</p>`;
+ return h+`<div class="card">${cue}${X.shown?`<hr>${sent(v.he,v.de)}`:""}</div>${recHTML()}
+ ${X.shown?`<div class="row"><button class="btn sec" data-a="psno">Noch nicht</button><button class="btn grn" data-a="psok">Konnte ich</button></div>`:`<button class="btn" data-a="psshow">Aufgesagt, zeig den Vers</button>`}`;};
+A.psshow=()=>{X.shown=true;render();};
+A.psok=()=>{psUp();go("psalm",{n:X.n});};
+A.psno=()=>go("psalm",{n:X.n});
+A.pswhole=()=>go("pswhole",{n:X.n,k:0});
+V.pswhole=()=>{const p=psal(X.n);return `${back("psalm").replace('data-v="psalm"','data-v="psalm" data-n="'+p.n+'"')}<h2>Psalm ${p.n} ganz</h2>${raf("Sag ihn von Anfang bis Ende. Deck erst danach auf.")}${recHTML()}
+ ${p.verses.map((v,i)=>`<div class="card"><b>${v.v}</b> ${i<X.k?sent(v.he,v.de):`<span class="note">verdeckt</span>`}</div>`).join("")}
+ ${X.k<p.verses.length?`<button class="btn" data-a="pwnext">Nächsten Vers aufdecken</button>`:`<div class="row"><button class="btn sec" data-a="psno">Noch Lücken</button><button class="btn grn" data-a="pwok">Ich kann ihn</button></div>`}`;};
+A.pwnext=()=>{X.k++;render();};
+A.pwok=()=>{if(!S.psDone[X.n]){S.psDone[X.n]=today();earn(40);}go("psalm",{n:X.n});};
+/* eigene Aufnahme, bleibt auf dem Gerät */
+let rec=null,recURL=null;
+const recHTML=()=>(navigator.mediaDevices&&window.MediaRecorder)?`<div><button class="btn sm sec" data-a="rec">${rec?"■ Aufnahme beenden":"● Mich aufnehmen"}</button>${recURL?`<audio controls src="${recURL}"></audio>`:""}</div>`:"";
+A.rec=async()=>{if(rec){rec.stop();return;}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(recURL)URL.revokeObjectURL(recURL);recURL=URL.createObjectURL(new Blob(ch));rec=null;render();};rec.start();render();}catch(e){rec=null;}};
+
+/* ----- Einstellungen ----- */
+V.set=()=>`${back()}<h1>Einstellungen</h1>
+<div class="card"><button class="btn sec" data-a="tog" data-k="nik">Vokalzeichen: ${S.o.nik?"an":"aus"}</button><button class="btn sec" data-a="tog" data-k="tr">Umschrift unter Sätzen: ${S.o.tr?"an":"aus"}</button><button class="btn sec" data-a="togf">Anrede: ${S.f?"als Frau":"als Mann"}</button></div>
+<div class="card"><h3>So liest du die Umschrift</h3><p><b>sch</b> wie in Schule · <b>ch</b> wie in Bach · <b>ts</b> wie in Katze · <b>z</b> stimmhaftes s wie in Rose · <b>s</b> scharfes s · <b>'</b> kurzer Absatz zwischen zwei Vokalen. Betont wird meist die letzte Silbe.</p></div>
+<div class="card"><h3>Vorlesen</h3><p>${canSpeak()?"Dieses Gerät hat eine hebräische Stimme.":"Dieses Gerät hat keine hebräische Vorlesestimme. Die Lautsprecher-Knöpfe fehlen deshalb. Am iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Hebräisch."}</p></div>
+<div class="card"><h3>Stand</h3><p>${learnedN()} Wörter · ${Object.keys(S.sc).length} Siegel · ${S.tot.r} richtig, ${S.tot.w} falsch</p><button class="btn sec" data-a="reset">Alles von vorn</button></div>
+<p class="note">Die hebräischen Texte sind noch nicht von einem Muttersprachler geprüft. Der Stand ist nur auf diesem Gerät gespeichert.</p>`;
+A.tog=el=>{S.o[el.dataset.k]=!S.o[el.dataset.k];render();};
+A.togf=()=>{S.f=!S.f;render();};
+A.reset=()=>{if(confirm("Wirklich alles löschen und neu beginnen?")){S=blank();go("start");}};
+
+/* ----- Steuerung ----- */
+A.go=el=>go(el.dataset.v,el.dataset.n?{n:+el.dataset.n}:{});
+A.say=el=>speak(el.dataset.h,+el.dataset.r||undefined);
+A.popx=()=>{document.getElementById("pop").style.display="none";};
+document.addEventListener("click",ev=>{const a=ev.target.closest("[data-a]");const w=ev.target.closest(".w");
+ if(w&&!(a&&a.dataset.a==="btap")){pop(w.dataset.h,w.dataset.tr,w.dataset.d);speak(w.dataset.h);if(!a||a.dataset.a==="go"&&w.closest(".card[data-a]"))return;}
+ else if(!ev.target.closest("#pop"))A.popx();
+ if(a&&A[a.dataset.a])A[a.dataset.a](a);});
+try{findVoice();speechSynthesis.onvoiceschanged=()=>{const h=canSpeak();findVoice();if(h!==canSpeak())render();};}catch(e){}
+load();render();
+</script>
+</body>
+</html>
