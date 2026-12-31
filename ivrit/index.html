@@ -167,11 +167,13 @@ const LOOK={1:{f:1,r:"#a8623c",hd:"veil",hc:"#d8c9a3",staff:1},2:{r:"#b08a5a",hd
  11:{r:"#7a4a3a",b:1},12:{r:"#b5562f",hd:"scarf",hc:"#e3c887",b:1},13:{f:1,r:"#9c5a4a",hd:"veil",hc:"#dcd0b4"},14:{f:1,r:"#4f6a8a",hd:"veil",hc:"#efe6d0"},15:{r:"#9a8a5a",b:1,staff:1},
  16:{r:"#5a3f7a",m:"#c9a24a",b:1},17:{r:"#a07a4a",m:"#7a5a35",b:1,staff:1},18:{r:"#d8cdb0",m:"#8a5a3a",b:2,h:"#bdb6aa",staff:1},19:{r:"#7a3f3f",hd:"scarf",hc:"#e3c887",b:1},20:{r:"#b08a5a",staff:1},
  21:{r:"#3f5a7a",hd:"scarf",hc:"#c9b48a",b:1},22:{f:1,r:"#a8804a",hd:"veil",hc:"#e9dcc0"},23:{f:1,r:"#7a5a6a",hd:"veil",hc:"#e6dcc6"},24:{r:"#6f7f3f",b:2,h:"#bdb6aa",hd:"scarf"},25:{r:"#6a2f4f",m:"#c9a24a",b:1,hd:"crown"}};
-const ART="art/",AV="?v=1";const pid=n=>"p"+String(n).padStart(2,"0");const myPic=()=>S.f?"me_f":"me_m";
+const ART="art/",AV="?v=2";const WHO={"6:Mirjam":"s01","7:Späher":"s02","7:Hirte am Weg":"s03","7:Barak":"s04","7:Debora":"p07","10:Diener":"s05","12:Josef":"s06","16:Diener":"s07","17:Hirte":"s08","18:Knecht":"s09","18:Avraham":"p18","18:Sara":"s10","19:Händler":"s11","19:Avraham":"p18","20:Eliav":"s12","20:Wächter":"s13","22:Boas":"s14","22:Noomi":"s15","23:Elasar":"s16","23:Mirjam":"s17","24:Jünger":"s18","25:Aufseher":"s19","25:Königin von Saba":"s20"};const EVW={"Frau am Brunnen":"v01","Bäcker":"v02","Schuster":"v03","Händlerin am Markt":"v04","Ölhändler":"v05","Wirt der Herberge":"v06","Junge am Brunnen":"v07","Hirte":"v08","Dattelhändler":"v09","Weberin":"v10","Bauer":"v11","Zöllner am Tor":"v12","Näherin":"v13","Linsenhändler":"v14","Kameltreiber":"v15","Salzhändler":"v16","Töpfer":"v17","Heilerin im Dorf":"v18","Fährmann am Jordan":"v19","Wirtin der Herberge":"v20","Tuchhändler":"v21","Ältester am Tor":"v22","Wüstenführer":"v23","Hausherr in Jerusalem":"v24","Fischer am See":"v25","Frau an der Handmühle":"v26","Schreiber am Tor":"v27","Handwerker":"v28","Händlerin am Stadttor":"v29","Fischhändlerin in Magdala":"v30","Bauer am Fuß des Berges":"v31","Frau bei den Matten":"v32","Obsthändler bei Schchem":"v33","Holzsammlerin bei Bet-El":"v34","Korbflechterin unter den Palmen":"v35","Balsamhändler":"v36","Levit am Eingang des Tempels":"v37","Händler aus Saba":"v38","Diener Elijahus":"s05","Der Diener Elijahus":"s05","Knecht am Brunnen":"s09","Wächter beim Gepäck":"s13","Boas":"s14","Händler am Stadttor":"s11"};const LEUTE={1:["l01"],2:["l02"],3:["l03","l04"],4:["l05","l06"],5:["l07"],6:["l08"],7:["l09"],8:["l10"],9:["l11"],10:["l12"],11:["l13"],12:["l14"],13:["l15"],14:["l16","l17"],15:["l18"],16:["l19","l20"],17:["l21"],18:["l22"],19:["l23","l24"],20:["l25","l26"],21:["l27","l28"],22:["l29","l30"],23:["l31"],24:["l32"],25:["l33","l34"]};const pid=n=>"p"+String(n).padStart(2,"0");const myPic=()=>S.f?"me_f":"me_m";
 const pic=(n,h,st)=>`<img class="pic" src="${ART}${n}.webp${AV}" alt="" style="height:${h}px;${st||""}">`;
 const hasImg=n=>typeof CRED!=="undefined"&&CRED[n];
 const img2=n=>String(n).padStart(2,"0");
-function stage(p){return `<div class="stage" style="background-image:url(${ART}bg${img2(p.n)}.webp${AV})">${pic(myPic(),172,"left:2%")}${pic("raf",178,"left:24%")}${pic(pid(p.n),174,"right:3%")}</div>`;}
+const wp=(n,who)=>WHO[n+":"+who]||pid(n);const evp=e=>EVW[e.who]||(e.at?pid(e.at):"v01");
+function stage(p,right,noL){const L=noL?[]:LEUTE[p.n]||[];return `<div class="stage" style="background-image:url(${ART}bg${img2(p.n)}.webp${AV})">${L.map((k,j)=>pic(k,118,`left:${48+j*16}%;bottom:26px;filter:brightness(.9) drop-shadow(0 2px 2px rgba(0,0,0,.3))`)).join("")}${pic(myPic(),172,"left:2%")}${pic("raf",178,"left:24%")}${pic(right||pid(p.n),174,"right:3%")}</div>`;}
+function curSp(){for(let j=Q.i;j>=0;j--){const t=Q.p.turns[j];if(t&&t.t==="p")return wp(Q.p.n,t.who);}return pid(Q.p.n);}
 
 /* ---------- Ansichten ---------- */
 let view="home", X={};
@@ -337,13 +339,13 @@ function stepPrep(){const t=Q.p.turns[Q.i];if(t&&t.t==="s"){bStart(g(t),t.x);B.d
 function turnHTML(t,cur){
  if(t.t==="n")return `<p class="nar">${esc(t.de)}</p>`;
  if(t.t==="r")return `<div class="who">${pic("raf",64)}<div>${raf(esc(t.de))}</div></div>`;
- if(t.t==="p")return `<div class="who"><div><div class="npc"><div class="note"><b>${esc(t.who||Q.p.who)}</b></div>${sent(g(t),cur?"":t.de)}${cur?`<button class="btn sm sec" data-a="showde">${L("Übersetzung zeigen")}</button><div class="de" id="tde" style="display:none">${esc(t.de)}</div>`:""}</div></div>${pic(pid(Q.p.n),64)}</div>`;
+ if(t.t==="p")return `<div class="who"><div><div class="npc"><div class="note"><b>${esc(t.who||Q.p.who)}</b></div>${sent(g(t),cur?"":t.de)}${cur?`<button class="btn sm sec" data-a="showde">${L("Übersetzung zeigen")}</button><div class="de" id="tde" style="display:none">${esc(t.de)}</div>`:""}</div></div>${pic(wp(Q.p.n,t.who),64)}</div>`;
  if(t.t==="k")return `<div class="know"><div class="k">${L({alltag:"Alltag damals",bezug:"Zusammenhang",wort:"Im Wort verborgen"}[t.kind]||"Wissenskarten")}</div><b>${esc(t.title)}</b><br>${esc(t.text)}<div class="src">${esc(t.src||"")}</div></div>`;
  if(t.t==="s")return cur?`<div class="me"><div class="note"><b>${L("Du willst sagen")}:</b> ${esc(t.de)}</div>${bHTML()}${B.k>=B.gp.length&&S.o.tr?`<div class="tr">${esc(TR(B.str))}</div>`:""}</div>`:`<div class="me">${sent(g(t),t.de)}</div>`;
  return "";}
 V.scene=()=>{const p=Q.p,ts=p.turns;if(Q.i>=ts.length)return sceneEnd();
  const t=ts[Q.i],wait=t.t==="s"&&B&&B.k<B.gp.length;
- return `<div class="top">${back("trip","Abbrechen")}<span class="note">${esc(p.de)} · ${esc(p.era)}</span></div><div class="bar"><i style="width:${Q.i/ts.length*100}%"></i></div>${stage(p)}
+ return `<div class="top">${back("trip","Abbrechen")}<span class="note">${esc(p.de)} · ${esc(p.era)}</span></div><div class="bar"><i style="width:${Q.i/ts.length*100}%"></i></div>${stage(p,curSp())}
  <div class="log">${ts.slice(Math.max(0,Q.i-3),Q.i).map(x=>turnHTML(x,false)).join("")}${turnHTML(t,true)}</div>
  ${wait?"":`<button class="btn" data-a="snext">${L("Weiter")}</button>`}`;};
 A.showde=()=>{const e=document.getElementById("tde");if(e)e.style.display="block";};
@@ -362,8 +364,8 @@ function evToday(){if(!S.earned&&!(S.ev&&S.ev.d===today()))return null;if(!S.ev|
 function evPanel(){const e=evToday();if(!e)return "";return `<div class="card" style="border-color:#d9a05b;background:#fdf1dc"><b>Unterwegs: ${esc(e.title)}</b><p>${esc(e.sit)}</p><button class="btn sm" data-a="evgo">${L("Darum kümmern")}</button></div>`;}
 let E=null;
 A.evgo=()=>{const e=evToday();if(!e)return;E={e,i:-1,miss:0};go("event");};
-V.event=()=>{const e=E.e;let h=`<div class="top">${back()}${purse()}</div><h2>${esc(e.title)}</h2><p class="nar">${esc(e.sit)}</p>`;
- if(E.i<0)return h+`<div class="npc"><div class="note"><b>${esc(e.who)}</b></div>${sent(g(e.p),e.p.de)}</div>${e.raf?raf(esc(e.raf)):""}<button class="btn" data-a="evnext">Antworten</button>`;
+V.event=()=>{const e=E.e;let h=`<div class="top">${back()}${purse()}</div><h2>${esc(e.title)}</h2>${stage(PLACES[e.at?e.at-1:S.place]||PLACES[0],evp(e),true)}<p class="nar">${esc(e.sit)}</p>`;
+ if(E.i<0)return h+`<div class="who"><div><div class="npc"><div class="note"><b>${esc(e.who)}</b></div>${sent(g(e.p),e.p.de)}</div></div>${pic(evp(e),64)}</div>${e.raf?raf(esc(e.raf)):""}<button class="btn" data-a="evnext">Antworten</button>`;
  if(E.i>=e.steps.length){const dear=E.miss>e.steps.length,cost=Math.round(e.cost*(dear?1.5:1));
   if(!E.paid){E.paid=true;S.m=Math.max(0,S.m-cost);S.ev.done=true;S.evSeen[e.id]=(S.evSeen[e.id]||0)+1;active();}
   return h+`<div class="card"><p>Du bekommst: <b>${esc(e.item)}</b></p><p>Bezahlt: <b>${money(cost)}</b>${dear?" (Preis für Fremde, weil es zu holprig war)":""}</p></div><button class="btn" data-a="go" data-v="home">Weiter</button>`;}
