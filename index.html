@@ -81,6 +81,12 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-o
 .song .gap.now{border-color:var(--sea);background:rgba(0,0,0,.05);letter-spacing:.12em;padding:0 .3em;font-variant-ligatures:none}
 .song .sline.dim{opacity:.45}.song .sline.cur{font-size:1.35rem}
 .lstage{position:relative;margin:6px 0}
+.evp{border:2px solid #ffd23f}
+.ebub{margin:8px 0;padding:10px 14px;border-radius:16px;background:rgba(0,0,0,.05);line-height:1.35}.ebub i{display:block;font-size:.78rem;font-style:normal;color:var(--muted)}.ebub.me{background:#e3f1fb}
+.ebuilt{min-height:2.4em;margin:10px 0 0;padding:6px 4px;border-bottom:2px dashed var(--line);font-size:1.25rem;font-weight:700}.ebuilt.ok{border-bottom-color:transparent;color:var(--sea)}
+.etiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.etile{padding:11px 15px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font:700 1.05rem/1 inherit;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;touch-action:manipulation}
+.etile.used{opacity:.22;pointer-events:none}.etile.no{background:#ffd0cc;border-color:#d9534f}
 .song .gloss{display:block;font-size:.9rem;font-weight:400;color:var(--muted);margin-top:.35em;line-height:1.35}
 .song .gap.no{color:#c0392b;border-color:transparent;min-width:0}.song .speak{margin-top:6px}
 .tbar{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden;margin:8px 0}.tbar i{display:block;height:100%;background:var(--sea);animation:tbar 10s linear forwards}
@@ -948,11 +954,12 @@ function wordDe(raw){ const w=wClean(raw); if(!w) return null;
     if(n>=3&&n>=k.length-2&&n>=w.length-2&&n>bl){ bl=n; best=k; } }
   return best?{hr:HRW[best].hr,de:HRW[best].de,sure:false}:null; }
 function tapHr(text,sentDe){ return `<span class="tws"${sentDe?` data-sd="${esc(sentDe)}"`:""}>`+String(text).split(/(\s+)/).map(p=>/\S/.test(p)&&wClean(p)?`<span class="tw">${esc(p)}</span>`:esc(p)).join("")+`</span>`; }
+function twMark(html,w){ if(!w||w.length<2) return html; return html.replace(new RegExp("(^|[^a-zčćžšđ])("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![a-zčćžšđ])","gi"),"$1<u>$2</u>"); }
 function twShow(el){
   if(view==="quest"&&!(S.g&&S.g.t)){ S.g=S.g||{}; S.g.t=1; saveLocal(); document.querySelectorAll(".taphint").forEach(x=>x.remove()); }
   document.querySelectorAll(".twpop").forEach(x=>x.remove()); document.querySelectorAll(".tw.on").forEach(x=>x.classList.remove("on"));
   const own=el.dataset.de, r=own?null:wordDe(el.textContent), sd=el.parentElement.dataset.sd||"";
-  const ui=el.parentElement.classList.contains("ui"), wl=r?`<b>${esc(r.hr)}</b> ${r.sure?"=":"≈"} ${esc(r.de)}`:"";
+  const ui=el.parentElement.classList.contains("ui"), wl=r?`<b>${esc(r.hr)}</b> ${r.sure?"=":"≈"} ${twMark(esc(r.de),wClean(el.textContent))}`:"";
   const html=own?esc(own):ui&&sd?(wl?wl+"<br>":"")+`<i>Satz:</i> ${esc(sd)}`:wl?wl:sd?`<i>Im Satz:</i> ${esc(sd)}`:/^[A-ZČĆŽŠĐ]/.test(el.textContent)?"Ein Name":"Dieses Wort steht noch nicht im Wörterbuch.";
   const p=document.createElement("div"); p.className="twpop"; p.innerHTML=html; document.body.appendChild(p); el.classList.add("on");
   const b=el.getBoundingClientRect(), w=p.offsetWidth, x=Math.max(8,Math.min(innerWidth-w-8,b.left+b.width/2-w/2));
@@ -976,10 +983,10 @@ let S = load();          // {cards:{id:{s,due,last}}, perDay, day:{date,n}}
 let syncNote = "Fortschritt wird auf diesem Gerät gespeichert.";
 let fbAuth=null, fbDb=null, fbUser=null, kNote="", kBusy=false, kMode="in", rang=null, kWipe=false;
 
-function blank(){ return {cards:{},perDay:5,mode:"quiz",city:0,earned:0,spent:0,quests:{},route:3,av:null,day:{date:today(),n:0}}; }
+function blank(){ return {eco:2,cards:{},perDay:5,mode:"quiz",city:0,earned:0,spent:0,quests:{},route:3,av:null,day:{date:today(),n:0}}; }
 function today(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function load(){
-  try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.cards){ if(s.earned==null){ s.earned=s.money||0; s.spent=0; } if(s.route!==3){ s.city=Math.min(CITIES.length-1,Math.floor(Object.keys(s.cards).length/PER_STOP)); s.quests={}; s.route=3; } return Object.assign(blank(),s); } }catch(e){}
+  try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.cards){ if(s.earned==null){ s.earned=s.money||0; s.spent=0; } if(s.eco!==2){ s.earned=Math.round(s.earned*10)/100; s.spent=Math.round((s.spent||0)*10)/100; s.eco=2; } if(s.route!==3){ s.city=Math.min(CITIES.length-1,Math.floor(Object.keys(s.cards).length/PER_STOP)); s.quests={}; s.route=3; } return Object.assign(blank(),s); } }catch(e){}
   return blank();
 }
 function saveLocal(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
@@ -1193,8 +1200,12 @@ function vGoal(){
       ${!cur&&fbAuth&&!fbUser?`<button class="link" data-act="konto">Ich habe schon ein Konto</button>`:""}`;
   $app.insertAdjacentHTML("beforeend",`<div class="ov"><div class="dlg" role="dialog" aria-modal="true">${box}</div></div>`);
 }
-function wallet(){ return Math.max(0,S.earned-S.spent); }
-function earn(n){ if(n>0){ S.earned+=n; if(R) R.earned=(R.earned||0)+n; } }
+/* Wirtschaft: Lernen bringt Kleingeld (10 Cent je richtige Antwort, 20 fürs Schreiben), Arbeit in Szenen bringt Euro,
+   Fahrkarten und Einkäufe kosten realistische Preise, und jeden Tag passiert etwas, das ein paar Euro kostet. */
+const r2=x=>Math.round(x*100)/100;
+function eur(x){ x=r2(x); return (x%1?x.toFixed(2).replace(".",","):String(x))+" €"; }
+function wallet(){ return Math.max(0,r2(S.earned-S.spent)); }
+function earn(n){ if(n>0){ S.earned=r2(S.earned+n); if(R) R.earned=r2((R.earned||0)+n); } }
 function dueCards(){ const now=Date.now(); return learned().filter(c=>S.cards[c.id].due<=now).sort((a,b)=>S.cards[a.id].due-S.cards[b.id].due); }
 function medal(id){ const p=S.cards[id]; if(!p) return 0; return p.s>=6?4:p.s>=4?3:p.s>=2?2:1; }
 const MEDAL_NAME=["Neu","Gelernt","Bronze","Silber","Gold"];
@@ -1220,7 +1231,7 @@ function mergeIn(remote){
   }
   if(remote.perDay && !localStorage.getItem(KEY)) S.perDay=remote.perDay;
   if(remote.goal&&(!S.goal||(remote.goal.set||0)>(S.goal.set||0))) S.goal=remote.goal;
-  S.city=Math.min(CITIES.length-1,Math.max(S.city,remote.route===3?(remote.city||0):Math.floor(Object.keys(remote.cards||{}).length/PER_STOP))); S.earned=Math.max(S.earned,remote.earned??remote.money??0); S.spent=Math.max(S.spent,remote.spent||0);
+  S.city=Math.min(CITIES.length-1,Math.max(S.city,remote.route===3?(remote.city||0):Math.floor(Object.keys(remote.cards||{}).length/PER_STOP))); { const k=remote.eco===2?1:.1; S.earned=Math.max(S.earned,r2((remote.earned??remote.money??0)*k)); S.spent=Math.max(S.spent,r2((remote.spent||0)*k)); S.eco=2; }
   if(!S.av&&remote.av) S.av=remote.av;
   if(!S.me&&remote.me) S.me=remote.me;
   if(remote.hist){ S.hist=S.hist||{}; Object.keys(remote.hist).forEach(d=>{ const a=S.hist[d]||{n:0,r:0,ok:0}, b=remote.hist[d]; S.hist[d]={n:Math.max(a.n,b.n||0),r:Math.max(a.r,b.r||0),ok:Math.max(a.ok,b.ok||0)}; }); }
@@ -1320,7 +1331,7 @@ function render(){
   else if(goal()&&view==="home"&&placeNeeded()){ T=null; view="place"; }
   else if(goal()&&view==="home"&&S.tour!==2){ view="intro"; introStep=1; }   // wer die Geschichte noch nie gesehen hat, bekommt sie einmal
   if(view==="trip"&&!S.av) view="avatar";   // vor dem Abenteuer sucht man sich seine Figur aus   // ohne Jahresziel geht es nicht los
-  ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
+  ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,event:vEvent,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
   hrUI();
   tapAll();
   langEverywhere();
@@ -1354,7 +1365,7 @@ function vHome(){
       ${infoBtn()}
     </div>
     <button class="hero" data-act="trip" style="background-image:url('${(nq||city.quests[city.quests.length-1]).photo}')">
-      <span class="chip">${wallet()} €</span>
+      <span class="chip">${eur(wallet())}</span>
       <p class="eyebrow">Station ${S.city+1} von ${CITIES.length}</p>
       <h1>${esc(city.name)}</h1>
       <div class="route">${CITIES.map((c,i)=>`<i class="${i<=S.city?"on":""}"></i>`).join("")}</div>
@@ -1370,6 +1381,7 @@ function vHome(){
       <div class="stat"><b>${m[4]}</b><span><i class="dot m4"></i>Gold</span></div>
     </div>
 
+    ${evPanel()}
     <section class="panel p1">
       <div class="step"><span class="n">1</span><h2>Neue Wörter</h2><img class="ic r" src="fig/ic_karte.webp" alt=""></div>
       <p class="small" style="margin:0"><b>${L("Danas naučeno","Heute gelernt")}: ${S.day.n} ${L("od","von")} ${Math.max(pc.target,S.day.n)}</b></p>
@@ -1714,13 +1726,78 @@ function needHelp(){
 function missing(q){ return q.req.map(h=>BY_HR[h]).filter(c=>c&&!S.cards[c.id]); }
 function canLeave(){ const next=CITIES[S.city+1]; return !!next&&qDone(S.city)&&cityCount(S.city,2)>=ticketNeed(S.city)&&wallet()>=tPrice(); }
 let tripNote="", Q=null, travelFrom=null;
+/* Jeden Tag passiert etwas: {N} braucht etwas und muss es auf Kroatisch besorgen. Man baut die Sätze aus Wort-Kärtchen. */
+const EVENTS=[
+{t:"Durst",s:"Die Sonne brennt, und {N} hat seit Stunden nichts getrunken. Am Kiosk gibt es Wasser.",who:"Verkäuferin am Kiosk",price:2,item:"eine Flasche Wasser",steps:[{de:"Ein Wasser, bitte.",hr:"Jednu vodu, molim."},{n:"Dva eura.",nd:"Zwei Euro.",de:"Bitte sehr. Danke!",hr:"Izvolite. Hvala!"}]},
+{t:"Hunger",s:"{N} knurrt der Magen. Aus der Bäckerei riecht es nach frischem Burek.",who:"Bäcker",price:3,item:"ein warmer Burek",steps:[{de:"Einen Burek mit Käse, bitte.",hr:"Jedan burek sa sirom, molim."},{n:"Još nešto?",nd:"Noch etwas?",de:"Nein, danke. Das ist alles.",hr:"Ne, hvala. To je sve."}]},
+{t:"Regen",s:"Plötzlich schüttet es. {N} steht ohne Jacke da, gegenüber ist ein kleiner Laden.",who:"Verkäufer",price:6,item:"ein Regenschirm",steps:[{de:"Haben Sie einen Regenschirm?",hr:"Imate li kišobran?"},{n:"Imamo. Šest eura.",nd:"Haben wir. Sechs Euro.",de:"Gut, ich nehme ihn.",hr:"Dobro, uzet ću ga."}]},
+{t:"Akku leer",s:"Das Handy von {N} ist aus, und ohne Handy keine Landkarte. Im Café gibt es Strom und Kaffee.",who:"Kellnerin",price:2,item:"ein Kaffee und ein voller Akku",steps:[{de:"Einen Kaffee mit Milch, bitte.",hr:"Jednu kavu s mlijekom, molim."},{de:"Wo kann ich das Handy aufladen?",hr:"Gdje mogu napuniti mobitel?"}]},
+{t:"Kopfweh",s:"Zu viel Sonne: {N} hat Kopfweh. Um die Ecke ist eine Apotheke.",who:"Apothekerin",price:5,item:"Tabletten gegen Kopfweh",steps:[{de:"Guten Tag. Ich habe Kopfweh.",hr:"Dobar dan. Boli me glava."},{n:"Evo tablete. Pet eura.",nd:"Hier sind Tabletten. Fünf Euro.",de:"Vielen Dank!",hr:"Hvala lijepa!"}]},
+{t:"Zu weit zu Fuß",s:"Der Weg ins Zentrum ist weit, und {N} hat Blasen an den Füßen. Da kommt ein Bus.",who:"Busfahrer",price:2,item:"eine Busfahrt ins Zentrum",steps:[{de:"Eine Fahrkarte bis ins Zentrum, bitte.",hr:"Jednu kartu do centra, molim."},{de:"Wo ist die Haltestelle?",hr:"Gdje je stanica?"}]},
+{t:"Post nach Hause",s:"Mama macht sich Sorgen. {N} will ihr eine Ansichtskarte schicken.",who:"Frau im Kiosk",price:3,item:"eine Ansichtskarte mit Briefmarke",steps:[{de:"Eine Ansichtskarte und eine Briefmarke, bitte.",hr:"Jednu razglednicu i marku, molim."},{n:"Za koju zemlju?",nd:"Für welches Land?",de:"Für Österreich.",hr:"Za Austriju."}]},
+{t:"Sonnenbrand",s:"Die Schultern von {N} sind schon rot. Ohne Sonnencreme geht es nicht weiter.",who:"Verkäuferin",price:7,item:"eine Tube Sonnencreme",steps:[{de:"Ich brauche Sonnencreme.",hr:"Trebam kremu za sunce."},{de:"Wie viel kostet das?",hr:"Koliko to košta?"}]},
+{t:"Lust auf Eis",s:"Alle auf dem Platz essen Eis. {N} schaut dich an: Das haben wir uns verdient.",who:"Eisverkäufer",price:2,item:"zwei Kugeln Eis",steps:[{de:"Ein Eis, bitte.",hr:"Jedan sladoled, molim."},{n:"Koji okus?",nd:"Welche Sorte?",de:"Schokolade und Zitrone.",hr:"Čokolada i limun."}]},
+{t:"Leerer Rucksack",s:"Im Rucksack ist nichts mehr zu essen. Am Markt gibt es Obst und Käse.",who:"Marktfrau",price:4,item:"Äpfel und ein Stück Käse",steps:[{de:"Ein Kilo Äpfel, bitte.",hr:"Kilogram jabuka, molim."},{n:"Još nešto?",nd:"Noch etwas?",de:"Und ein bisschen Käse.",hr:"I malo sira."}]},
+{t:"Dringend",s:"{N} muss dringend aufs WC und findet keines.",who:"Mann am Eingang",price:1,item:"ein rettendes WC",steps:[{de:"Entschuldigung, wo ist das WC?",hr:"Oprostite, gdje je WC?"},{n:"Tamo desno. Jedan euro.",nd:"Dort rechts. Ein Euro.",de:"Danke, bitte sehr.",hr:"Hvala, izvolite."}]},
+{t:"Kaputte Schuhe",s:"Ein Riemen reißt: {N} steht mit einem Schuh in der Hand da.",who:"Verkäufer",price:8,item:"ein Paar neue Flip-Flops",steps:[{de:"Ich brauche neue Flip-Flops.",hr:"Trebam nove japanke."},{de:"Haben Sie Größe vierzig?",hr:"Imate li broj četrdeset?"}]}];
+let E=null;
+function evToday(){ if(!S.earned) return null; if(!S.ev||S.ev.d!==today()){ S.ev={d:today(),i:(S.evN||0)%EVENTS.length,st:0}; } return S.ev; }
+function evPanel(){
+  const ev=evToday(); if(!ev||ev.st) return ""; const e=EVENTS[ev.i], can=wallet()>=e.price;
+  return `<section class="panel evp"><p class="eyebrow">⚡ ${L("Nešto se dogodilo","Etwas ist passiert")}</p>
+    <h2>${esc(e.t)}</h2><p class="muted">${esc(e.s.replace("{N}",hn()))}</p>
+    ${can?`<button class="btn primary" data-act="evgo">${L("Pomozi","Hilf")} · ${hn()}<small>kostet etwa ${eur(e.price)}</small></button>`
+      :`<p class="small muted">Das kostet etwa ${eur(e.price)}, ihr habt nur ${eur(wallet())}. Heute muss ${hn()} ohne auskommen, außer du verdienst noch etwas.</p>${dueCards().length?`<button class="btn sea" data-act="quiz">${L("Ponovi i zaradi","Wiederholen und verdienen")}</button>`:""}`}
+  </section>`;
+}
+const evWords=hr=>hr.replace(/[.,!?]/g,"").split(/\s+/).map(w=>/^(WC|Austriju)$/.test(w)?w:w.toLowerCase());
+function evStep(){
+  const st=E.e.steps[E.k], want=evWords(st.hr), other=shuffle([...new Set(EVENTS.flatMap(x=>x.steps.flatMap(y=>evWords(y.hr))))].filter(w=>!want.includes(w))).slice(0,3);
+  E.want=want; E.pos=0; E.ok=false; E.tiles=shuffle(want.concat(other)).map(w=>({w,used:false}));
+}
+function evStart(){ const ev=evToday(); if(!ev||ev.st) return; E={e:EVENTS[ev.i],k:0,mistakes:0,done:false}; evStep(); view="event"; render(); window.scrollTo(0,0); const st=E.e.steps[0]; if(st.n) speak(st.n); }
+function evTap(i){
+  if(!E||E.done||E.ok) return; const t=E.tiles[i]; if(!t||t.used) return;
+  if(t.w!==E.want[E.pos]){ E.mistakes++; const b=$app.querySelector('[data-et="'+i+'"]'); if(b){ b.classList.add("no"); setTimeout(()=>b.classList.remove("no"),400); } const fb=el("efb"); if(fb){ fb.className="feedback no"; fb.textContent="Das versteht hier niemand. Welches Wort kommt jetzt?"; } return; }
+  t.used=true; E.pos++;
+  if(E.pos>=E.want.length){ E.ok=true; ding(); speak(E.e.steps[E.k].hr); }
+  render();
+}
+function evNext(){
+  if(!E||!E.ok) return;
+  if(E.k<E.e.steps.length-1){ E.k++; evStep(); render(); const st=E.e.steps[E.k]; if(st.n) speak(st.n); return; }
+  E.tourist=E.mistakes>=3; E.paid=E.tourist?Math.ceil(E.e.price*1.5):E.e.price; E.paid=Math.min(E.paid,wallet());
+  S.spent=r2(S.spent+E.paid); S.ev.st=1; S.evN=(S.evN||0)+1; E.done=true; saveLocal(); pushRemote(); render();
+}
+function vEvent(){
+  const e=E.e, head=`<div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">${esc(e.t)}</h2><span class="chip">${eur(wallet())}</span></div>`;
+  if(E.done){ $app.innerHTML=`${head}<div class="grow"></div>
+    <section class="panel" style="text-align:center"><div class="big">−${eur(E.paid)}</div><h2>${L("Uspjelo je!","Geschafft!")}</h2>
+      <p class="muted">${hn()} hat jetzt: ${esc(e.item)}.</p>
+      <p class="small muted">${E.tourist?"Mit so vielen Fehlern hält man euch für Touristen: Ihr habt den Touristenpreis bezahlt. Ohne Fehler wäre es billiger gewesen.":E.mistakes?"Fast fehlerfrei. Der Preis war fair.":"Ohne einen einzigen Fehler. Man hält euch fast für Einheimische."}</p></section>
+    <button class="btn sea" data-act="home">${L("Dalje","Weiter")}</button><div class="grow"></div>`; return; }
+  const st=e.steps[E.k], built=E.want.slice(0,E.pos).join(" ");
+  $app.innerHTML=`${head}
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round(E.k/e.steps.length*100)}%"></i></div>
+    <section class="panel">
+      ${E.k===0?`<p class="muted">${esc(e.s.replace("{N}",hn()))}</p>`:""}
+      ${st.n?`<p class="ebub"><i>${esc(e.who)} · hrvatski</i><b>${tapHr(st.n,st.nd)}</b> ${speakBtn(st.n)}</p>`:""}
+      <p class="ebub me"><i>Du willst sagen</i>${esc(st.de)}</p>
+      <p class="ebuilt ${E.ok?"ok":""}">${E.ok?tapHr(st.hr)+" "+speakBtn(st.hr):esc(built)||"&nbsp;"}</p>
+    </section>
+    ${E.ok?"":`<p class="eyebrow">${L("Složi rečenicu: dodirni riječi pravim redom","Bau den Satz: Tippe die Wörter in der richtigen Reihenfolge")}</p>
+    <div class="etiles">${E.tiles.map((t,i)=>`<button class="etile ${t.used?"used":""}" data-et="${i}">${esc(t.w)}</button>`).join("")}</div>`}
+    <p class="feedback ${E.ok?"ok":""}" id="efb" aria-live="polite">${E.ok?L("Točno!","Richtig!"):""}</p>
+    <div class="grow"></div>
+    ${E.ok?`<button class="btn sea" data-act="evnext">${L("Dalje","Weiter")}</button>`:""}`;
+}
 function vTrip(){
   const ci=S.city, city=CITIES[ci], next=CITIES[ci+1], qs=city.quests, done=qDone(ci), q=nextQuest(ci)||qs[qs.length-1], qn=qs.indexOf(q)+1;
   const have=cityCount(ci,2), need=ticketNeed(ci);
   const pos=CITIES[travelFrom??ci].xy;
   const items=[]; CITIES.forEach((c,i)=>{ if(i<=ci) c.quests.forEach(k=>{ if(S.quests[k.id]&&!k.pay) items.push(tx(k.item)+" ("+c.name+")"); }); });
   $app.innerHTML=`
-    <div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">${esc(city.name)}</h2><span class="chip">${wallet()} €</span></div>
+    <div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">${esc(city.name)}</h2><span class="chip">${eur(wallet())}</span></div>
     <div class="map" id="map">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="lsh" points="${LAND}"/><polygon points="${LAND}"/><polyline class="edge" points="${CITIES.map(c=>c.xy.join(",")).join(" ")}"/><polyline points="${CITIES.map(c=>c.xy.join(",")).join(" ")}"/><polyline class="gone" points="${CITIES.slice(0,ci+1).map(c=>c.xy.join(",")).join(" ")}"/></svg>
       ${CITIES.map((c,i)=>`<${i===ci?'button data-act="spot"':"div"} class="stop ${i<ci?"done":i===ci?"here":""} ${c.xy[1]>85||(i===ci+1&&c.xy[1]<city.xy[1])?"up":""} ${c.xy[0]>78?"rt":c.xy[0]<22?"lt":""}" style="left:${c.xy[0]}%;top:${c.xy[1]}%">${i===ci+1?`<span>→ ${esc(c.name)}</span>`:""}</${i===ci?"button":"div"}>`).join("")}
@@ -1746,16 +1823,16 @@ function vTrip(){
       <div class="list">
         <div class="li"><b>${done?"✓":"○"} ${L("Sve scene:","Alle Szenen in")} ${esc(city.name)}</b><span>${qs.filter(k=>S.quests[k.id]).length} / ${qs.length}</span></div>
         <div class="li"><b>${have>=need?"✓":"○"} ${need} ${L("kartica u bronci","Karten in Bronze")}</b><span>${have} / ${need}</span></div>
-        <div class="li"><b>${wallet()>=tPrice()?"✓":"○"} ${L("Karta","Ticket")} (${esc(byL(next.by))})</b><span>${wallet()} / ${tPrice()} €</span></div>
+        <div class="li"><b>${wallet()>=tPrice()?"✓":"○"} ${L("Karta","Ticket")} (${esc(byL(next.by))})</b><span>${eur(wallet())} / ${tPrice()} €</span></div>
       </div>
-      ${done&&wallet()<tPrice()?`<p class="small muted">${L("Nedostaje ti "+(tPrice()-wallet())+" €.","Dir fehlen "+(tPrice()-wallet())+" €.")}</p>${needHelp()}`:""}
+      ${done&&wallet()<tPrice()?`<p class="small muted">${L("Nedostaje ti "+eur(tPrice()-wallet())+".","Dir fehlen "+eur(tPrice()-wallet())+".")}</p>${needHelp()}`:""}
       <button class="btn ${done?"primary":""}" data-act="buy" ${canLeave()?"":"disabled"}>${L("Kupi kartu","Ticket kaufen")} · ${tPrice()} €</button>
     </section>`:`<section class="panel"><h2>${L("Na cilju ste","Ihr seid am Ziel")}</h2><p class="muted">${L("Od Iloka do Dubrovnika, kroz cijelu zemlju. "+hn()+" dobiva kuću s plavim kapcima. Uskoro: drugi krug po otocima i zaleđu.","Von Ilok bis Dubrovnik, quer durchs ganze Land. Das Haus mit den blauen Fensterläden gehört "+hn()+". Als Nächstes kommt: "+COMING.join(", ")+".")}</p></section>`}
     <section class="panel">
       <h2><img class="ic" src="fig/ic_ruksak.webp" alt="">${L("Ruksak","Rucksack")}</h2>
       ${items.length?`<div class="list">${items.map(t=>`<div class="li"><b>${esc(t)}</b></div>`).join("")}</div>`:`<p class="muted">${L("Još je prazan. Svaka gotova scena ti nešto donosi.","Noch leer. Jede geschaffte Aufgabe bringt dir etwas ein.")}</p>`}
       <button class="btn" data-act="pickav">${L("Promijeni lik","Figur ändern")}</button>
-      <p class="small muted">${L("Novac zarađuješ ponavljanjem: 1 € za svaki točan odgovor otprve, 2 € za pisanje, u igrama 1 € bonusa na 100 bodova. U scenama za svaku rečenicu koju razumiješ dobivaš novčić, dva novčića su 1 €.","Geld verdienst du beim Überprüfen: 1 € für jede richtige Antwort im ersten Versuch, 2 € fürs Schreiben, in den Spielen 1 € Bonus je 100 Punkte. In den Szenen gibt es für jede verstandene Aussage eine Münze, zwei Münzen sind 1 € Spende.")}</p>
+      <p class="small muted">${L("Novac zarađuješ ponavljanjem: 10 centi za svaki točan odgovor otprve, 20 centi za pisanje. Pravi novac donosi posao u scenama. Svaki dan se nešto dogodi što stoji par eura.","Geld verdienst du beim Wiederholen: 10 Cent für jede richtige Antwort auf Anhieb, 20 Cent fürs Schreiben. Richtiges Geld bringt die Arbeit in den Szenen. Jeden Tag passiert etwas, das ein paar Euro kostet.")}</p>
     </section>
     <section class="panel">
       <h2>${L("Put","Route")}</h2>
@@ -1796,7 +1873,7 @@ function sceneHTML(q,bubs,walk){
 }
 function vQuest(){
   const q=Q.q, city=CITIES[S.city];
-  const head=`<div class="top"><button class="x" data-act="trip" aria-label="Zurück in die Stadt">←</button><h2 class="grow">${esc(tx(q.title))}</h2>${infoBtn()}${Q.started?`<span class="coins ${Q.pop?"pop":""}" aria-label="Münzen in dieser Szene"><i></i>${Q.coins||0}</span>`:""}<span class="chip">${wallet()} €</span></div>
+  const head=`<div class="top"><button class="x" data-act="trip" aria-label="Zurück in die Stadt">←</button><h2 class="grow">${esc(tx(q.title))}</h2>${infoBtn()}${Q.started?`<span class="coins ${Q.pop?"pop":""}" aria-label="Münzen in dieser Szene"><i></i>${Q.coins||0}</span>`:""}<span class="chip">${eur(wallet())}</span></div>
     <p class="eyebrow">${esc(city.name)} · ${esc(tx(q.place))} · ${esc(tx(q.need))}</p>`;
   if(!Q.started){
     const miss=q.turns.some(t=>t.learn)?[]:missing(q), poor=wallet()<qPrice(q);   // fehlende Wörter sperren die Szene nicht mehr: man lernt sie mitten im Gespräch
@@ -1805,10 +1882,10 @@ function vQuest(){
       <section class="panel">
         <div class="list">
           <div class="li"><b>${miss.length?"○":"✓"} ${L("Potrebne riječi","Die nötigen Wörter")}</b><span>${miss.length?L("nedostaje ","es fehlen ")+miss.length:L("naučene","gelernt")}</span></div>
-          <div class="li"><b>${poor?"○":"✓"} ${q.pay?L("Besplatno, donosi ","Kostet nichts, bringt ")+q.pay+" €":q.price?L("Stoji ","Kostet ")+qPrice(q)+" €"+(fameOff()?L(" (popust za slavu)"," (Rabatt für deinen Ruf)"):""):L("Besplatno","Kostet nichts")}</b><span>${L("imaš","du hast")} ${wallet()} €</span></div>
+          <div class="li"><b>${poor?"○":"✓"} ${q.pay?L("Besplatno, donosi ","Kostet nichts, bringt ")+q.pay+" €":q.price?L("Stoji ","Kostet ")+qPrice(q)+" €"+(fameOff()?L(" (popust za slavu)"," (Rabatt für deinen Ruf)"):""):L("Besplatno","Kostet nichts")}</b><span>${L("imaš","du hast")} ${eur(wallet())}</span></div>
         </div>
         ${miss.length?`<p class="small muted">${L("Riječi koje nedostaju učiš usred razgovora: ","Die fehlenden Wörter lernst du mitten im Gespräch: ")}${miss.map(c=>esc(c.hr)).join(", ")}.</p>`:""}
-        ${poor?`<p class="small muted">${L("Nedostaje ti "+(qPrice(q)-wallet())+" €. Novac zarađuješ ponavljanjem.","Dir fehlen "+(qPrice(q)-wallet())+" €. Geld verdienst du beim Wiederholen.")}</p>${needHelp()}`:""}
+        ${poor?`<p class="small muted">${L("Nedostaje ti "+eur(qPrice(q)-wallet())+". Novac zarađuješ ponavljanjem.","Dir fehlen "+eur(qPrice(q)-wallet())+". Geld verdienst du beim Wiederholen.")}</p>${needHelp()}`:""}
       </section>
       <div class="grow"></div>
       <button class="btn primary" data-act="qstart" ${poor?"disabled":""}>${L("Kreni","Los geht's")}</button>`;
@@ -1898,7 +1975,7 @@ function questNext(){
   const q=Q.q;
   if(Q.turn<q.turns.length-1){ Q.turn++; questTurn(); return; }
   Q.bonus=Math.floor((Q.coins||0)/2); S.earned+=Q.bonus;   // je zwei Münzen ein Euro als Spende
-  S.spent+=qPrice(q); if(q.pay) S.earned+=q.pay; S.quests[q.id]=1; Q.finished=true;
+  S.spent=r2(S.spent+qPrice(q)); if(q.pay) S.earned=r2(S.earned+q.pay); S.quests[q.id]=1; Q.finished=true;
   saveLocal(); pushRemote(); render();
 }
 
@@ -2039,7 +2116,7 @@ function lev1(a,b){ if(Math.abs(a.length-b.length)>1) return false; let i=0,j=0,
 function wasRight(){
   const q=R&&R.q; if(!q||!q.prev||q.ok) return; const c=q.item.c;
   S.cards[c.id]=q.prev; q.prev=null; q.ok=true; q.exact=true;
-  R.wrong=R.wrong.filter(x=>x!==c); R.right++; earn(2);
+  R.wrong=R.wrong.filter(x=>x!==c); R.right++; earn(.2);
   const before=medal(c.id); grade(c.id,true); if(medal(c.id)>before) R.up.push({c,m:medal(c.id)});
   const k=R.queue.indexOf(q.again); if(k>=0) R.queue.splice(k,1); R.step++;
   pushRemote(); render();
@@ -2080,7 +2157,7 @@ function score(item,ok){
   if(!item.first) return;
   const c=item.c;
   if(ok) R.right++; else R.wrong.push(c);
-  if(ok&&!R.practice) earn(!R.game&&R.q&&R.q.type==="write"?2:1);   // 1 € je richtiger Antwort im ersten Versuch, 2 € fürs Schreiben
+  if(ok&&!R.practice) earn(!R.game&&R.q&&R.q.type==="write"?.2:.1);   // 1 € je richtiger Antwort im ersten Versuch, 2 € fürs Schreiben
   if(!R.practice){ const before=medal(c.id); grade(c.id,ok); if(medal(c.id)>before) R.up.push({c,m:medal(c.id)}); }
   else if(!ok){ grade(c.id,false); }
 }
@@ -2286,7 +2363,7 @@ function finish(){
     const now=Date.now();
     R.cards.forEach(c=>{ S.cards[c.id]={s:1,due:now,last:now}; });
     S.day.n+=R.cards.length; hist("n",R.cards.length);
-  }else if(R.game&&!R.practice){ earn(Math.floor(R.points/100)); }   // kleiner Bonus für Serien und Turbo
+  }else if(R.game&&!R.practice){ earn(Math.floor(R.points/100)/10); }   // kleiner Bonus für Serien und Turbo
   saveLocal(); pushRemote();
   view="done"; render();
 }
@@ -2314,7 +2391,7 @@ function vDone(){
       <div class="big">${R.right}/${R.total}</div>
       <h2>beim ersten Versuch richtig</h2>
       ${R.game?`<p class="score"><b>${R.points}</b> ${L("bodova","Punkte")}</p>`:""}
-      ${R.practice?`<p class="small muted">Freies Üben bringt kein Geld.</p>`:`<span class="chip">+${R.earned||0} €</span>`}
+      ${R.practice?`<p class="small muted">Freies Üben bringt kein Geld.</p>`:`<span class="chip">+${eur(R.earned||0)}</span>`}
       ${R.over?`<p class="feedback no">${R.game==="runner"?"Keine Leben mehr.":"Der Turm war voll."} Die übrigen Karten bleiben fällig.</p>`:""}
       ${R.up.length?`<div class="list" style="width:100%;text-align:left">${R.up.map(u=>`<div class="li"><b><i class="dot m${u.m}"></i>${esc(u.c.hr)}</b><span>${L("sada "+(UI[MEDAL_NAME[u.m]]||MEDAL_NAME[u.m]),"jetzt "+MEDAL_NAME[u.m])}</span></div>`).join("")}</div>`:""}
       ${R.wrong.length?`<p class="muted">Noch unsicher: ${R.wrong.map(c=>esc(c.hr)).join(", ")}. Diese Karten kommen bald wieder.</p>`:R.over?"":`<p class="muted">Kein einziger Fehler.</p>`}
@@ -2355,7 +2432,7 @@ function endPlace(){
   const L=T.passed, now=Date.now(); let n=0;
   CARDS.forEach(c=>{ if(c.city<L&&c.lvl===1&&!S.cards[c.id]){ S.cards[c.id]={s:3,due:now+Math.floor(Math.random()*10*DAY),last:now}; n++; } });
   const to=Math.min(L,CITIES.length-1);
-  if(L>0) S.earned+=10;   // niemand überspringt Städte: bekannte Wörter sind abgehakt, Szenen und Fahrkarten kosten dort die Hälfte
+  if(L>0) S.earned+=3;   // niemand überspringt Städte: bekannte Wörter sind abgehakt, Szenen und Fahrkarten kosten dort die Hälfte
   S.placed={t:now,level:L}; S.adapt=Math.max(S.adapt||0,L>0?0.6:0);
   if(S.goal) S.goal.base=learned().length-S.day.n;
   T.done=true; T.n=n; saveLocal(); pushRemote(); render(); window.scrollTo(0,0);
@@ -2727,6 +2804,7 @@ document.addEventListener("click",e=>{
   const ho=e.target.closest("[data-hopt]"); if(ho){ hearPick(+ho.dataset.hopt); return; }
   const qo=e.target.closest("[data-qopt]"); if(qo){ questPick(+qo.dataset.qopt); return; }
   const so=e.target.closest("[data-lb]"); if(so){ songTap(+so.dataset.lb); return; }
+  const et=e.target.closest("[data-et]"); if(et){ evTap(+et.dataset.et); return; }
   const ro=e.target.closest("[data-sopt]"); if(ro){ runPick(+ro.dataset.sopt); return; }
   const to=e.target.closest("[data-topt]"); if(to){ placePick(+to.dataset.topt); return; }
   const po=e.target.closest("[data-popt]"); if(po){ prePick(+po.dataset.popt); return; }
@@ -2746,6 +2824,8 @@ function act(a,b){
   else if(a==="prenext"){ preNext(); }
   else if(a==="song"){ startSong(b.dataset.id); }
   else if(a==="smode"){ songMode(b.dataset.m); }
+  else if(a==="evgo"){ evStart(); }
+  else if(a==="evnext"){ evNext(); }
   else if(a==="songs"||a==="songadd"){ if(G) clearTimeout(G.t); G=null; songFor=a==="songadd"?(b.dataset.for||null):null; view=a; render(); window.scrollTo(0,0); }
   else if(a==="songsave"){ saveSong(); }
   else if(a==="konto"){ kNote=""; kMode="in"; view="konto"; render(); window.scrollTo(0,0); if(fbUser) loadRang(); }
@@ -2998,7 +3078,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798644198";
+const BUILD="1798693866";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
