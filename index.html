@@ -1082,7 +1082,7 @@ function vName(){
       <label class="eyebrow" for="mename" style="display:block"><span class='tw' data-de='Wie heißt du?'>Kako se zoveš?</span></label>
       <input class="answer" id="mename" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" value="${esc(pre)}" placeholder="Ime">
       ${acc?`<p class="eyebrow" style="margin-top:14px"><span class='tw' data-de='Konto'>Račun</span></p>
-      <p class="small muted">Mit Konto ist dein Fortschritt gesichert, auf jedem Gerät gleich, und du stehst in der Rangliste. Du kannst es auch später anlegen und die Felder leer lassen.</p>
+      <p class="small muted">Die App gibt es nur mit Konto: Damit ist dein Fortschritt gesichert, auf jedem Gerät gleich, und du stehst in der Rangliste.</p>
       ${Date.now()<CLOSE_AT?`<p class="small" style="color:#b3261e"><b>Einstieg nur bis 1. Jänner 2027.</b> Danach nimmt die App niemanden Neuen mehr auf.</p>`:""}
       <label class="small muted" for="kmail"><span class='tw' data-de='E-Mail'>E-pošta</span></label><input class="answer sm" id="kmail" type="email" autocomplete="email" autocapitalize="off" value="${esc(meDraft.mail)}">
       <label class="small muted" for="kpw"><span class='tw' data-de='Passwort (mindestens 6 Zeichen)'>Lozinka</span></label><input class="answer sm" id="kpw" type="password" autocomplete="new-password">`:""}
@@ -1099,6 +1099,10 @@ async function startDo(){
   if(noNew()){ render(); return; }
   if(!n){ meNote="Bitte gib deinen Vornamen ein."; render(); return; }
   if(kBusy) return;
+  if(!fbUser&&!(window.claude&&window.claude.use)){
+    if(!fbAuth){ meNote="Keine Verbindung zum Server. Ohne Konto geht es nicht, versuch es mit Internet noch einmal."; render(); return; }
+    if(!mail||!pw){ meNote="Bitte E-Mail und Passwort eingeben. Ohne Konto geht es nicht."; render(); return; }
+  }
   if(fbAuth&&!fbUser&&(mail||pw)){
     kBusy=true; meNote="";
     try{ signupMe=n; const c=await fbAuth.createUserWithEmailAndPassword(mail,pw); await c.user.updateProfile({displayName:n}); fbUser=fbAuth.currentUser; }
@@ -1337,8 +1341,16 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitAll())
 /* ---------- Ansichten ---------- */
 let view="home", R=null;   // R = laufende Runde
 
+/* Ohne Konto kein Zutritt: Wer nicht angemeldet ist, landet bei Anmeldung oder Registrierung. Ohne Netz kommt nur hinein, wer auf diesem Gerät schon angemeldet war. */
+let authKnown=false, fbTried=false, gateSent=false;
+function gate(){
+  if(!fbTried||fbUser||(window.claude&&window.claude.use)) return false;
+  if(!fbAuth){ try{ return !localStorage.getItem(UID_KEY); }catch(e){ return true; } }
+  return authKnown;
+}
 function render(){
   rollDay();
+  if(gate()&&S.me&&view!=="konto"){ R=null; Q=null; G=null; E=null; if(!gateSent){ gateSent=true; kMode="up"; kNote=""; } view="konto"; }
   if(!goal()&&view==="home") view=S.intro?"goal":"intro";
   else if(goal()&&view==="home"&&placeNeeded()){ T=null; view="place"; }
   else if(goal()&&view==="home"&&S.tour!==2){ view="intro"; introStep=1; }   // wer die Geschichte noch nie gesehen hat, bekommt sie einmal
@@ -3024,12 +3036,13 @@ const FB_ERR={"auth/invalid-email":"Diese E-Mail-Adresse stimmt nicht.","auth/mi
  "auth/user-not-found":"E-Mail oder Passwort stimmt nicht.","auth/too-many-requests":"Zu viele Versuche. Warte ein paar Minuten.","auth/network-request-failed":"Keine Verbindung zum Server.","x/closed":"Der Einstieg war nur bis 1. Jänner 2027 möglich. Neue Konten gibt es nicht mehr."};
 function fbInit(){
   try{
-    if(!window.firebase||(window.claude&&window.claude.use)) return;
+    fbTried=true;
+    if(!window.firebase||(window.claude&&window.claude.use)){ if(gate()) render(); return; }
     firebase.initializeApp(FB_CFG); fbAuth=firebase.auth(); fbDb=firebase.firestore();
     if(view==="goal"||view==="avatar"||(view==="intro"&&!S.me)) render();
     if(/[?&#]neu\b/.test(location.search+location.hash)){   // …/?neu : abmelden, Gerät leeren, ganz von vorne (das alte Konto bleibt unberührt)
       fbAuth.signOut().catch(()=>{}).then(()=>{ try{ localStorage.clear(); }catch(e){} location.replace(location.pathname); }); return; }
-    fbAuth.onAuthStateChanged(u=>{ fbUser=u; if(u) fbStart(); else { remoteDoc=null; remoteReady=false; rang=null; syncNote="Fortschritt wird nur auf diesem Gerät gespeichert. Melde dich an, damit er gesichert ist."; if(view==="home"||view==="konto") render(); } });
+    fbAuth.onAuthStateChanged(u=>{ fbUser=u; authKnown=true; if(u) fbStart(); else { if(S.me&&view!=="konto") render(); remoteDoc=null; remoteReady=false; rang=null; syncNote="Fortschritt wird nur auf diesem Gerät gespeichert. Melde dich an, damit er gesichert ist."; if(view==="home"||view==="konto") render(); } });
   }catch(e){}
 }
 function rangRow(){ let gold=0; for(const id in S.cards) if(S.cards[id].s>=6) gold++;
@@ -3049,6 +3062,7 @@ async function fbStart(){
     remoteReady=true; saveLocal(); syncNote="Fortschritt wird in deinem Konto gespeichert.";
     if((view==="goal"||view==="intro"||view==="avatar")&&goal()&&!R) view="home";
     if(view==="place"&&!T&&!placeNeeded()) view="home";
+    if(gateSent){ gateSent=false; if(view==="konto") view="home"; }
     if(ADM_URL&&!adm&&goal()){ view="admin"; render(); loadAdmin(); }
     if(["home","goal","konto"].includes(view)) render();
     pushRemote(); if(view==="konto") loadRang();
@@ -3201,12 +3215,12 @@ function vPostavke(){
 }
 function vKonto(){
   const top=`<div class="top"><button class="x" data-act="${goal()?"postavke":"home"}" aria-label="Zurück">←</button><h2 class="grow">Račun <small class="muted">· Konto</small></h2></div>`;
-  if(!fbAuth){ $app.innerHTML=top+`<section class="panel"><p class="muted">Der Server ist gerade nicht erreichbar. Dein Fortschritt bleibt auf diesem Gerät.</p></section>`; return; }
+  if(!fbAuth){ $app.innerHTML=top+`<section class="panel"><p class="muted">Der Server ist gerade nicht erreichbar. ${gate()?"Die App gibt es nur mit Konto: Öffne sie noch einmal, sobald du Internet hast.":"Dein Fortschritt bleibt auf diesem Gerät."}</p></section>`; return; }
   if(!fbUser){
     const up=kMode==="up"&&!noNew();
     $app.innerHTML=top+`<section class="panel">
       <p class="eyebrow">${up?"<span class='tw' data-de='Konto anlegen'>Registracija</span>":"<span class='tw' data-de='Anmelden'>Prijava</span>"}</p>
-      <p class="small muted">Mit Konto ist dein Fortschritt gesichert, auf jedem Gerät gleich, und du stehst in der Rangliste. Was du bisher auf diesem Gerät gelernt hast, wandert ins Konto.</p>
+      <p class="small muted">${S.me?"<b>Die App gibt es nur noch mit Konto.</b> ":""}Mit Konto ist dein Fortschritt gesichert, auf jedem Gerät gleich, und du stehst in der Rangliste. Was du bisher auf diesem Gerät gelernt hast, wandert ins Konto.</p>
       ${up?`<label class="small muted" for="kname"><span class='tw' data-de='Name für die Rangliste'>Ime</span></label><input class="answer" id="kname" type="text" maxlength="24" autocomplete="nickname">`:""}
       <label class="small muted" for="kmail"><span class='tw' data-de='E-Mail'>E-pošta</span></label><input class="answer" id="kmail" type="email" autocomplete="email" autocapitalize="off">
       <label class="small muted" for="kpw"><span class='tw' data-de='Passwort${up?" (mindestens 6 Zeichen)":""}'>Lozinka</span></label><input class="answer" id="kpw" type="password" autocomplete="${up?"new-password":"current-password"}">
@@ -3239,7 +3253,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798724030";
+const BUILD="1798725319";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
