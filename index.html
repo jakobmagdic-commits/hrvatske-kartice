@@ -1065,15 +1065,25 @@ function letter(){ const h=heir(), f=h.g==="f", me=S.me||(fbUser&&fbUser.display
    "Kommst du mit? Der Notar erwartet uns in Ilok. Bitte sag ja!",
    (f?"Deine ":"Dein ")+h.de]; }
 let meDraft={n:"",mail:""}, signupMe=null;
+/* Einstieg nur bis einschließlich 1. Jänner 2027. Danach kommt nur noch hinein, wer schon angefangen hat (Name auf dem Gerät) oder sich mit einem bestehenden Konto anmeldet. */
+const CLOSE_AT=new Date(2027,0,2).getTime();
+function noNew(){ return Date.now()>=CLOSE_AT&&!S.me; }
 function vName(){
   const pre=meDraft.n||S.me||(fbUser&&fbUser.displayName)||"";
   const acc=fbAuth&&!fbUser;
+  if(noNew()&&!fbUser){ $app.innerHTML=`<header class="start"><img class="logo" src="icon-192.png" alt=""><h1>Hrvatski</h1><p class="motto">Hrvatski za godinu dana<br><span>Kroatisch in einem Jahr</span></p></header>
+    <section class="panel"><p class="eyebrow">Zatvoreno · Geschlossen</p>
+      <p>Der Einstieg war nur bis 1. Jänner 2027 möglich. Dieser Link nimmt niemanden Neuen mehr auf.</p>
+      <p class="small muted">Wer rechtzeitig angefangen hat, lernt mit seinem Konto ganz normal weiter.</p></section>
+    <div class="grow"></div>
+    ${acc?`<button class="btn sea" data-act="konto">Prijava<small>Ich habe schon ein Konto</small></button>`:""}`; return; }
   $app.innerHTML=`<header class="start"><img class="logo" src="icon-192.png" alt=""><h1>Hrvatski</h1><p class="motto">Hrvatski za godinu dana<br><span>Kroatisch in einem Jahr</span></p></header>
     <section class="panel">
       <label class="eyebrow" for="mename" style="display:block"><span class='tw' data-de='Wie heißt du?'>Kako se zoveš?</span></label>
       <input class="answer" id="mename" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" value="${esc(pre)}" placeholder="Ime">
       ${acc?`<p class="eyebrow" style="margin-top:14px"><span class='tw' data-de='Konto'>Račun</span></p>
       <p class="small muted">Mit Konto ist dein Fortschritt gesichert, auf jedem Gerät gleich, und du stehst in der Rangliste. Du kannst es auch später anlegen und die Felder leer lassen.</p>
+      ${Date.now()<CLOSE_AT?`<p class="small" style="color:#b3261e"><b>Einstieg nur bis 1. Jänner 2027.</b> Danach nimmt die App niemanden Neuen mehr auf.</p>`:""}
       <label class="small muted" for="kmail"><span class='tw' data-de='E-Mail'>E-pošta</span></label><input class="answer sm" id="kmail" type="email" autocomplete="email" autocapitalize="off" value="${esc(meDraft.mail)}">
       <label class="small muted" for="kpw"><span class='tw' data-de='Passwort (mindestens 6 Zeichen)'>Lozinka</span></label><input class="answer sm" id="kpw" type="password" autocomplete="new-password">`:""}
       <p class="feedback no" aria-live="polite">${esc(meNote)}</p>
@@ -1086,6 +1096,7 @@ async function startDo(){
   const val=id=>{ const el=document.getElementById(id); return el?el.value:""; };
   const n=avName(val("mename")), mail=val("kmail").trim(), pw=val("kpw");
   meDraft={n,mail};
+  if(noNew()){ render(); return; }
   if(!n){ meNote="Bitte gib deinen Vornamen ein."; render(); return; }
   if(kBusy) return;
   if(fbAuth&&!fbUser&&(mail||pw)){
@@ -3010,7 +3021,7 @@ const UID_KEY=KEY+"_uid";
 
 const FB_ERR={"auth/invalid-email":"Diese E-Mail-Adresse stimmt nicht.","auth/missing-password":"Bitte ein Passwort eingeben.","auth/weak-password":"Das Passwort braucht mindestens 6 Zeichen.",
  "auth/email-already-in-use":"Für diese Adresse gibt es schon ein Konto. Melde dich an.","auth/invalid-credential":"E-Mail oder Passwort stimmt nicht.","auth/wrong-password":"E-Mail oder Passwort stimmt nicht.",
- "auth/user-not-found":"E-Mail oder Passwort stimmt nicht.","auth/too-many-requests":"Zu viele Versuche. Warte ein paar Minuten.","auth/network-request-failed":"Keine Verbindung zum Server."};
+ "auth/user-not-found":"E-Mail oder Passwort stimmt nicht.","auth/too-many-requests":"Zu viele Versuche. Warte ein paar Minuten.","auth/network-request-failed":"Keine Verbindung zum Server.","x/closed":"Der Einstieg war nur bis 1. Jänner 2027 möglich. Neue Konten gibt es nicht mehr."};
 function fbInit(){
   try{
     if(!window.firebase||(window.claude&&window.claude.use)) return;
@@ -3125,7 +3136,7 @@ async function kontoDo(what){
   const mail=val("kmail").trim(), pw=val("kpw"), name=val("kname").trim();
   if(kBusy) return; kBusy=true; kNote="";
   try{
-    if(what==="up"){ if(!name){ throw {code:"x/name"}; } const c=await fbAuth.createUserWithEmailAndPassword(mail,pw); await c.user.updateProfile({displayName:name.slice(0,24)}); fbUser=fbAuth.currentUser; pushRemote(); }
+    if(what==="up"){ if(noNew()){ throw {code:"x/closed"}; } if(!name){ throw {code:"x/name"}; } const c=await fbAuth.createUserWithEmailAndPassword(mail,pw); await c.user.updateProfile({displayName:name.slice(0,24)}); fbUser=fbAuth.currentUser; pushRemote(); }
     else if(what==="in"){ await fbAuth.signInWithEmailAndPassword(mail,pw); }
     else if(what==="reset"){ if(!mail) throw {code:"auth/invalid-email"}; await fbAuth.sendPasswordResetEmail(mail); kNote="Wenn es zu dieser Adresse ein Konto gibt, kommt gleich eine E-Mail zum Zurücksetzen. Schau auch im Spam nach."; }
     else if(what==="out"){ await pushNow(); await fbAuth.signOut(); }
@@ -3192,7 +3203,7 @@ function vKonto(){
   const top=`<div class="top"><button class="x" data-act="${goal()?"postavke":"home"}" aria-label="Zurück">←</button><h2 class="grow">Račun <small class="muted">· Konto</small></h2></div>`;
   if(!fbAuth){ $app.innerHTML=top+`<section class="panel"><p class="muted">Der Server ist gerade nicht erreichbar. Dein Fortschritt bleibt auf diesem Gerät.</p></section>`; return; }
   if(!fbUser){
-    const up=kMode==="up";
+    const up=kMode==="up"&&!noNew();
     $app.innerHTML=top+`<section class="panel">
       <p class="eyebrow">${up?"<span class='tw' data-de='Konto anlegen'>Registracija</span>":"<span class='tw' data-de='Anmelden'>Prijava</span>"}</p>
       <p class="small muted">Mit Konto ist dein Fortschritt gesichert, auf jedem Gerät gleich, und du stehst in der Rangliste. Was du bisher auf diesem Gerät gelernt hast, wandert ins Konto.</p>
@@ -3201,7 +3212,7 @@ function vKonto(){
       <label class="small muted" for="kpw"><span class='tw' data-de='Passwort${up?" (mindestens 6 Zeichen)":""}'>Lozinka</span></label><input class="answer" id="kpw" type="password" autocomplete="${up?"new-password":"current-password"}">
       <p class="feedback no" aria-live="polite">${esc(kNote)}</p>
       <button class="btn sea" data-act="${up?"kup":"kin"}">${up?"Registriraj se<small>Konto anlegen</small>":"Prijavi se<small>Anmelden</small>"}</button>
-      <button class="btn" data-act="kmode">${up?"Već imam račun<small>Ich habe schon ein Konto</small>":"Novi račun<small>Neues Konto anlegen</small>"}</button>
+      ${noNew()?"":`<button class="btn" data-act="kmode">${up?"Već imam račun<small>Ich habe schon ein Konto</small>":"Novi račun<small>Neues Konto anlegen</small>"}</button>`}
       ${up?"":`<button class="btn" data-act="kreset">Zaboravljena lozinka<small>Passwort vergessen</small></button>`}
     </section>`;
     return;
@@ -3228,7 +3239,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798722930";
+const BUILD="1798724030";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
