@@ -421,8 +421,8 @@ A.rec=async()=>{if(rec){rec.stop();return;}try{const st=await navigator.mediaDev
 V.games=()=>`${back()}<h1>${L("Spiele")}</h1>${raf("Spielen zählt wie Wiederholen. Es kommen zuerst die Wörter, die fällig sind.")}
 <div class="card" data-a="game" data-k="blocks" style="cursor:pointer"><h2>${L("Blöcke")}</h2><p>Ein Wort fällt. Lenke es in den Behälter mit der richtigen Bedeutung.</p></div>
 <div class="card" data-a="game" data-k="runner" style="cursor:pointer"><h2>${L("Läufer")}</h2><p>Der Wanderer läuft. Wechsle die Spur zum Tor mit der richtigen Bedeutung.</p></div>`;
-A.game=el=>{let ids=dueIds();const free=!ids.length;if(free)ids=Object.keys(S.c).map(Number);if(ids.length<4){go("msg",{t:"Lerne zuerst ein paar Wörter, dann gibt es etwas zum Spielen.",v:"home"});return;}
- ids=shuffle(ids).slice(0,10);const items=ids.map(i=>{const o=mcOpts(i);return{q:`<span class="he">${esc(hv(CARDS[i][0]))}</span>`,opts:o.map(k=>esc(CARDS[k][2])),c:o.indexOf(i)};});
+A.game=el=>{let ids=dueIds();const free=!ids.length;if(ids.length<4){const more=shuffle(Object.keys(S.c).map(Number).filter(k=>!ids.includes(k)));ids=ids.concat(more.slice(0,10-ids.length));}if(ids.length<4){go("msg",{t:"Lerne zuerst ein paar Wörter, dann gibt es etwas zum Spielen.",v:"home"});return;}
+ ids=shuffle(ids).slice(0,10);const items=ids.map(i=>{const o=shuffle(mcOpts(i).filter(k=>k!==i).slice(0,2).concat(i));return{q:`<span class="he">${esc(hv(CARDS[i][0]))}</span>`,opts:o.map(k=>esc(CARDS[k][2])),c:o.indexOf(i)};});
  go("game",{k:el.dataset.k,ids,items,free,right:0});};
 V.game=()=>X.done?`<h1>${L("Runde fertig")}</h1><div class="card"><p>${X.right} / ${X.ids.length} ${L("richtig")}</p><p>${money(S.m)}</p></div><button class="btn" data-a="go" data-v="games">${L("Noch einmal")}</button><button class="btn sec" data-a="go" data-v="home">${L("Weiter")}</button>`
  :`<div class="top">${back("games")}${purse()}</div><div id="gm"></div>`;

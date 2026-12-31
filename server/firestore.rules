@@ -18,5 +18,16 @@ service cloud.firestore {
         && request.resource.data.learned is int && request.resource.data.fame is int
         && request.resource.data.city is int && request.resource.data.gold is int && request.resource.data.t is int;
     }
+  
+    // Rangliste der Hebräisch-App
+    match /ivritrang/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','learned','seals','place','psalms','t'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24
+        && request.resource.data.learned is int && request.resource.data.seals is int
+        && request.resource.data.place is int && request.resource.data.psalms is int && request.resource.data.t is int;
+    }
   }
 }
