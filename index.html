@@ -990,7 +990,7 @@ function load(){
   try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.cards){ if(s.earned==null){ s.earned=s.money||0; s.spent=0; } if(s.eco!==2){ s.earned=Math.round(s.earned*10)/100; s.spent=Math.round((s.spent||0)*10)/100; s.eco=2; } if(s.route!==3){ s.city=Math.min(CITIES.length-1,Math.floor(Object.keys(s.cards).length/PER_STOP)); s.quests={}; s.route=3; } return Object.assign(blank(),s); } }catch(e){}
   return blank();
 }
-function saveLocal(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function saveLocal(){ if(TEST) return; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 function rollDay(){ if(S.day.date!==today()) S.day={date:today(),n:0}; }
 
 function learned(){ return CARDS.filter(c=>S.cards[c.id]); }
@@ -1279,7 +1279,7 @@ async function initSync(){
   }catch(e){ /* bleibt bei Gerätespeicher */ }
 }
 async function pushRemote(){
-  if(!remoteReady||!remoteDoc) return;
+  if(TEST||!remoteReady||!remoteDoc) return;
   if(writing){ writeAgain=true; return; }
   writing=true;
   try{ await remoteDoc.set(JSON.parse(JSON.stringify(S))); }
@@ -1383,8 +1383,9 @@ function render(){
   else if(goal()&&view==="home"&&placeNeeded()){ T=null; view="place"; }
   else if(goal()&&view==="home"&&S.tour!==2){ view="intro"; introStep=1; }   // wer die Geschichte noch nie gesehen hat, bekommt sie einmal
   if(view==="trip"&&!S.av) view="avatar";   // vor dem Abenteuer sucht man sich seine Figur aus   // ohne Jahresziel geht es nicht los
-  ({home:vHome,kurs:vKurs,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,event:vEvent,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,verify:vVerify,admin:vAdmin,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
-  if(view==="kurs") return;
+  ({test:vTest,home:vHome,kurs:vKurs,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,event:vEvent,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,verify:vVerify,admin:vAdmin,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
+  testBar();
+  if(view==="kurs"||view==="test") return;
   hrUI();
   tapAll();
   langEverywhere();
@@ -1401,6 +1402,38 @@ function langEverywhere(){
   else $app.insertAdjacentHTML("afterbegin",`<div class="row" style="justify-content:flex-end">${infoBtn()}</div>`);
 }
 
+/* ---------- Testmodus für die Durchsicht (…/?test einschalten, …/?test=0 aus): jede Szene, jedes Spiel und jede Herausforderung direkt öffnen und beliebig oft wiederholen.
+   Was im Test gespielt wird, wird nicht gespeichert: Der echte Stand wird vorher gesichert und danach zurückgeholt. Fehler-Notizen bleiben auf dem Gerät. */
+if(/[?&#]test=0\b/.test(location.search+location.hash)){ try{ localStorage.removeItem("hrvatski_test"); }catch(e){} }
+else if(/[?&#]test\b/.test(location.search+location.hash)){ try{ localStorage.setItem("hrvatski_test","1"); }catch(e){} }
+function testOn(){ try{ return localStorage.getItem("hrvatski_test")==="1"; }catch(e){ return false; } }
+var TEST=false, TBAK=null, testFrom=false;
+function testGo(){ if(!TEST){ TBAK=JSON.stringify(S); TEST=true; } }
+function testStop(){ if(TEST){ try{ S=Object.assign(blank(),JSON.parse(TBAK)); }catch(e){} TEST=false; TBAK=null; } testFrom=false; Q=null; }
+function testNotes(){ try{ return JSON.parse(localStorage.getItem("hrvatski_notes")||"[]"); }catch(e){ return []; } }
+function testSaveNotes(n){ try{ localStorage.setItem("hrvatski_notes",JSON.stringify(n)); }catch(e){} }
+function testWhere(){ if(view==="quest"&&Q&&Q.q){ const c=CITIES[S.city]; return c.name+" · Szene „"+Q.q.title+"“ ("+Q.q.id+"), Schritt "+((Q.turn||0)+1); }
+  if(view==="kurs"&&rxId){ return "Herausforderung "+rxId+" ("+CITIES[S.city].name+")"; } return view; }
+function testNote(){ const w=testWhere(); const t=prompt("Fehler notieren\n"+w+"\n\nWas ist falsch, und wie wäre es richtig?"); if(!t) return; const n=testNotes(); n.push({w,t,d:new Date().toISOString().slice(0,16).replace("T"," ")}); testSaveNotes(n); alert("Gespeichert ("+n.length+" Notizen)."); }
+function testCopy(){ const n=testNotes(); const txt=n.map((x,i)=>(i+1)+". ["+x.d+"] "+x.w+"\n   "+x.t).join("\n\n"); try{ navigator.clipboard.writeText(txt).then(()=>alert("Alle Notizen kopiert.")).catch(()=>prompt("Kopieren:",txt)); }catch(e){ prompt("Kopieren:",txt); } }
+function testBar(){ const old=document.getElementById("testbar"); if(old) old.remove(); if(!testOn()||view==="test"||!S.me) return;
+  const d=document.createElement("div"); d.id="testbar"; d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;display:flex;gap:8px;justify-content:center;pointer-events:none";
+  d.innerHTML=`<button data-act="tlist" style="pointer-events:auto;padding:10px 14px;border-radius:14px;border:0;background:#5b3fa8;color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.25)">🧪 ${TEST?"Zurück zur Testliste":"Testliste"}</button><button data-act="tnote" style="pointer-events:auto;padding:10px 14px;border-radius:14px;border:0;background:#c2410c;color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.25)">✎ Fehler notieren</button>`;
+  document.body.appendChild(d); }
+function vTest(){
+  testStop(); const ok=rxLoad(); if(ok) rxInit(); const notes=testNotes();
+  $app.innerHTML=`<div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">🧪 Testmodus</h2></div>
+    <section class="panel"><p class="muted small">Hier öffnest du jede Szene, jedes Spiel und jede Herausforderung direkt und so oft du willst. Nichts davon wird gespeichert, dein echter Stand bleibt, wie er ist. Mit „✎ Fehler notieren“ unten hältst du fest, was falsch ist; die Notizen bleiben auf diesem Gerät.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sea" data-act="tcopy" ${notes.length?"":"disabled"}>Notizen kopieren (${notes.length})</button><button class="btn" data-act="toff">Testmodus ausschalten</button></div>
+      ${notes.length?`<details><summary>Notizen ansehen</summary>${notes.map((x,i)=>`<div class="li" style="display:block;padding:8px 0;border-bottom:1px solid var(--line)"><b class="small">${esc(x.w)}</b><br>${esc(x.t)} <button class="x" data-act="tdel" data-i="${i}" aria-label="Löschen">🗑</button></div>`).join("")}</details>`:""}
+    </section>
+    ${!ok?`<p class="muted">Lädt …</p>`:CITIES.map((c,ci)=>`<details class="panel"><summary><b>${ci+1}. ${esc(c.name)}</b></summary>
+      ${c.quests.map((q,qi)=>{ const g=REISE_UI.gameFor(ci,q.id); const xs=REISE_UI.list(ci).filter(x=>x.after===q.id);
+        return `<div style="margin:8px 0 12px"><button class="btn primary" data-act="tq" data-ci="${ci}" data-qi="${qi}">▶ ${esc(q.title)} <small>(${esc(q.who)})</small></button>
+          ${g?`<button class="rx-row" data-act="trx" data-id="${esc(g.id)}"><span class="rx-i">🧩</span><span class="rx-t">${g.title}</span></button>`:""}
+          ${xs.map(x=>`<button class="rx-row" data-act="trx" data-id="${esc(x.id)}"><span class="rx-i">${x.icon}</span><span class="rx-t">${x.title}</span></button>`).join("")}</div>`; }).join("")}
+    </details>`).join("")}`;
+}
 let kursLoading=false,kursPush=null,rxId=null;
 function rxLoad(){ if(typeof REISE_UI!=="undefined"&&typeof REISE!=="undefined") return true;
   if(!kursLoading){kursLoading=true;const load=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});
@@ -1410,9 +1443,11 @@ function rxOpts(){ S.kurs=S.kurs||{}; return {lang:"hr",data:REISE,state:S.kurs,
   tx:(hr,de)=>esc(L(heirSub(String(hr)),heirSub(String(de||"")))),tok:null,flag:()=>infoBtn(),
   earn:n=>{ S.earned=r2((S.earned||0)+n*0.1); saveLocal(); },
   save:()=>{saveLocal();clearTimeout(kursPush);kursPush=setTimeout(()=>{try{pushRemote();}catch(e){}},4000);},
-  back:()=>{view="trip";render();window.scrollTo(0,0);},
+  back:()=>{ if(testFrom){ testStop(); view="test"; } else view="trip"; render();window.scrollTo(0,0);},
   after:()=>{ try{tapAll();}catch(e){} }}; }
-function rxInit(){ if(typeof REISE_UI!=="undefined"&&typeof REISE!=="undefined") REISE_UI.init(rxOpts()); }
+let rxWords=false;
+function rxInit(){ if(typeof REISE_UI!=="undefined"&&typeof REISE!=="undefined"){ REISE_UI.init(rxOpts());
+  if(!rxWords&&REISE.W){ rxWords=true; for(const k in REISE.W) if(!HRW[k]) HRW[k]={hr:REISE.W[k][0],de:REISE.W[k][1]}; } } }
 function rxPanel(ci){   // Was es in dieser Stadt außer den Szenen noch zu erleben gibt: nach jeder Szene ein Spiel, dazu Gespräche, Anrufe, Texte, Briefe, Videos
   if(!rxLoad()) return `<section class="panel"><p class="muted small">${L("Učitavam …","Wird geladen …")}</p></section>`;
   rxInit(); const qs=CITIES[ci].quests, rows=[];
@@ -3005,7 +3040,14 @@ function act(a,b){
   else if(a==="kin"){ kontoDo("in"); } else if(a==="kup"){ kontoDo("up"); } else if(a==="kreset"){ kontoDo("reset"); } else if(a==="kout"){ kontoDo("out"); }
   else if(a==="postavke"){ view="postavke"; render(); window.scrollTo(0,0); }
   else if(a==="kurs"){ view="trip"; render(); window.scrollTo(0,0); }
-  else if(a==="rx"){ rxId=b.dataset.id; view="kurs"; render(); window.scrollTo(0,0); }
+  else if(a==="rx"){ rxId=b.dataset.id; if(TEST&&view==="test") testFrom=true; view="kurs"; render(); window.scrollTo(0,0); }
+  else if(a==="tlist"){ testStop(); view="test"; render(); window.scrollTo(0,0); }
+  else if(a==="tq"){ testGo(); const ci=+b.dataset.ci, q=CITIES[ci].quests[+b.dataset.qi]; S.city=ci; testFrom=true; Q={q,started:false,turn:0,opts:[],tried:[],ok:false,finished:false}; view="quest"; render(); window.scrollTo(0,0); }
+  else if(a==="trx"){ testGo(); rxId=b.dataset.id; testFrom=true; view="kurs"; render(); window.scrollTo(0,0); }
+  else if(a==="tnote"){ testNote(); }
+  else if(a==="tcopy"){ testCopy(); }
+  else if(a==="tdel"){ const n=testNotes(); n.splice(+b.dataset.i,1); testSaveNotes(n); render(); }
+  else if(a==="toff"){ try{ localStorage.removeItem("hrvatski_test"); }catch(e){} testStop(); view="home"; render(); }
   else if(a==="tourgo"){ S.g={}; guideWait=false; coach=null; view="home"; render(); window.scrollTo(0,0); }
   else if(a==="kneu"){ if(confirm("Dieses Gerät abmelden und leeren? Du startest dann ganz von vorne.")) location.href=location.pathname+"?neu"; }
   else if(a==="kwipe1"){ kWipe=true; render(); } else if(a==="kwipe0"){ kWipe=false; render(); }
@@ -3317,7 +3359,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798820673";
+const BUILD="1798835184";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
