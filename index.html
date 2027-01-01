@@ -1447,7 +1447,8 @@ function rxOpts(){ S.kurs=S.kurs||{}; return {lang:"hr",data:REISE,state:S.kurs,
   after:()=>{ try{tapAll();}catch(e){} }}; }
 let rxWords=false;
 function rxInit(){ if(typeof REISE_UI!=="undefined"&&typeof REISE!=="undefined"){ REISE_UI.init(rxOpts());
-  if(!rxWords&&REISE.W){ rxWords=true; for(const k in REISE.W) if(!HRW[k]) HRW[k]={hr:REISE.W[k][0],de:REISE.W[k][1]}; } } }
+  if(!rxWords&&REISE.W){ rxWords=true; for(const k in REISE.W) if(!HRW[k]) HRW[k]={hr:REISE.W[k][0],de:REISE.W[k][1]};
+    "kopira=kopirati=kopiert|zalijepi=zalijepiti=füge ein|točne=točan=genaue|ispravke=ispravak=Korrekturen|izraze=izraz=Ausdrücke|operaterka=operaterka=Telefonistin|snimljena=snimljen=aufgenommen|filipa=Filip=Filip (Genitiv/Akkusativ)|claude=Claude=Claude (eine KI, die Texte korrigiert)|ispravak=ispravak=Korrektur|kopiraj=kopirati=kopiere|otvori=otvoriti=öffne|označi=označiti=markiere|uspjelo=uspjeti=gelungen|zvjezdice=zvjezdica=Sternchen|novčića=novčić=Münzen".split("|").forEach(p=>{ const a=p.split("="); if(!HRW[a[0]]) HRW[a[0]]={hr:a[1],de:a[2]}; }); } } }
 function rxPanel(ci){   // Was es in dieser Stadt außer den Szenen noch zu erleben gibt: nach jeder Szene ein Spiel, dazu Gespräche, Anrufe, Texte, Briefe, Videos
   if(!rxLoad()) return `<section class="panel"><p class="muted small">${L("Učitavam …","Wird geladen …")}</p></section>`;
   rxInit(); const qs=CITIES[ci].quests, rows=[];
@@ -1626,10 +1627,10 @@ const LDE={};   // merkt sich zu jedem kroatischen Text der Oberfläche den deut
 function L(hr,de){ if(typeof hr==="string"&&hr!==de) LDE[hr]=de; return showDe?de:hr; }
 function tapAll(){
   if(showDe||!goal()||view==="admin"||view==="verify") return;
-  const free=["home","trip","postavke","book","songs","done","avatar"].includes(view);   // sonst nur Texte, deren deutsche Fassung bekannt ist
+  const free=["home","trip","postavke","book","songs","done","avatar","kurs"].includes(view);   // sonst nur Texte, deren deutsche Fassung bekannt ist
   const w=document.createTreeWalker($app,NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n=>{ const t=n.nodeValue.trim(); if(!t||!/[a-zčćžšđ]{2}/i.test(t)) return;
-    if(n.parentElement.closest("button,a,input,textarea,.tw,.tws,.word,.trans,.opt,.letter,svg,.de,.dlg,.coachtip,.gloss,.gap,.face,.sblock,.bin,.rword,.gpanel")) return;
+    if(n.parentElement.closest("button,a,input,textarea,.tw,.tws,.word,.trans,.opt,.letter,svg,.de,.dlg,.coachtip,.gloss,.gap,.face,.sblock,.bin,.rword,.gpanel,.kx-de,.kx-pill,.kx-note a,summary,.kx-ex small,.kx-opts")) return;
     const de=n._de||LDE[t]||""; if(!de&&!free) return;
     if(!de&&n.parentElement.closest(".li span")) return;   // deutsche Spalte in Kartenlisten
     if(!de&&/[äöüß]|\b(der|die|das|und|ist|du|dein|nicht|für|mit|von|auf)\b/i.test(t)) return;   // deutscher Resttext bleibt, wie er ist
@@ -3359,7 +3360,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798835184";
+const BUILD="1798835676";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
