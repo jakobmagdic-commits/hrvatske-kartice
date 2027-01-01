@@ -1383,7 +1383,8 @@ function render(){
   else if(goal()&&view==="home"&&placeNeeded()){ T=null; view="place"; }
   else if(goal()&&view==="home"&&S.tour!==2){ view="intro"; introStep=1; }   // wer die Geschichte noch nie gesehen hat, bekommt sie einmal
   if(view==="trip"&&!S.av) view="avatar";   // vor dem Abenteuer sucht man sich seine Figur aus   // ohne Jahresziel geht es nicht los
-  ({home:vHome,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,event:vEvent,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,verify:vVerify,admin:vAdmin,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
+  ({home:vHome,kurs:vKurs,learn:vLearn,quiz:vQuiz,blocks:vBlocks,runner:vRunner,done:vDone,list:vList,trip:vTrip,quest:vQuest,avatar:vAvatar,goal:vGoal,place:vPlace,event:vEvent,song:vSong,songs:vSongs,songadd:vSongAdd,konto:vKonto,verify:vVerify,admin:vAdmin,postavke:vPostavke,intro:vIntro,book:vBook}[view])();
+  if(view==="kurs") return;
   hrUI();
   tapAll();
   langEverywhere();
@@ -1400,6 +1401,18 @@ function langEverywhere(){
   else $app.insertAdjacentHTML("afterbegin",`<div class="row" style="justify-content:flex-end">${infoBtn()}</div>`);
 }
 
+let kursLoading=false,kursPush=null;
+function vKurs(){
+  if(typeof KURS_UI==="undefined"||typeof KURS==="undefined"){
+    $app.innerHTML=`<div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">B2-Kurs</h2></div><p class="muted">Der Kurs wird geladen …</p>`;
+    if(!kursLoading){kursLoading=true;const load=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});
+      load("kurs_hr.js?v="+BUILD).then(()=>load("kurs.js?v="+BUILD)).then(()=>{if(view==="kurs")render();}).catch(()=>{kursLoading=false;$app.insertAdjacentHTML("beforeend",`<p class="muted">Laden fehlgeschlagen. Bitte Internet prüfen und noch einmal öffnen.</p>`);});}
+    return;}
+  S.kurs=S.kurs||{};
+  KURS_UI.mount($app,{lang:"hr",data:KURS,state:S.kurs,speak:canSpeak()?speak:null,
+    save:()=>{saveLocal();clearTimeout(kursPush);kursPush=setTimeout(()=>{try{pushRemote();}catch(e){}},4000);},
+    back:()=>{KURS_UI.reset();view="home";render();window.scrollTo(0,0);}});
+}
 function vHome(){
   const all=avail(), nL=learned().length, due=dueCards(), gD=gameDue().length, wD=writeDue().length, left=unlearned().length;
   const g=goal(), pc=pace();
@@ -1434,6 +1447,7 @@ function vHome(){
     </div>
 
     ${evPanel()}
+    <section class="panel"><div class="step"><span class="n">B2</span><h2>B2-Kurs</h2></div><p class="muted">Grammatik anwenden, ganze Sätze selbst schreiben, Gespräche führen, längere Texte lesen. So kommst du von den Wörtern zum echten Sprechen.</p><button class="btn sea" data-act="kurs">Zum B2-Kurs</button></section>
     <section class="panel p1">
       <div class="step"><span class="n">1</span><h2>Neue Wörter</h2><img class="ic r" src="fig/ic_karte.webp" alt=""></div>
       <p class="small" style="margin:0"><b>${L("Danas naučeno","Heute gelernt")}: ${S.day.n} ${L("od","von")} ${Math.max(pc.target,S.day.n)}</b></p>
@@ -2973,6 +2987,7 @@ function act(a,b){
   else if(a==="kmode"){ kMode=kMode==="up"?"in":"up"; kNote=""; render(); }
   else if(a==="kin"){ kontoDo("in"); } else if(a==="kup"){ kontoDo("up"); } else if(a==="kreset"){ kontoDo("reset"); } else if(a==="kout"){ kontoDo("out"); }
   else if(a==="postavke"){ view="postavke"; render(); window.scrollTo(0,0); }
+  else if(a==="kurs"){ view="kurs"; render(); window.scrollTo(0,0); }
   else if(a==="tourgo"){ S.g={}; guideWait=false; coach=null; view="home"; render(); window.scrollTo(0,0); }
   else if(a==="kneu"){ if(confirm("Dieses Gerät abmelden und leeren? Du startest dann ganz von vorne.")) location.href=location.pathname+"?neu"; }
   else if(a==="kwipe1"){ kWipe=true; render(); } else if(a==="kwipe0"){ kWipe=false; render(); }
@@ -3284,7 +3299,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798784000";
+const BUILD="1798789470";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
