@@ -1401,17 +1401,32 @@ function langEverywhere(){
   else $app.insertAdjacentHTML("afterbegin",`<div class="row" style="justify-content:flex-end">${infoBtn()}</div>`);
 }
 
-let kursLoading=false,kursPush=null;
+let kursLoading=false,kursPush=null,rxId=null;
+function rxLoad(){ if(typeof REISE_UI!=="undefined"&&typeof REISE!=="undefined") return true;
+  if(!kursLoading){kursLoading=true;const load=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});
+    load("reise_hr.js?v="+BUILD).then(()=>load("reise.js?v="+BUILD)).then(()=>{rxInit();if(view==="kurs"||view==="trip"||view==="quest")render();}).catch(()=>{kursLoading=false;});}
+  return false; }
+function rxOpts(){ S.kurs=S.kurs||{}; return {lang:"hr",data:REISE,state:S.kurs,speak:canSpeak()?speak:null,fem:()=>heir().g==="f",sub:t=>heirSub(String(t)),
+  tx:(hr,de)=>esc(L(heirSub(String(hr)),heirSub(String(de||"")))),tok:null,flag:()=>infoBtn(),
+  earn:n=>{ S.earned=r2((S.earned||0)+n*0.1); saveLocal(); },
+  save:()=>{saveLocal();clearTimeout(kursPush);kursPush=setTimeout(()=>{try{pushRemote();}catch(e){}},4000);},
+  back:()=>{view="trip";render();window.scrollTo(0,0);},
+  after:()=>{ try{tapAll();}catch(e){} }}; }
+function rxInit(){ if(typeof REISE_UI!=="undefined"&&typeof REISE!=="undefined") REISE_UI.init(rxOpts()); }
+function rxPanel(ci){   // Was es in dieser Stadt außer den Szenen noch zu erleben gibt: nach jeder Szene ein Spiel, dazu Gespräche, Anrufe, Texte, Briefe, Videos
+  if(!rxLoad()) return `<section class="panel"><p class="muted small">${L("Učitavam …","Wird geladen …")}</p></section>`;
+  rxInit(); const qs=CITIES[ci].quests, rows=[];
+  qs.forEach(q=>{ const ok=!!S.quests[q.id]; const g=REISE_UI.gameFor(ci,q.id);
+    if(g) rows.push({x:g,ok});
+    REISE_UI.list(ci).filter(x=>x.after===q.id).forEach(x=>rows.push({x,ok})); });
+  if(!rows.length) return "";
+  const n=rows.filter(r=>r.x.done).length;
+  return `<section class="panel" id="izazovi"><div class="row spread"><p class="eyebrow">${L("Izazovi u gradu","Herausforderungen in der Stadt")} · ${n}/${rows.length}</p></div>
+    ${rows.map(r=>`<button class="rx-row" data-act="rx" data-id="${esc(r.x.id)}" ${r.ok?"":"disabled"}><span class="rx-i">${r.x.done?"✓":r.x.type==="igra"?"🧩":r.x.icon||"•"}</span><span class="rx-t">${r.x.title}</span>${r.ok?"":`<span class="small muted">🔒</span>`}</button>`).join("")}
+    <p class="small muted">${L("Novi izazovi otvaraju se nakon svake scene.","Neue Herausforderungen öffnen sich nach jeder Szene.")}</p></section>`; }
 function vKurs(){
-  if(typeof KURS_UI==="undefined"||typeof KURS==="undefined"){
-    $app.innerHTML=`<div class="top"><button class="x" data-act="home" aria-label="Zurück">←</button><h2 class="grow">B2-Kurs</h2></div><p class="muted">Der Kurs wird geladen …</p>`;
-    if(!kursLoading){kursLoading=true;const load=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});
-      load("kurs_hr.js?v="+BUILD).then(()=>load("kurs.js?v="+BUILD)).then(()=>{if(view==="kurs")render();}).catch(()=>{kursLoading=false;$app.insertAdjacentHTML("beforeend",`<p class="muted">Laden fehlgeschlagen. Bitte Internet prüfen und noch einmal öffnen.</p>`);});}
-    return;}
-  S.kurs=S.kurs||{};
-  KURS_UI.mount($app,{lang:"hr",data:KURS,state:S.kurs,speak:canSpeak()?speak:null,
-    save:()=>{saveLocal();clearTimeout(kursPush);kursPush=setTimeout(()=>{try{pushRemote();}catch(e){}},4000);},
-    back:()=>{KURS_UI.reset();view="home";render();window.scrollTo(0,0);}});
+  if(!rxLoad()){ $app.innerHTML=`<div class="top"><button class="x" data-act="trip" aria-label="Natrag">←</button></div><p class="muted">${L("Učitavam …","Wird geladen …")}</p>`; return; }
+  REISE_UI.open($app,rxId,rxOpts());
 }
 function vHome(){
   const all=avail(), nL=learned().length, due=dueCards(), gD=gameDue().length, wD=writeDue().length, left=unlearned().length;
@@ -1447,8 +1462,7 @@ function vHome(){
     </div>
 
     ${evPanel()}
-    <section class="panel"><div class="step"><span class="n">B2</span><h2>B2-Kurs</h2></div><p class="muted">Grammatik anwenden, ganze Sätze selbst schreiben, Gespräche führen, längere Texte lesen. So kommst du von den Wörtern zum echten Sprechen.</p><button class="btn sea" data-act="kurs">Zum B2-Kurs</button></section>
-    <section class="panel p1">
+        <section class="panel p1">
       <div class="step"><span class="n">1</span><h2>Neue Wörter</h2><img class="ic r" src="fig/ic_karte.webp" alt=""></div>
       <p class="small" style="margin:0"><b>${L("Danas naučeno","Heute gelernt")}: ${S.day.n} ${L("od","von")} ${Math.max(pc.target,S.day.n)}</b></p>
       <div class="pbar"><i style="width:${Math.min(100,Math.round(S.day.n/Math.max(1,pc.target,S.day.n)*100))}%"></i></div>
@@ -1669,7 +1683,8 @@ function avName(n){ return String(n||"").replace(/[<>&"'`{}\\]/g,"").replace(/\s
 function avFix(a){ return a&&AVT[a.t]?{t:a.t}:{t:"a"}; }
 function heir(){ const a=avFix(S.av||avDraft), T=AVT[a.t]; return a.n?Object.assign({},T,{hr:a.n,de:a.n,voc:a.n,poss:""}):T; }   // wem man hilft: Erbin oder Erbe
 function hn(){ return heir().hr; }
-function heirSub(t){ const h=heir(); return t.replace(/\{V\}/g,h.voc||h.hr).replace(/\{N\}/g,h.hr); }   // Sätze, die Erbin oder Erben beim Namen nennen
+const HCASE={Filip:{G:"Filipa",A:"Filipa",D:"Filipu",I:"Filipom"},Toni:{G:"Tonija",A:"Tonija",D:"Toniju",I:"Tonijem"},Mia:{G:"Mije",A:"Miju",D:"Miji",I:"Mijom"},Lana:{G:"Lane",A:"Lanu",D:"Lani",I:"Lanom"}};
+function heirSub(t){ const h=heir(), c=HCASE[h.hr]||{}; return t.replace(/\{V\}/g,h.voc||h.hr).replace(/\{N\}/g,h.hr).replace(/\{([GADI])\}/g,(m,k)=>c[k]||h.hr).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,x,y)=>h.g==="f"?y:x); }   // Sätze, die Erbin oder Erben beim Namen nennen
 function heirTxt(t){ const h=heir(); return t.replace("Ovdje se rodila tvoja baka",h.poss?`Ovdje se rodila ${h.poss} baka`:"Ovdje se rodila baka").replace("a ti ne znaš ni riječ hrvatskog",`a ${h.hr} ne zna ni riječ hrvatskog`)
   .replace("Hier ist deine Baka geboren",`Hier ist die Baka von ${h.hr} geboren`).replace("und du kannst kein Wort Kroatisch",`und ${h.hr} kann kein Wort Kroatisch`); }
 /* Stimmung der Figur: t traurig, u erschöpft, n hoffnungsvoll, f froh, p überglücklich. Je Szene, was auf sie wartet; sonst nach dem Stand der Reise. */
@@ -1968,6 +1983,7 @@ function vTrip(){
       <p class="muted">${done?(qs.length>1?L("Ovdje je sve gotovo.","Du hast hier alles erlebt."):q.pay?L("Gotovo. Zarada: ","Erledigt. Verdient: ")+q.pay+" €.":L("Gotovo. U ruksaku: ","Erledigt. Im Rucksack: ")+esc(tx(q.item))+"."):esc(ti(q))}</p>
       ${done?"":`<button class="btn primary" data-act="spot">${esc(tx(q.place))} · ${q.pay?L("donosi ","bringt ")+q.pay+" €":q.price?L("stoji ","kostet ")+qPrice(q)+" €":L("besplatno","kostet nichts")}</button>`}
     </section>
+    ${rxPanel(ci)}
     ${next?`<section class="panel" id="ticket">
       <h2><img class="ic" src="fig/ic_karta.webp" alt="">${L("Dalje:","Weiter nach")} ${esc(next.name)}</h2>
       <div class="list">
@@ -2046,6 +2062,7 @@ function vQuest(){
       ${sceneHTML(q,`<p class="bub cap"><b>${L("Uspjeh!","Geschafft!")}</b> ${q.pay?L("Dobivaš ","Du bekommst ")+q.pay+" €.":L("U ruksaku: ","Im Rucksack: ")+esc(tx(q.item))+"."}<br>${Q.mistakes?L("Pogreške: ","Fehler: ")+Q.mistakes:L("Bez ijedne pogreške.","Ohne einen einzigen Fehler.")}${Q.bonus?`<br><b>${L("Dar za tebe: ","Spende für dich: ")}+${Q.bonus} €</b> (${Q.coins} ${L("novčića","Münzen")})`:""}</p>${thinkBub(q,true)}`)}
       ${todoHTML(S.city)}
       <div class="grow"></div>
+      ${(()=>{ if(!rxLoad()) return ""; rxInit(); const g=REISE_UI.gameFor(S.city,q.id); return g&&!g.done?`<button class="btn primary" data-act="rx" data-id="${esc(g.id)}">🧩 ${g.title}</button>`:""; })()}
       <button class="btn sea" data-act="trip">${nextQuest(S.city)?L("Dalje","Weiter"):L("Natrag na kartu","Zurück zur Karte")}</button>`;
     return;
   }
@@ -2987,7 +3004,8 @@ function act(a,b){
   else if(a==="kmode"){ kMode=kMode==="up"?"in":"up"; kNote=""; render(); }
   else if(a==="kin"){ kontoDo("in"); } else if(a==="kup"){ kontoDo("up"); } else if(a==="kreset"){ kontoDo("reset"); } else if(a==="kout"){ kontoDo("out"); }
   else if(a==="postavke"){ view="postavke"; render(); window.scrollTo(0,0); }
-  else if(a==="kurs"){ view="kurs"; render(); window.scrollTo(0,0); }
+  else if(a==="kurs"){ view="trip"; render(); window.scrollTo(0,0); }
+  else if(a==="rx"){ rxId=b.dataset.id; view="kurs"; render(); window.scrollTo(0,0); }
   else if(a==="tourgo"){ S.g={}; guideWait=false; coach=null; view="home"; render(); window.scrollTo(0,0); }
   else if(a==="kneu"){ if(confirm("Dieses Gerät abmelden und leeren? Du startest dann ganz von vorne.")) location.href=location.pathname+"?neu"; }
   else if(a==="kwipe1"){ kWipe=true; render(); } else if(a==="kwipe0"){ kWipe=false; render(); }
@@ -3299,7 +3317,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798803462";
+const BUILD="1798818695";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
