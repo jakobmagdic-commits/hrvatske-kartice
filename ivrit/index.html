@@ -385,7 +385,7 @@ let kursLoading=false;
 V.kurs=()=>`<div id="kursBox"><div class="top">${back()}</div><p class="note">Der Kurs wird geladen …</p></div>`;
 function kursMount(){const box=document.getElementById("kursBox");if(!box)return;
  if(typeof KURS_UI==="undefined"||typeof KURS==="undefined"){if(!kursLoading){kursLoading=true;const ld=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});
-  ld("kurs_he.js?v=3").then(()=>ld("kurs.js?v=3")).then(()=>{if(view==="kurs")kursMount();}).catch(()=>{kursLoading=false;box.insertAdjacentHTML("beforeend",'<p class="note">Laden fehlgeschlagen. Bitte Internet prüfen.</p>');});}return;}
+  ld("kurs_he.js?v=4").then(()=>ld("kurs.js?v=4")).then(()=>{if(view==="kurs")kursMount();}).catch(()=>{kursLoading=false;box.insertAdjacentHTML("beforeend",'<p class="note">Laden fehlgeschlagen. Bitte Internet prüfen.</p>');});}return;}
  S.kurs=S.kurs||{};KURS_UI.mount(box,{lang:"he",data:KURS,state:S.kurs,fem:()=>!!S.f,speak:voice?(t=>speak(t)):null,save:()=>save(),back:()=>{KURS_UI.reset();go("home");}});}
 /* ----- Reisebuch ----- */
 V.book=()=>{let h=`${back()}<h1>${L("Reisebuch")}</h1><div>${PLACES.map(p=>`<span class="seal ${S.sc[p.n]?"":"off"}">${p.n}</span>`).join("")}</div>`;
