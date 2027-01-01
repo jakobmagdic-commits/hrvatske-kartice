@@ -113,7 +113,9 @@ R.dlgP=()=>{const G=(D.dlg||[]).find(x=>x.id===V.id);if(!G)return R.home();V.i=V
 R.read=()=>list("readT","Lesen",D.read||[],ST.l,x=>(ST.l[x.id]||0)>=70);
 R.readT=()=>{const T=(D.read||[]).find(x=>x.id===V.id);if(!T)return R.home();
   let tx=HE()&&nik()&&T.textn?T.textn:T.text;let html=esc(tx);
-  (T.gl||[]).forEach((g,i)=>{const w=esc(g.w);if(!w)return;const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));html=html.replace(re,`<span class="kx-gl" data-gl="${i}">${w}</span>`);});
+  if(HE()&&tx===T.textn){const gk=x=>norm(x).replace(/[וי]/g,"");const gm={};(T.gl||[]).forEach((g,i)=>{const k=gk(g.w);if(k&&!k.includes(" ")&&gm[k]==null)gm[k]=i;});
+    html=String(tx).split(/(\s+)/).map(tok=>{const k=gk(tok);return gm[k]!=null?`<span class="kx-gl" data-gl="${gm[k]}">${esc(tok)}</span>`:esc(tok);}).join("");}
+  else (T.gl||[]).forEach((g,i)=>{const w=esc(g.w);if(!w)return;const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));html=html.replace(re,`<span class="kx-gl" data-gl="${i}">${w}</span>`);});
   html=html.split(/\n\n+/).map(p=>`<p>${p}</p>`).join("");
   return `<div class="kx-top"><button class="kx-back" data-xg="read">‹ Lesen</button><b>${esc(T.title)}</b><span class="kx-pill">${T.lv}</span></div>
   <div class="kx-card kx-text" ${HE()?'dir="rtl"':""}>${html}</div><div id="kxGl" class="kx-note">Unterstrichene Wörter antippen für die Bedeutung.</div>${(T.gl||[]).length?`<details class="kx-card"><summary>Wörter zum Text (${T.gl.length})</summary>${T.gl.map(g=>`<div class="kx-ex">${show(g.w)} = ${esc(g.de)}</div>`).join("")}</details>`:""}

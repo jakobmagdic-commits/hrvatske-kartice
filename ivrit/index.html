@@ -83,13 +83,13 @@ textarea{width:100%;height:150px;font:12px monospace;border:1px solid var(--line
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=7"></script>
+<script src="data.js?v=8"></script>
 <script src="games.js?v=4"></script>
 <script>
 "use strict";
 const BUILD="0";
 const KEY="ivrit.v1", DAY=86400000;
-const INTERVAL={2:1,3:2,4:3,5:7,6:14,7:30,8:60,9:120}, S_MAX=9, PACK=5, PER_STOP=20;
+const INTERVAL={2:1,3:2,4:3,5:7,6:14,7:30,8:60,9:120}, S_MAX=9, PACK=5, PER_STOP=160;
 const NIK=/[֑-ׇ]/g;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -130,7 +130,9 @@ function learnedN(){return Object.keys(S.c).length;}
 function dueIds(){const t=today();return Object.keys(S.c).filter(i=>S.c[i].d<=t).map(Number);}
 
 /* ---------- Hebräisch anzeigen ---------- */
-const hv=h=>S.o.nik?h:h.replace(NIK,"");
+const kmw=w=>{if(typeof KM==="undefined")return w.replace(NIK,"");const m=w.match(/^([^\u05D0-\u05EA]*)(.*?)([^\u05D0-\u05EA\u0591-\u05C7]*)$/);if(!m)return w.replace(NIK,"");const k=KM[m[2]];return m[1]+(k!=null?k:m[2].replace(NIK,""))+m[3];};
+const km=h=>String(h).split(/(\s+)/).map(kmw).join("");
+const hv=h=>S.o.nik?h:km(h);
 const parts=str=>String(str||"").trim().split(/\s+/).filter(Boolean).map(t=>{const a=t.split("=");return{h:a[0],tr:a[1]||"",d:(a[2]||"").replace(/_/g," ")};});
 const W=(h,tr,d)=>`<span class="w" data-h="${esc(h)}" data-tr="${esc(tr)}" data-d="${esc(d)}">${esc(hv(h))}</span>`;
 const T=(str,cls)=>`<span class="he ${cls||""}">${parts(str).map(p=>W(p.h,p.tr,p.d)).join(" ")}</span>`;
@@ -184,7 +186,7 @@ let view="home", X={};
 const V={}, A={};
 let gstop=null;
 function go(v,x){if(gstop){try{gstop();}catch(e){}gstop=null;}view=v;X=x||{};render();window.scrollTo(0,0);}
-function render(){roll();if(gate()){if(view!=="konto"&&view!=="start")view=S.name?"konto":"start";}else if(needVerify())view="verify";else if(!S.name)view="start";else if(!S.hi&&view==="home")view="hello";document.getElementById("app").innerHTML=V[view]();save();if(view==="game"&&!gstop)gameMount();const l=document.querySelector(".log");if(l)window.scrollTo(0,document.body.scrollHeight);}
+function render(){roll();if(gate()){if(view!=="konto"&&view!=="start")view=S.name?"konto":"start";}else if(needVerify())view="verify";else if(!S.name)view="start";else if(!S.hi&&view==="home")view="hello";document.getElementById("app").innerHTML=V[view]();save();if(view==="game"&&!gstop)gameMount();if(view==="kurs")kursMount();const l=document.querySelector(".log");if(l)window.scrollTo(0,document.body.scrollHeight);}
 const back=(v,t)=>`<button class="back" data-a="go" data-v="${v||"home"}">‹ ${t||L("Zurück")}</button>`;
 const raf=t=>`<div class="raf"><b>Rafael:</b> ${t}</div>`;
 const flag=()=>`<span class="pill" data-a="toghe">${heUI()?"DE":"עב"}</span>`;
@@ -227,7 +229,7 @@ ${S.ab<AB_N?`<div class="tile2" data-a="go" data-v="alef"><b>${L("Buchstaben")}<
 <div class="tile2" data-a="go" data-v="games"><b>${L("Spiele")}</b><br><small>${L("Blöcke")} · ${L("Läufer")}</small></div>
 <div class="tile2" data-a="go" data-v="trip"><b>${L("Reise")}</b><br><small>${Object.keys(S.sc).length} ${L("Siegel")}</small></div>
 <div class="tile2" data-a="go" data-v="psalms"><b>${L("Psalmen")}</b><br><small>${Object.keys(S.psDone).length} ${L("Auswendig")}</small></div>
-<div class="tile2" data-a="go" data-v="book"><b>${L("Reisebuch")}</b><br><small>${Object.keys(S.know).length} ${L("Wissenskarten")}</small></div>
+<div class="tile2" data-a="go" data-v="kurs" style="grid-column:1/-1"><b>B2-Kurs</b><br><small>Grammatik, selbst schreiben, Gespräche im heutigen Israel, Zeitungstexte</small></div><div class="tile2" data-a="go" data-v="book"><b>${L("Reisebuch")}</b><br><small>${Object.keys(S.know).length} ${L("Wissenskarten")}</small></div>
 <div class="tile2" data-a="go" data-v="konto"><b>${L("Konto")}</b><br><small>${L("Rangliste")}</small></div>
 <div class="tile2" data-a="go" data-v="set"><b>${L("Einstellungen")}</b><br><small>${L("Sprache")}</small></div>
 </div>
@@ -292,7 +294,7 @@ A.qpick=el=>{if(X.lock)return;X.lock=true;const k=+el.dataset.i,ok=k===X.cur;ans
  if(!ok)document.querySelectorAll(".opts button").forEach(b=>{if(+b.dataset.i===X.cur)b.classList.add("ok");});
  if(X.mode==="d"||!ok)pop(c.h,c.tr,c.de);speak(c.h);
  setTimeout(()=>{X.qi++;render();},ok?700:2200);};
-A.wcheck=()=>{if(X.lock)return;X.lock=true;const c=card(X.cur),ok=strip(X.typed||"")===strip(c.h);answer(ok,true);pop(c.h,c.tr,(ok?"✓ ":"✗ ")+c.de);speak(c.h);X.typed="";setTimeout(()=>{X.qi++;render();},ok?900:2600);};
+A.wcheck=()=>{if(X.lock)return;X.lock=true;const c=card(X.cur),ok=strip(X.typed||"")===strip(c.h)||strip(X.typed||"")===strip(km(c.h))||strip(X.typed||"").replace(/[וי]/g,"")===strip(km(c.h)).replace(/[וי]/g,"");answer(ok,true);pop(c.h,c.tr,(ok?"✓ ":"✗ ")+c.de);speak(c.h);X.typed="";setTimeout(()=>{X.qi++;render();},ok?900:2600);};
 V.msg=()=>`<div class="card"><p>${X.t}</p></div><button class="btn" data-a="go" data-v="${X.v||"home"}">Weiter</button>`;
 
 /* ----- Satzbau aus Kacheln ----- */
@@ -378,6 +380,13 @@ V.event=()=>{const e=E.e;let h=`<div class="top">${back()}${purse()}</div><h2>${
  return h+`<div class="me"><div class="note"><b>${L("Du willst sagen")}:</b> ${esc(s.de)}</div>${bHTML()}${!wait&&S.o.tr?`<div class="tr">${esc(TR(B.str))}</div>`:""}</div>${wait?"":`<button class="btn" data-a="evnext">Weiter</button>`}`;};
 A.evnext=()=>{if(B&&E.i>=0)E.miss+=B.miss;E.i++;const s=E.e.steps[E.i];if(s){bStart(g(s),s.x);}render();};
 
+/* ----- B2-Kurs ----- */
+let kursLoading=false;
+V.kurs=()=>`<div id="kursBox"><div class="top">${back()}</div><p class="note">Der Kurs wird geladen …</p></div>`;
+function kursMount(){const box=document.getElementById("kursBox");if(!box)return;
+ if(typeof KURS_UI==="undefined"||typeof KURS==="undefined"){if(!kursLoading){kursLoading=true;const ld=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});
+  ld("kurs_he.js?v=2").then(()=>ld("kurs.js?v=2")).then(()=>{if(view==="kurs")kursMount();}).catch(()=>{kursLoading=false;box.insertAdjacentHTML("beforeend",'<p class="note">Laden fehlgeschlagen. Bitte Internet prüfen.</p>');});}return;}
+ S.kurs=S.kurs||{};KURS_UI.mount(box,{lang:"he",data:KURS,state:S.kurs,fem:()=>!!S.f,speak:voice?(t=>speak(t)):null,save:()=>save(),back:()=>{KURS_UI.reset();go("home");}});}
 /* ----- Reisebuch ----- */
 V.book=()=>{let h=`${back()}<h1>${L("Reisebuch")}</h1><div>${PLACES.map(p=>`<span class="seal ${S.sc[p.n]?"":"off"}">${p.n}</span>`).join("")}</div>`;
  const ks=Object.keys(S.know);if(!ks.length)return h+raf("Noch leer. Was du unterwegs erfährst, steht dann hier.");
