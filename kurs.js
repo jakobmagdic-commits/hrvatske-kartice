@@ -35,6 +35,7 @@ function check(input,answers){
   let best=answers[0],bd=1e9;
   for(const a of answers){const y=norm(a);if(x===y)return{ok:2,best:a};
     if(!HE()&&plain(x)===plain(a))return{ok:1,best:a,why:"Achte auf die Zeichen č ć š ž đ."};
+    if(HE()&&x.replace(/[וי]/g,"")===y.replace(/[וי]/g,""))return{ok:1,best:a,why:"Fast: Achte auf die volle Schreibweise mit ו und י."};
     const d=lev(x,y);if(d<bd){bd=d;best=a;}}
   const L0=norm(best).length;const lim=L0<6?0:Math.max(1,Math.floor(L0/12));
   if(bd<=lim)return{ok:1,best,why:"Fast: ein kleiner Tippfehler."};
@@ -43,7 +44,7 @@ function checkFree(input,turn){ // Gespräch: Stichwörter oder Nähe zu einer M
   const x=norm(input);if(x.split(" ").length<2&&(turn.a[0]||"").split(" ").length>2)return{ok:0};
   const r=check(input,turn.a);if(r.ok)return r;
   const keys=(turn.keys||[]).map(k=>String(k).split("|").map(norm).filter(Boolean)).filter(k=>k.length);
-  const hit=keys.filter(alts=>alts.some(k=>x.includes(k)||(!HE()&&plain(x).includes(plain(k)))));
+  const xv=x.replace(/[וי]/g,"");const hit=keys.filter(alts=>alts.some(k=>x.includes(k)||(!HE()&&plain(x).includes(plain(k)))||(HE()&&k.replace(/[וי]/g,"").length>1&&xv.includes(k.replace(/[וי]/g,"")))));
   if(keys.length&&hit.length===keys.length)return{ok:2,best:turn.a[0],free:1};
   if(keys.length&&hit.length>=Math.ceil(keys.length/2))return{ok:1,best:turn.a[0],why:"Verständlich, aber es fehlt etwas Wichtiges."};
   return{ok:0,best:turn.a[0]};}
@@ -59,16 +60,17 @@ function prog(){const g=D.gram||[],t=D.trans||[],d=D.dlg||[],l=D.read||[],s=D.wr
     dlg:[d.filter(x=>(ST.d[x.id]||0)>=70).length,d.length],read:[l.filter(x=>(ST.l[x.id]||0)>=70).length,l.length],write:[s.filter(x=>(ST.s[x.id]||{}).done).length,s.length],slang:[(D.slang||[]).filter(x=>ST.u[x.id]).length,(D.slang||[]).length]};}
 const bar=(a,b)=>`<div class="kx-bar"><i style="width:${b?Math.round(a/b*100):0}%"></i></div><small>${a} von ${b}</small>`;
 /* ---------- Ansichten ---------- */
-const SEC=[["gram","Grammatik","Formen selbst bilden"],["trans","Übersetzen","ganze Sätze selbst schreiben"],["dlg","Gespräche","selbst antworten wie im echten Gespräch"],["read","Lesen","Texte von 150 bis 750 Wörtern"],["write","Schreiben","E-Mails, Meinungen, Berichte"],["slang","Umgangssprache","so reden die Leute wirklich"],["listen","Hören","echte Stimmen"],["test","B2-Test","wo stehst du?"]];
+const SEC=[["gram","Grammatik","Formen selbst bilden"],["trans","Übersetzen","ganze Sätze selbst schreiben"],["dlg","Gespräche","selbst antworten wie im echten Gespräch"],["read","Lesen","Texte von 150 bis 750 Wörtern"],["write","Schreiben","E-Mails, Meinungen, Berichte"],["slang","Umgangssprache","so reden die Leute wirklich"],["zeit","Zeitsprung: heute","Gespräche und Texte im heutigen Israel"],["listen","Hören","echte Stimmen"],["test","B2-Test","wo stehst du?"]];
 const R={};
+const allD=()=>(D.dlg||[]).concat(D.zdlg||[]);const allR=()=>(D.read||[]).concat(D.zread||[]);
 R.home=()=>{const p=prog();const due=transDue().length;
   return `<div class="kx-top"><button class="kx-back" data-xg="__back">‹ Zurück</button><b>B2-Kurs</b>${HE()?`<label class="kx-tg"><input type="checkbox" id="kxNik" ${nik()?"checked":""}> Vokalzeichen</label>`:""}</div>
   <p class="kx-lead">Hier übst du, was für B2 nötig ist: Grammatik anwenden, selbst schreiben, Gespräche führen, Texte lesen. Die Vokabeln lernst du weiter wie gewohnt.</p>
   <div class="kx-today"><b>Heute:</b> ${todayPlan()}</div>
-  <div class="kx-grid">${SEC.filter(s=>(s[0]!=="listen"||(D.listen&&D.listen.length))&&(s[0]!=="slang"||(D.slang&&D.slang.length))).map(([k,t,d])=>`<button class="kx-sec" data-xg="${k}"><b>${t}</b><span>${d}</span>${p[k]?bar(...p[k]):k==="trans"&&due?`<small>${due} fällig</small>`:""}</button>`).join("")}</div>`;};
+  <div class="kx-grid">${SEC.filter(s=>(s[0]!=="listen"||(D.listen&&D.listen.length))&&(s[0]!=="slang"||(D.slang&&D.slang.length))&&(s[0]!=="zeit"||((D.zdlg||[]).length+(D.zread||[]).length))).map(([k,t,d])=>`<button class="kx-sec" data-xg="${k}"><b>${t}</b><span>${d}</span>${p[k]?bar(...p[k]):k==="trans"&&due?`<small>${due} fällig</small>`:""}</button>`).join("")}</div>`;};
 function todayPlan(){const g=(D.gram||[]).find(x=>!(ST.g[x.id]||{}).done);const due=transDue().length;const parts=[];
   if(g)parts.push(`Grammatik „${esc(g.title)}“`);parts.push(`${Math.min(due,20)} Sätze übersetzen`);
-  const d=(D.dlg||[]).find(x=>!ST.d[x.id]&&lvOk(x));if(d)parts.push(`Gespräch „${esc(d.title)}“`);return parts.join(" · ");}
+  const d=allD().find(x=>!ST.d[x.id]&&lvOk(x));if(d)parts.push(`Gespräch „${esc(d.title)}“`);return parts.join(" · ");}
 const lvSel=()=>`<div class="kx-lv">${["A2","B1","B2"].map(l=>`<span class="kx-pill">${l}</span>`).join("")}</div>`;
 function list(key,title,items,state,doneFn,sub){return `<div class="kx-top"><button class="kx-back" data-xg="home">‹ Kurs</button><b>${title}</b></div>${sub||""}
   ${LV.map(l=>{const its=items.filter(x=>x.lv===l);if(!its.length)return"";return `<h3 class="kx-h">${l}</h3>${its.map(x=>{const dn=doneFn(x);return `<button class="kx-row ${dn?"done":""}" data-xo="${key}" data-id="${esc(x.id)}"><span>${dn?"✓":"○"}</span><span>${esc(x.title||x.task||"")}${x.genre?` <small>· ${esc(x.genre)}</small>`:""}</span></button>`}).join("")}`}).join("")}`;}
@@ -103,24 +105,24 @@ R.trans=()=>{const due=transDue().length,p=prog().trans;
 function transItems(list){return list.map(x=>({id:x.id,q:x.de,a:fem()&&x.af?x.af:x.a,an:fem()&&x.anf?x.anf:x.an,de:"",isT:1,lv:x.lv}));}
 /* Gespräche */
 R.dlg=()=>list("dlgP","Gespräche",D.dlg||[],ST.d,x=>(ST.d[x.id]||0)>=70,`<p class="kx-lead">Du antwortest selbst, wie im echten Gespräch. Es zählt, dass deine Antwort passt und verständlich ist, nicht ein bestimmter Wortlaut.</p>`);
-R.dlgP=()=>{const G=(D.dlg||[]).find(x=>x.id===V.id);if(!G)return R.home();V.i=V.i||0;V.pts=V.pts||0;V.me=V.me||0;V.log=V.log||[];
-  const ts=G.turns;let h=`<div class="kx-top"><button class="kx-back" data-xg="dlg">‹ Gespräche</button><b>${esc(G.title)}</b><span class="kx-pill">${G.lv}</span></div><p class="kx-note">${esc(G.setting||"")}</p><div class="kx-log">${V.log.join("")}`;
+R.dlgP=()=>{const G=allD().find(x=>x.id===V.id);if(!G)return R.home();V.i=V.i||0;V.pts=V.pts||0;V.me=V.me||0;V.log=V.log||[];
+  const ts=G.turns;let h=`<div class="kx-top"><button class="kx-back" data-xg="${(D.zdlg||[]).some(x=>x.id===G.id)?"zeit":"dlg"}">‹ Zurück</button><b>${esc(G.title)}</b><span class="kx-pill">${G.lv}</span></div><p class="kx-note">${esc(G.setting||"")}</p><div class="kx-log">${V.log.join("")}`;
   while(V.i<ts.length&&!ts[V.i].me){const t=ts[V.i];const s=HE()?heTxt(t):t.t;V.log.push(`<div class="kx-npc"><small>${esc(t.who||"")}</small>${show(s)}${O.speak?`<button class="kx-say" data-say="${esc(HE()?(t.tp||s):s)}">▶</button>`:""}${HE()&&t.tr?`<small>${esc(fem()&&t.trf?t.trf:t.tr)}</small>`:""}<details><summary>Deutsch</summary>${esc(t.de)}</details></div>`);h+=V.log[V.log.length-1];V.i++;}
   if(V.i>=ts.length){const p=V.me?Math.round(V.pts/(V.me*2)*100):100;ST.d[G.id]=Math.max(ST.d[G.id]||0,p);save();return h+`</div><div class="kx-card"><b>Gespräch beendet.</b> ${p} %</div><button class="kx-btn" data-xg="dlg">Weiter</button>`;}
   const t=ts[V.i];const r=V.res;
   return h+`</div><div class="kx-me"><small>Du willst sagen:</small> ${esc(fem()&&t.def?t.def:t.de)}</div>${r?`<div class="kx-fb ${["no","almost","ok"][r.ok]}"><b>${["Das passt noch nicht.","Verständlich.","Gut gesagt!"][r.ok]}</b>${r.why?` ${esc(r.why)}`:""}<div class="kx-note">So könnte man es sagen:</div>${(fem()&&t.af?t.af:t.a).slice(0,3).map(a=>`<div>${show(a)}</div>`).join("")}</div><button class="kx-btn" data-xa="dnext" id="kxNext">Weiter</button>`:`<textarea id="kxIn" class="kx-in" rows="2" ${HE()?'dir="rtl" lang="he"':'lang="hr"'} spellcheck="false" placeholder="Deine Antwort"></textarea>${kbHTML()}<button class="kx-btn" data-xa="dchk">Antworten</button><button class="kx-btn sec" data-xa="dskip">Ich weiß es nicht – Lösung zeigen</button>`}`;};
 /* Lesen */
 R.read=()=>list("readT","Lesen",D.read||[],ST.l,x=>(ST.l[x.id]||0)>=70);
-R.readT=()=>{const T=(D.read||[]).find(x=>x.id===V.id);if(!T)return R.home();
+R.readT=()=>{const T=allR().find(x=>x.id===V.id);if(!T)return R.home();
   let tx=HE()&&nik()&&T.textn?T.textn:T.text;let html=esc(tx);
   if(HE()&&tx===T.textn){const gk=x=>norm(x).replace(/[וי]/g,"");const gm={};(T.gl||[]).forEach((g,i)=>{const k=gk(g.w);if(k&&!k.includes(" ")&&gm[k]==null)gm[k]=i;});
     html=String(tx).split(/(\s+)/).map(tok=>{const k=gk(tok);return gm[k]!=null?`<span class="kx-gl" data-gl="${gm[k]}">${esc(tok)}</span>`:esc(tok);}).join("");}
   else (T.gl||[]).forEach((g,i)=>{const w=esc(g.w);if(!w)return;const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));html=html.replace(re,`<span class="kx-gl" data-gl="${i}">${w}</span>`);});
   html=html.split(/\n\n+/).map(p=>`<p>${p}</p>`).join("");
-  return `<div class="kx-top"><button class="kx-back" data-xg="read">‹ Lesen</button><b>${esc(T.title)}</b><span class="kx-pill">${T.lv}</span></div>
+  return `<div class="kx-top"><button class="kx-back" data-xg="${(D.zread||[]).some(x=>x.id===T.id)?"zeit":"read"}">‹ Zurück</button><b>${esc(T.title)}</b><span class="kx-pill">${T.lv}</span></div>
   <div class="kx-card kx-text" ${HE()?'dir="rtl"':""}>${html}</div><div id="kxGl" class="kx-note">Unterstrichene Wörter antippen für die Bedeutung.</div>${(T.gl||[]).length?`<details class="kx-card"><summary>Wörter zum Text (${T.gl.length})</summary>${T.gl.map(g=>`<div class="kx-ex">${show(g.w)} = ${esc(g.de)}</div>`).join("")}</details>`:""}
   <button class="kx-btn" data-xa="rq">Fragen zum Text (${T.qs.length})</button>`;};
-R.readQ=()=>{const T=(D.read||[]).find(x=>x.id===V.id);const q=T.qs[V.qi];
+R.readQ=()=>{const T=allR().find(x=>x.id===V.id);const q=T.qs[V.qi];
   if(!q){const p=Math.round(V.right/T.qs.length*100);ST.l[T.id]=Math.max(ST.l[T.id]||0,p);save();return `<h2 class="kx-h2">${V.right} von ${T.qs.length} richtig</h2><button class="kx-btn" data-xg="read">Weiter</button><button class="kx-btn sec" data-xo="readT" data-id="${esc(T.id)}">Text noch einmal lesen</button>`;}
   return `<div class="kx-top"><button class="kx-back" data-xo="readT" data-id="${esc(T.id)}">‹ Text</button><span class="kx-note">Frage ${V.qi+1} / ${T.qs.length}</span></div><div class="kx-card"><b>${esc(q.q)}</b></div><div class="kx-opts">${q.a.map((a,i)=>`<button data-xa="rpick" data-i="${i}" ${V.picked!=null?"disabled":""} class="${V.picked!=null?(i===q.c?"ok":i===V.picked?"no":""):""}">${esc(a)}</button>`).join("")}</div>${V.picked!=null?`<button class="kx-btn" data-xa="rnext">Weiter</button>`:""}`;};
 /* Schreiben */
@@ -139,6 +141,8 @@ R.listenV=()=>{const T=(D.listen||[]).find(x=>x.id===V.id);if(!T)return R.home()
   <div class="kx-vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(T.yt)}?start=${T.start|0}${T.end?"&end="+(T.end|0):""}&rel=0" title="${esc(T.title)}" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
   <p class="kx-note">${esc(T.about||"")} Falls das Video nicht startet: <a href="https://www.youtube.com/watch?v=${encodeURIComponent(T.yt)}&t=${T.start|0}s" target="_blank" rel="noopener">auf YouTube öffnen</a>.</p>
   <button class="kx-btn" data-xa="lq">Fragen (${T.qs.length})</button>`;};
+/* Zeitsprung (heutiges Israel) */
+R.zeit=()=>list("dlgP","Zeitsprung: heute",D.zdlg||[],ST.d,x=>(ST.d[x.id]||0)>=70,`<p class="kx-lead">Rafael und du seid im heutigen Israel gelandet. Hier übst du die modernen Wörter: Café, Bus, Wohnung, Apotheke, Handy. Zuerst Gespräche, darunter Texte.</p>`)+list("readT","",D.zread||[],ST.l,x=>(ST.l[x.id]||0)>=70).replace(/^<div class="kx-top">.*?<\/div>/,"<h2 class=\"kx-h2\">Texte</h2>");
 /* Umgangssprache */
 const REG={razg:"umgangssprachlich",sleng:"Slang",zagreb:"Zagreb/Norden",dalm:"Dalmatien/Küste",slav:"Slawonien"};
 R.slang=()=>{const f=V.f||"";const its=(D.slang||[]).filter(x=>!f||x.reg===f);
@@ -165,11 +169,11 @@ function act(a,el){
   else if(a==="redo"){const w=V.wrong;V.items=w;V.i=0;V.right=0;V.wrong=[];V.res=null;}
   else if(a==="tdue"){drillStart("trans",transItems(shuffle(transDue()).slice(0,20)),"trans");}
   else if(a==="tnew"){const n=transNew(10);if(!n.length)return;n.forEach(x=>ST.t[x.id]=[0,today()]);save();drillStart("trans",transItems(n),"trans");}
-  else if(a==="dchk"||a==="dskip"){const G=D.dlg.find(x=>x.id===V.id);const t=G.turns[V.i];const val=a==="dskip"?"":$("#kxIn").value;const tt=Object.assign({},t,{a:fem()&&t.af?t.af:t.a});const r=a==="dskip"?{ok:0}:checkFree(val,tt);V.res=r;V.me++;V.pts+=r.ok;
+  else if(a==="dchk"||a==="dskip"){const G=allD().find(x=>x.id===V.id);const t=G.turns[V.i];const val=a==="dskip"?"":$("#kxIn").value;const tt=Object.assign({},t,{a:fem()&&t.af?t.af:t.a});const r=a==="dskip"?{ok:0}:checkFree(val,tt);V.res=r;V.me++;V.pts+=r.ok;
     V.log.push(`<div class="kx-mine">${val?show(val):"<i>…</i>"}</div>`);}
   else if(a==="dnext"){V.i++;V.res=null;}
   else if(a==="rq"){V={v:"readQ",id:V.id,qi:0,right:0,picked:null};}
-  else if(a==="rpick"){const T=(D.read||[]).concat(D.listen||[]).find(x=>x.id===V.id);V.picked=+el.dataset.i;if(V.picked===T.qs[V.qi].c)V.right++;}
+  else if(a==="rpick"){const T=allR().concat(D.listen||[]).find(x=>x.id===V.id);V.picked=+el.dataset.i;if(V.picked===T.qs[V.qi].c)V.right++;}
   else if(a==="rnext"){V.qi++;V.picked=null;}
   else if(a==="lq"){V={v:"readQ",id:V.id,qi:0,right:0,picked:null,listen:1};}
   else if(a==="wdone"){const T=D.write.find(x=>x.id===V.id);const s=ST.s[T.id];s.txt=$("#kxTxt").value;s.done=1;save();V={v:"write"};}
@@ -190,7 +194,7 @@ drillEnd=function(){if(V.kind!=="test")return _drillEnd();
   return "";};
 /* ---------- Render & Bindung ---------- */
 function render(){let h;
-  if(V.v==="readQ"&&V.testCarry&&!(D.read||[]).find(x=>x.id===V.id).qs[V.qi]){const t=V.testCarry;t.r=Math.round(V.right/(D.read.find(x=>x.id===V.id).qs.length)*100);
+  if(V.v==="readQ"&&V.testCarry&&!allR().find(x=>x.id===V.id).qs[V.qi]){const t=V.testCarry;t.r=Math.round(V.right/(allR().find(x=>x.id===V.id).qs.length)*100);
     const res={d:today(),g:t.g,t:t.t,r:t.r,lvl:testLevel(t.g,t.t,t.r)};ST.tests.push(res);save();V={v:"test"};}
   h=(R[V.v]||R.home)();C.innerHTML=`<div class="kx">${h}</div>`;bind();window.scrollTo(0,0);}
 function bind(){
@@ -200,7 +204,7 @@ function bind(){
   C.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{V={v:"slang",f:b.dataset.sf};render();});
   C.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ST.lv=b.dataset.lv||"";save();render();});
   C.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>O.speak&&O.speak(b.dataset.say));
-  C.querySelectorAll("[data-gl]").forEach(s=>s.onclick=()=>{const T=(D.read||[]).find(x=>x.id===V.id);const g=T.gl[+s.dataset.gl];$("#kxGl").innerHTML=`<b>${show(g.w)}</b> = ${esc(g.de)}`;});
+  C.querySelectorAll("[data-gl]").forEach(s=>s.onclick=()=>{const T=allR().find(x=>x.id===V.id);const g=T.gl[+s.dataset.gl];$("#kxGl").innerHTML=`<b>${show(g.w)}</b> = ${esc(g.de)}`;});
   const nk=$("#kxNik");if(nk)nk.onchange=()=>{ST.nik=nk.checked?1:0;save();render();};
   const inp=$("#kxIn");if(inp){bindKb(inp);inp.focus();inp.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();const b=C.querySelector('[data-xa="chk"],[data-xa="dchk"]');b&&b.click();}};}
   const nx=$("#kxNext");if(nx)nx.focus();
