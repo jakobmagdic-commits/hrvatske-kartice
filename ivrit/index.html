@@ -221,6 +221,7 @@ V.home=()=>{const p=PLACES[S.place],due=dueIds().length,ln=learnedN();
  return `<div class="top"><div><b>${esc(S.name)}</b> · <span class="note">${S.st.run||0} ${L("Tage in Folge")}</span></div><div>${flag()} ${purse()}</div></div>
 <div class="card" data-a="go" data-v="trip" style="cursor:pointer"><div class="note">${L("Ort")} ${p.n} / ${PLACES.length} · ${esc(p.era)}</div><div>${PN(p)}</div><div class="tr">${esc(p.de)}${bib(p)}</div></div>
 ${raf(nextHint())}
+${S.tips2?"":`<div class="card"><h3>💡 Tipps</h3>${[["הַכַּפְתּוֹר=hakaftor=der_Knopf DE=DE=DE לְמַעְלָה:=lema'la=oben הַכֹּל=hakol=alles בְּגֶרְמָנִית.=begermanit=auf_Deutsch","Der Knopf DE oben: alles auf Deutsch. Mit עב geht es zurück auf Hebräisch."],["לָגַעַת=laga'at=antippen בְּמִלָּה:=bemila=ein_Wort רוֹאִים=ro'im=man_sieht מַה=ma=was הִיא=hi=es אוֹמֶרֶת.=omeret=bedeutet","Ein Wort antippen: du siehst, was es bedeutet."],["אַחֲרֵי=acharej=nach כָּל=kol=jedem מִפְגָּשׁ:=mifgasch=Erlebnis מִשְׂחָק.=mis'chak=ein_Spiel","Nach jedem Erlebnis wartet ein Spiel."],["בְּכָל=bechol=an_jedem מָקוֹם:=makom=Ort מְשִׂימוֹת.=mesimot=Aufgaben","An jedem Ort gibt es Aufgaben: Gespräche, Texte, Briefe, Videos. Du findest sie in der Reise unter dem Erlebnis."],["אֶפְשָׁר=efschar=man_kann לִלְמֹד=lilmod=lernen מִלִּים=milim=Wörter כַּמָּה=kama=so_viele שֶׁרוֹצִים.=scherotsim=man_will","Neue Wörter kannst du lernen, so viele du willst: einfach noch ein Päckchen nehmen."]].map(([h,d])=>`<p>${T(h)}<br><span class="note">${d}</span></p>`).join("")}<button class="btn" data-a="tipsok">Verstanden</button></div>`}
 ${evPanel()}
 <div class="grid">
 ${S.ab<AB_N?`<div class="tile2" data-a="go" data-v="alef"><b>${L("Buchstaben")}</b><br><small>${S.ab} / ${AB_N}</small></div>`:""}
@@ -393,6 +394,7 @@ function rxRows(n,k,open){if(!rxLoad()||!open)return "";rxInit();const rows=[];c
  return rows.map(x=>`<button class="rx-row" data-a="rx" data-v="${esc(x.id)}"><span class="rx-i">${x.done?"✓":x.type==="igra"?"🧩":x.icon}</span><span class="rx-t">${x.title}</span></button>`).join("");}
 function kursMount(){const box=document.getElementById("kursBox");if(!box)return;if(!rxLoad())return;REISE_UI.open(box,rxId,rxOpts());}
 A.rx=el=>{rxId=el.dataset.v;go("kurs");};
+A.tipsok=()=>{S.tips2=1;save();render();};
 /* ----- Testmodus für die Durchsicht (…/?test an, …/?test=0 aus): jede Szene, jedes Spiel, jede Aufgabe direkt öffnen. Nichts wird gespeichert; Fehler-Notizen bleiben auf dem Gerät. ----- */
 if(/[?&#]test=0\b/.test(location.search+location.hash)){try{localStorage.removeItem("ivrit_test");}catch(e){}}
 else if(/[?&#]test\b/.test(location.search+location.hash)){try{localStorage.setItem("ivrit_test","1");}catch(e){}}

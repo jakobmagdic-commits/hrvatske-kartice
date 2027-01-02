@@ -1497,6 +1497,13 @@ function vHome(){
       <div class="stat"><b>${m[4]}</b><span><i class="dot m4"></i>Gold</span></div>
     </div>
 
+    ${S.tips2?"":`<section class="panel" id="tips"><h2>💡 Savjeti · Tipps</h2>
+      ${[["Gumb 🇦🇹 gore desno: sve na njemačkom. Još jednom: natrag na hrvatski.","Der 🇦🇹-Knopf oben rechts: alles auf Deutsch. Noch einmal tippen: zurück auf Kroatisch."],
+         ["Dodirni riječ: vidiš što znači.","Tippe ein Wort an: du siehst, was es bedeutet."],
+         ["🇦🇹 ispod rečenice: prijevod.","🇦🇹 unter einem Satz: die Übersetzung."],
+         ["Nakon svake scene čeka te igra, a u gradu izazovi: razgovori, pozivi, tekstovi, pisma, videi.","Nach jeder Szene wartet ein Spiel, und in der Stadt warten Herausforderungen: Gespräche, Anrufe, Texte, Briefe, Videos."],
+         ["Novih riječi možeš učiti koliko želiš, i više od dnevnog cilja.","Neue Wörter kannst du lernen, so viele du willst, auch mehr als dein Tagespensum."]].map(([h,d])=>`<p style="margin:0"><b>${h}</b><br><span class="small muted">${d}</span></p>`).join("")}
+      <button class="btn sea" data-act="tipsok">Razumijem · Verstanden</button></section>`}
     ${evPanel()}
         <section class="panel p1">
       <div class="step"><span class="n">1</span><h2>Neue Wörter</h2><img class="ic r" src="fig/ic_karte.webp" alt=""></div>
@@ -1505,9 +1512,10 @@ function vHome(){
       ${left===0?`<p class="muted">Du hast alle Karten bis ${esc(city.name)} gelernt.${next?" Neue Wörter gibt es erst in "+esc(next.name)+". Dafür brauchst du das Ticket.":""}</p>`
         :quota>0?`<p class="muted">Für dein Ziel „${g.name}“ ${quota===1?"wartet heute 1 neue Karte":"warten heute "+quota+" neue Karten"} auf dich. Ganz in Ruhe, ohne Zeitdruck.</p>
           <button class="btn sea" data-act="learn" data-n="${quota}">${quota} neue ${kk(quota)} lernen</button>
+          ${left>quota?`<div class="row" style="gap:8px"><button class="btn" data-act="learn" data-n="${Math.min(10,left)}">${Math.min(10,left)} lernen</button><button class="btn" data-act="learn" data-n="${Math.min(20,left)}">${Math.min(20,left)} lernen</button></div><p class="small muted">Du darfst auch mehr lernen als dein Tagespensum.</p>`:""}
           <p class="small muted">${L("Dva kruga: prvo pogledaj i okreni sve kartice, zatim ih prođi još jednom i razvrstaj što znaš.","Zwei Runden: erst alle Karten ansehen und umdrehen, dann noch einmal durchgehen und aussortieren, was sitzt.")}</p>`
-        :`<p class="muted">Die neuen Wörter für heute sind geschafft.</p>
-          <button class="link" data-act="learn" data-n="${Math.min(5,left)}">Trotzdem ${Math.min(5,left)} weitere lernen</button>`}
+        :`<p class="muted">Die neuen Wörter für heute sind geschafft. Du darfst aber gern weiterlernen.</p>
+          <div class="row" style="gap:8px"><button class="btn sea" data-act="learn" data-n="${Math.min(5,left)}">${Math.min(5,left)} weitere</button>${left>5?`<button class="btn" data-act="learn" data-n="${Math.min(10,left)}">${Math.min(10,left)} weitere</button>`:""}${left>10?`<button class="btn" data-act="learn" data-n="${Math.min(20,left)}">${Math.min(20,left)} weitere</button>`:""}</div>`}
       ${pc.diffDays<=-2?`<p class="small muted">Du liegst ${-pc.diffDays} Tage hinter deinem Plan. Der Rückstand ist schon auf die restliche Zeit verteilt.</p>`
         :pc.diffDays>=2?`<p class="small muted">Du liegst ${pc.diffDays} Tage vor deinem Plan.</p>`:""}
     </section>
@@ -1606,6 +1614,8 @@ const UISENT=[
  [/^(?:Keine Leben mehr|Der Turm war voll)\. Die übrigen Karten bleiben fällig\.$/,m=>(/Leben/.test(m)?"Nema više života.":"Toranj je pun.")+" Ostale kartice ostaju za ponavljanje."],
  [/^(.+)\. Such dir den Text des Liedes, zum Beispiel beim Anhören, und füg ihn hier ein\.$/,(m,a)=>a+". Pronađi tekst pjesme, na primjer dok je slušaš, i zalijepi ga ovdje."],
  [/^Du hast (\d+) Fame\. (?:Jede Szene kostet dich (\d+) € weniger\.|Ab 10 Fame kosten dich die Szenen weniger\.) ?(?:Noch (\d+) bis „(.+?)“\.)?$/,(m,f,o,n,r)=>"Imaš "+f+" bodova slave. "+(o?"Svaka scena te stoji "+o+" € manje.":"Od 10 bodova scene te stoje manje.")+(n?" Još "+n+" do „"+(UI[r]||r)+"“.":"")]];
+Object.assign(UI,{"Du darfst auch mehr lernen als dein Tagespensum.":"Smiješ učiti i više od dnevnog cilja.","Die neuen Wörter für heute sind geschafft. Du darfst aber gern weiterlernen.":"Nove riječi za danas su gotove. Ali slobodno uči dalje."});
+UISENT.push([/^(\d+) weitere$/,(m,a)=>"još "+a],[/^(\d+) lernen$/,(m,a)=>"nauči "+a]);
 function uiPart(t){ if(UI[t]) return UI[t]; for(const [rx,f] of UIRX){ if(rx.test(t)) return t.replace(rx,f); } return t; }
 function hrUI(){
   if(showDe||view==="quest"||view==="song"||view==="konto"||view==="admin"||view==="verify"||view==="intro"||(view==="avatar"&&!goal())||(view==="place"&&!T)) return;   // Zielwahl und Test-Einstieg bleiben deutsch: da kann man noch kein Kroatisch
@@ -3046,6 +3056,7 @@ function act(a,b){
   else if(a==="tq"){ testGo(); const ci=+b.dataset.ci, q=CITIES[ci].quests[+b.dataset.qi]; S.city=ci; testFrom=true; Q={q,started:false,turn:0,opts:[],tried:[],ok:false,finished:false}; view="quest"; render(); window.scrollTo(0,0); }
   else if(a==="trx"){ testGo(); rxId=b.dataset.id; testFrom=true; view="kurs"; render(); window.scrollTo(0,0); }
   else if(a==="tnote"){ testNote(); }
+  else if(a==="tipsok"){ S.tips2=1; saveLocal(); pushRemote(); render(); }
   else if(a==="tcopy"){ testCopy(); }
   else if(a==="tdel"){ const n=testNotes(); n.splice(+b.dataset.i,1); testSaveNotes(n); render(); }
   else if(a==="toff"){ try{ localStorage.removeItem("hrvatski_test"); }catch(e){} testStop(); view="home"; render(); }
@@ -3360,7 +3371,7 @@ function vKonto(){
     </section>`;
 }
 /* Selbst-Aktualisierung: Die App fragt beim Öffnen und beim Zurückkommen nach der neuesten Fassung und lädt sie sofort. */
-const BUILD="1798879939";
+const BUILD="1798890132";
 async function checkBuild(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim();
   if(v&&v!==BUILD&&!location.search.includes("v="+v)&&!R&&!Q&&!G&&!T){ saveLocal(); location.replace(location.pathname+"?v="+v); } }catch(e){} }
 checkBuild(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkBuild(); });
