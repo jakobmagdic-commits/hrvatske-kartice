@@ -127,7 +127,7 @@ R.video=()=>{const T=V.x;if(V.qi!=null)return quiz(T);
   return top(`<b>🎬 ${f(T,"naslov")}</b><span class="kx-pill">${esc(T.lv||"")}</span>`)+intro(T)+`<div class="kx-vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(T.yt)}?start=${T.start|0}${T.end?"&end="+(T.end|0):""}&rel=0" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
   <p class="kx-note"><a href="https://www.youtube.com/watch?v=${encodeURIComponent(T.yt)}&t=${T.start|0}s" target="_blank" rel="noopener">${u("yt")}</a></p><button class="kx-btn" data-xa="rq">${u("qs")} (${T.qs.length})</button>`;};
 /* Schreiben */
-R.pisanje=()=>{const T=V.x;const s=ST.s[T.id]=ST.s[T.id]||{};const model=HE()?(nik()&&T.modeln?T.modeln:T.model):(fem()&&T.modelf?T.modelf:T.model);
+R.pisanje=()=>{const T=V.x;const s=ST.s[T.id]=ST.s[T.id]||{};const model=HE()?(fem()&&T.modelf?(nik()&&T.modelnf?T.modelnf:T.modelf):(nik()&&T.modeln?T.modeln:T.model)):(fem()&&T.modelf?T.modelf:T.model);
   return top(`<b>✉️ ${f(T,"naslov")}</b><span class="kx-pill">${esc(T.lv||"")}</span>`)+`<div class="kx-card"><b>${f(T,"zadatak")}</b></div>
   <details class="kx-card"><summary>${u("phr")}</summary>${(T.phr||[]).map(p=>`<div class="kx-ex">${show(HE()?(nik()&&p.tn?p.tn:String(p.t).replace(NIKUD,"")):p.t)} <small>${esc(p.de)}</small></div>`).join("")}</details>
   <textarea id="kxTxt" class="kx-in" rows="9" ${HE()?'dir="rtl" lang="he"':'lang="hr"'}>${esc(s.txt||"")}</textarea>${kbHTML()}<div class="kx-note" id="kxWc"></div>
@@ -150,7 +150,7 @@ R.izrazi=()=>{const P=V.x;const all=(P.ids||[]).map(i=>D.U[i]).filter(Boolean);
 /* ---------- Ereignisse ---------- */
 function act(a,el){const X=V.x;
   if(a==="__back"){V=null;O.back&&O.back();return;}
-  if(a==="gstart"){V.items=shuffle(X.items);V.total=V.items.length;V.i=0;V.right=0;V.wrong=[];V.hp=3;V.coins=0;V.phase="pick";V.res=null;V.opt=null;V.saved=0;}
+  if(a==="gstart"){V.items=shuffle(X.items.map(it=>fem()&&it.q_f?Object.assign({},it,{q:it.q_f,qtr:it.qtr_f||it.qtr,a:it.a_f||it.a,opt:it.opt_f||it.opt,hint:it.hint_f||it.hint,hint_f:undefined,hint_de:it.hint_de_f||it.hint_de}):it));V.total=V.items.length;V.i=0;V.right=0;V.wrong=[];V.hp=3;V.coins=0;V.phase="pick";V.res=null;V.opt=null;V.saved=0;}
   else if(a==="gpick"){const it=V.items[V.i];const pick=V.opt[+el.dataset.i];const okk=it.a.some(x=>norm(x)===norm(pick));V.res={ok:okk?2:0,best:it.a[0]};if(okk){V.right++;V.coins++;}else{V.wrong.push(it);V.hp=Math.max(0,V.hp-1);}}
   else if(a==="gchk"){const it=V.items[V.i];const r=check($("#kxIn").value,it.a);V.res=r;if(r.ok){V.right++;V.coins+=2;}else{V.wrong.push(it);V.hp=Math.max(0,V.hp-1);}}
   else if(a==="gnext"){V.i++;V.res=null;V.opt=null;if(V.hp===0){V.items=V.items.slice(0,V.i);}}
